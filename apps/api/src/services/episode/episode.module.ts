@@ -1,10 +1,9 @@
 import { Module } from "@nestjs/common";
-import { MediaAssetModule } from "../media-asset/media-asset.module";
 import { PrismaModule } from "../prisma/prisma.module";
 import { EpisodeService } from "./episode.service";
 
 @Module({
-  imports: [PrismaModule, MediaAssetModule],
+  imports: [PrismaModule],
   providers: [EpisodeService],
   exports: [EpisodeService],
 })

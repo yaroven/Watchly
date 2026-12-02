@@ -14,5 +14,5 @@ export interface UserView {
   role: Role;
   createdAt: Date;
   displayName: string | null;
-  avatarUrl: string | null;
+  avatarKey: string | null;
 }

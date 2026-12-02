@@ -1,10 +1,10 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { CastCreditView } from "../../../../../services/title-cast/title-cast.types";
 import { ContentLocaleDto } from "../../../../dto/response/content-locale.dto";
 import { ArtistResponseDto } from "../../../artists/dto/response/artist-response.dto";
+import type { CastCreditResponseView } from "../../title-cast-endpoint.service";
 import { CharacterTranslationsDto } from "../request/set-title-cast.dto";
 
-export class CastCreditResponseDto implements CastCreditView {
+export class CastCreditResponseDto implements CastCreditResponseView {
   @ApiProperty({ format: "uuid" })
   id: string;
 

@@ -6,6 +6,7 @@ import { Filter, PageQuery, Sorting } from "../../common/pagination/pagination.t
 import { buildOrderBy, buildWhere } from "../../common/pagination/prisma-query.util";
 import { NameTranslation, TranslationView } from "../../common/translation.types";
 import { translationsInclude } from "../../common/utils/localize.util";
+import { isPrismaError } from "../../common/utils/prisma-error.util";
 import { Logged } from "../../decorators/logged.decorator";
 import { PrismaService } from "../prisma/prisma.service";
 import { toGenreView } from "./genre.mapper";
@@ -21,7 +22,7 @@ export class GenreService {
       const genre = await this.prisma.genre.create({ data });
       return toGenreView(genre, BASE_LOCALE);
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      if (isPrismaError(error, "P2002")) {
         throw new BadRequestException(`Genre with name ${data.name} already exists`);
       }
       throw error;
@@ -68,7 +69,7 @@ export class GenreService {
       const updated = await this.prisma.genre.update({ where: { id }, data });
       return toGenreView(updated, BASE_LOCALE);
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      if (isPrismaError(error, "P2002")) {
         throw new BadRequestException(`Genre with name ${data.name} already exists`);
       }
       throw error;
@@ -116,11 +117,8 @@ export class GenreService {
       });
       return row as TranslationView<NameTranslation>;
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      if (isPrismaError(error, "P2002")) {
         throw new BadRequestException(`Genre with name ${data.name} already exists`);
-      }
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003") {
-        throw new NotFoundException(`Genre with id ${genreId} not found`);
       }
       throw error;
     }

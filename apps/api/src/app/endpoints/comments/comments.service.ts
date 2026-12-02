@@ -1,29 +1,53 @@
 import { Injectable } from "@nestjs/common";
 import { Role } from "@prisma/client";
+import { PublicUrl, withPublicUrl } from "../../../common/utils/public-url.util";
 import { Logged } from "../../../decorators/logged.decorator";
-import { votedSubjectsOf, withVotes } from "../../../services/comment/comment.mapper";
 import { CommentService } from "../../../services/comment/comment.service";
 import {
+  CommentAuthorView,
   CommentInput,
   CommentPageQuery,
   CommentView,
-  StoredCommentView,
 } from "../../../services/comment/comment.types";
 import { CommentSubject } from "../../../services/comment/utils/comment-subject.const";
+import { ImageService } from "../../../services/image/image.service";
 import { ReportService } from "../../../services/report/report.service";
-import { VoteStateService } from "../../../services/vote-cache/vote-state.service";
+
+export type CommentAuthorResponseView = PublicUrl<CommentAuthorView, "avatarKey", "avatarUrl">;
+
+export type CommentResponseView = Omit<CommentView, "author" | "replies"> & {
+  author: CommentAuthorResponseView;
+  replies: CommentResponseView[];
+};
 
 @Injectable()
 export class CommentsService {
   constructor(
     private readonly commentService: CommentService,
     private readonly reportService: ReportService,
-    private readonly voteState: VoteStateService,
+    private readonly imageService: ImageService,
   ) {}
 
+  private toResponse(comment: CommentView): CommentResponseView {
+    return {
+      ...comment,
+      author: withPublicUrl(comment.author, "avatarKey", "avatarUrl", (key) =>
+        this.imageService.toPublicUrl(key),
+      ),
+      replies: comment.replies.map((reply) => this.toResponse(reply)),
+    };
+  }
+
+  private toPage({ items, totalCount }: { items: CommentView[]; totalCount: number }): {
+    items: CommentResponseView[];
+    totalCount: number;
+  } {
+    return { items: items.map((comment) => this.toResponse(comment)), totalCount };
+  }
+
   @Logged()
-  async create(titleId: string, userId: string, data: CommentInput): Promise<CommentView> {
-    return this.commentService.create(titleId, userId, data);
+  async create(titleId: string, userId: string, data: CommentInput): Promise<CommentResponseView> {
+    return this.toResponse(await this.commentService.create(titleId, userId, data));
   }
 
   @Logged()
@@ -41,14 +65,8 @@ export class CommentsService {
     subject: CommentSubject,
     query: CommentPageQuery,
     viewerId?: string,
-  ): Promise<{ items: CommentView[]; totalCount: number }> {
-    const { items, totalCount } = await this.commentService.findForSubject(
-      subject,
-      query,
-      viewerId,
-    );
-
-    return { items: await this.withVotes(items, viewerId), totalCount };
+  ): Promise<{ items: CommentResponseView[]; totalCount: number }> {
+    return this.toPage(await this.commentService.findForSubject(subject, query, viewerId));
   }
 
   @Logged()
@@ -56,19 +74,7 @@ export class CommentsService {
     commentId: string,
     query: { page?: number; limit?: number },
     viewerId?: string,
-  ): Promise<{ items: CommentView[]; totalCount: number }> {
-    const { items, totalCount } = await this.commentService.findReplies(commentId, query, viewerId);
-
-    return { items: await this.withVotes(items, viewerId), totalCount };
-  }
-
-  @Logged({ completedLevel: "debug" })
-  private async withVotes(
-    comments: StoredCommentView[],
-    viewerId?: string,
-  ): Promise<CommentView[]> {
-    const votes = await this.voteState.forComments(votedSubjectsOf(comments), viewerId);
-
-    return comments.map((comment) => withVotes(comment, votes));
+  ): Promise<{ items: CommentResponseView[]; totalCount: number }> {
+    return this.toPage(await this.commentService.findReplies(commentId, query, viewerId));
   }
 }

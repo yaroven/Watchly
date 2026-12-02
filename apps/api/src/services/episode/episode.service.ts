@@ -4,38 +4,33 @@ import { BASE_LOCALE, Locale, TranslationLocale } from "../../common/locale.cons
 import { Filter, Sorting } from "../../common/pagination/pagination.types";
 import { buildOrderBy, buildWhere } from "../../common/pagination/prisma-query.util";
 import { NameDescriptionTranslation, TranslationView } from "../../common/translation.types";
+import assertReferenced from "../../common/utils/assert-referenced.util";
 import { translationsQuery } from "../../common/utils/localize.util";
+import { isPrismaError } from "../../common/utils/prisma-error.util";
 import { Logged } from "../../decorators/logged.decorator";
-import { MediaAssetService } from "../media-asset/media-asset.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { VideoType } from "../queues/video-transcoder/enums/video-type.enum";
 import { VideoLocation } from "../s3/processed-key";
 import { toEpisodeView } from "./episode.mapper";
-import { EpisodeInput, EpisodeUpdate, EpisodeView } from "./episode.types";
+import { DeletedEpisode, EpisodeInput, EpisodeUpdate, EpisodeView } from "./episode.types";
 import { getEpisodeTitleAndSeasonId } from "./utils/episode-path.util";
 import episodeQuery, { EpisodeWithPath } from "./utils/episode.query";
 
 @Injectable()
 export class EpisodeService {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly mediaAssetService: MediaAssetService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   @Logged()
   async create(data: EpisodeInput): Promise<EpisodeView> {
+    await assertReferenced(this.prisma.season, [data.seasonId], "Season");
+
     try {
       const episode = await this.prisma.episode.create({ data });
       return toEpisodeView(episode, BASE_LOCALE);
     } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        (error.code === "P2002" || error.code === "P2003")
-      ) {
+      if (isPrismaError(error, "P2002")) {
         throw new BadRequestException(
-          error.code === "P2002"
-            ? `Episode with number ${data.number} already exists in this season`
-            : `Season with id ${data.seasonId} not found`,
+          `Episode with number ${data.number} already exists in this season`,
         );
       }
       throw error;
@@ -79,24 +74,11 @@ export class EpisodeService {
     const episode = await this.findOne(id, BASE_LOCALE);
     if (!episode) throw new NotFoundException(`Episode with id ${id} not found`);
 
-    const existingEpisode = await this.prisma.episode.findFirst({
-      where: {
-        seasonId: episode.seasonId,
-        number: data.number,
-        id: { not: id },
-      },
-    });
-
-    if (existingEpisode)
-      throw new BadRequestException(
-        `Episode with number ${data.number} already exists in this season`,
-      );
-
     try {
       const updated = await this.prisma.episode.update({ where: { id }, data });
       return toEpisodeView(updated, BASE_LOCALE);
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      if (isPrismaError(error, "P2002")) {
         throw new BadRequestException(
           `Episode with number ${data.number} already exists in this season`,
         );
@@ -106,7 +88,7 @@ export class EpisodeService {
   }
 
   @Logged()
-  async delete(id: string): Promise<EpisodeView> {
+  async delete(id: string): Promise<DeletedEpisode> {
     const episode = await this.findOneDetailed(id);
     if (!episode) throw new NotFoundException(`Episode with id ${id} not found`);
 
@@ -114,9 +96,7 @@ export class EpisodeService {
 
     const deleted = await this.prisma.episode.delete({ where: { id } });
 
-    await this.mediaAssetService.cleanupEpisode({ id, seasonId, titleId });
-
-    return toEpisodeView(deleted, BASE_LOCALE);
+    return { view: toEpisodeView(deleted, BASE_LOCALE), stored: { id, seasonId, titleId } };
   }
 
   @Logged()
@@ -148,20 +128,13 @@ export class EpisodeService {
     locale: TranslationLocale,
     data: NameDescriptionTranslation,
   ): Promise<TranslationView<NameDescriptionTranslation>> {
-    try {
-      const row = await this.prisma.episodeTranslation.upsert({
-        where: { episodeId_locale: { episodeId, locale } },
-        create: { episodeId, locale, name: data.name, description: data.description },
-        update: { name: data.name, description: data.description },
-        select: { locale: true, name: true, description: true },
-      });
-      return row as TranslationView<NameDescriptionTranslation>;
-    } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003") {
-        throw new NotFoundException(`Episode with id ${episodeId} not found`);
-      }
-      throw error;
-    }
+    const row = await this.prisma.episodeTranslation.upsert({
+      where: { episodeId_locale: { episodeId, locale } },
+      create: { episodeId, locale, name: data.name, description: data.description },
+      update: { name: data.name, description: data.description },
+      select: { locale: true, name: true, description: true },
+    });
+    return row as TranslationView<NameDescriptionTranslation>;
   }
 
   @Logged()

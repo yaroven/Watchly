@@ -5,13 +5,14 @@ import { JwtAuthGuard } from "../../guards/jwt-auth.guard";
 import { RolesGuard } from "../../guards/roles.guard";
 import { EpisodeService } from "../../services/episode/episode.service";
 import { GenreService } from "../../services/genre/genre.service";
-import { MediaAssetService } from "../../services/media-asset/media-asset.service";
 import { PrismaService } from "../../services/prisma/prisma.service";
-import { SeasonService } from "../../services/season/season.service";
+import { VideoTranscodeScheduler } from "../../services/queues/video-transcoder/video-transcode-scheduler.service";
+import { VideoService } from "../../services/video/video.service";
 import { EpisodesController } from "./episodes/episodes.controller";
 import { EpisodesService } from "./episodes/episodes.service";
 import { GenresController } from "./genres/genres.controller";
 import { SeasonsController } from "./seasons/seasons.controller";
+import { SeasonsService } from "./seasons/seasons.service";
 
 const ID = "11111111-1111-4111-8111-111111111111";
 
@@ -32,7 +33,7 @@ const cases: Case[] = [
   {
     name: "GET /seasons/:id",
     controller: SeasonsController,
-    providers: (findOne) => [{ provide: SeasonService, useValue: { findOne } }],
+    providers: (findOne) => [{ provide: SeasonsService, useValue: { findOne } }],
     path: `/seasons/${ID}`,
   },
   {
@@ -42,7 +43,11 @@ const cases: Case[] = [
       {
         provide: EpisodesService,
         useFactory: () =>
-          new EpisodesService({ findOne } as unknown as EpisodeService, {} as MediaAssetService),
+          new EpisodesService(
+            { findOne } as unknown as EpisodeService,
+            {} as VideoService,
+            {} as VideoTranscodeScheduler,
+          ),
       } as never,
     ],
     path: `/episodes/${ID}`,

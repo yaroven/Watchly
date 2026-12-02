@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { ArtistFilmographyItemView } from "../../../../../services/artist/artist.types";
+import type { ArtistFilmographyItemResponseView } from "../../artists.service";
 
-export class ArtistFilmographyItemDto implements ArtistFilmographyItemView {
+export class ArtistFilmographyItemDto implements ArtistFilmographyItemResponseView {
   @ApiProperty({ format: "uuid" })
   titleId: string;
 

@@ -1,8 +1,6 @@
 import { countsOf, NO_COUNTS } from "../engagement/engagement-counters.service";
-import { Vote } from "../reaction/utils/vote.util";
 import {
   CardTitleEngagementView,
-  StoredTitleEngagementView,
   TitleEngagementCounts,
   TitleEngagementView,
   ViewerTitleEngagementView,
@@ -36,7 +34,7 @@ export const emptyTitleEngagementView = (
 export const titleEngagementViewFromRelations = (
   rows: EngagementRelations,
   viewerId: string | null,
-): StoredTitleEngagementView => {
+): TitleEngagementView => {
   const counts: TitleEngagementCounts = {
     ...NO_ENGAGEMENT,
     ...countsOf(rows.counters),
@@ -54,23 +52,14 @@ export const titleEngagementViewFromRelations = (
     viewerId
       ? {
           score: rows.ratings?.[0]?.score ?? null,
-          storedReaction: rows.reactions?.[0]?.type ?? null,
+          reaction: rows.reactions?.[0]?.type ?? null,
           inWatchlist: (rows.watchlistEntries?.length ?? 0) > 0,
         }
       : null,
   );
 };
 
-export const withVote = (view: StoredTitleEngagementView, vote: Vote): TitleEngagementView => ({
-  ...view,
-  viewer: view.viewer && {
-    score: view.viewer.score,
-    reaction: vote,
-    inWatchlist: view.viewer.inWatchlist,
-  },
-});
-
-export const withoutVote = (view: StoredTitleEngagementView): CardTitleEngagementView => ({
+export const withoutVote = (view: TitleEngagementView): CardTitleEngagementView => ({
   ...view,
   viewer: view.viewer && { score: view.viewer.score, inWatchlist: view.viewer.inWatchlist },
 });

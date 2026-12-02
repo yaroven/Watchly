@@ -20,7 +20,6 @@ export const readCharacterTranslations = (
 
 export const toCastCreditView = (
   credit: CastCredit & { artist: Artist },
-  artistPhotoUrl: string | null,
   locale: Locale,
 ): CastCreditView => {
   const characterTranslations = readCharacterTranslations(credit.characterTranslations);
@@ -36,7 +35,7 @@ export const toCastCreditView = (
     character: fields.character,
     characterTranslations,
     order: credit.order,
-    artist: toArtistView(credit.artist, artistPhotoUrl),
+    artist: toArtistView(credit.artist),
     content,
   };
 };

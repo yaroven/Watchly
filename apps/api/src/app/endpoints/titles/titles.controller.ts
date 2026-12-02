@@ -75,6 +75,7 @@ export class TitlesController {
 
   @ApiOperation({ summary: "Create a title (movie or series)" })
   @ApiCreatedResponse({ type: TitleResponseDto })
+  @ApiBadRequestResponse({ description: "Invalid body, or one of the genreIds does not exist" })
   @AdminOnly()
   @Post()
   async create(@Body() data: CreateTitleDto): Promise<TitleResponseDto> {
@@ -123,6 +124,7 @@ export class TitlesController {
   @ApiOperation({ summary: "Update a title" })
   @ApiParam({ name: "id", format: "uuid" })
   @ApiOkResponse({ type: TitleResponseDto })
+  @ApiBadRequestResponse({ description: "Invalid body, or one of the genreIds does not exist" })
   @ApiNotFoundResponse({ description: "Title not found" })
   @AdminOnly()
   @Patch(":id")

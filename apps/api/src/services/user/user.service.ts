@@ -3,8 +3,8 @@ import { Prisma, Role, User } from "@prisma/client";
 import { paginate } from "../../common/pagination/paginate.util";
 import { Filter, PageQuery, Sorting } from "../../common/pagination/pagination.types";
 import { buildOrderBy, buildWhere } from "../../common/pagination/prisma-query.util";
+import { isPrismaError } from "../../common/utils/prisma-error.util";
 import { Logged } from "../../decorators/logged.decorator";
-import { ImageService } from "../image/image.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { toUserView } from "./user.mapper";
 import { UserInput, UserUpdate, UserView } from "./user.types";
@@ -21,14 +21,7 @@ const USER_SAFE_SELECT = {
 
 @Injectable()
 export class UserService {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly imageService: ImageService,
-  ) {}
-
-  private toView(user: Omit<User, "password">): UserView {
-    return toUserView(user, this.imageService.toPublicUrl(user.avatarKey));
-  }
+  constructor(private readonly prisma: PrismaService) {}
 
   @Logged()
   async create(data: UserInput): Promise<UserView> {
@@ -39,9 +32,9 @@ export class UserService {
         data: { ...data, password, role: data.role ?? Role.USER },
         select: USER_SAFE_SELECT,
       });
-      return this.toView(user);
+      return toUserView(user);
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      if (isPrismaError(error, "P2002")) {
         throw new BadRequestException(`User with email ${data.email} already exists`);
       }
       throw error;
@@ -67,19 +60,19 @@ export class UserService {
       extra: { select: USER_SAFE_SELECT },
     });
 
-    return { items: items.map((user) => this.toView(user)), totalCount };
+    return { items: items.map(toUserView), totalCount };
   }
 
   @Logged()
   async findOne(id: string): Promise<UserView | null> {
     const user = await this.prisma.user.findUnique({ where: { id }, select: USER_SAFE_SELECT });
-    return user ? this.toView(user) : null;
+    return user ? toUserView(user) : null;
   }
 
   @Logged()
   async findByEmail(email: string): Promise<UserView | null> {
     const user = await this.prisma.user.findUnique({ where: { email }, select: USER_SAFE_SELECT });
-    return user ? this.toView(user) : null;
+    return user ? toUserView(user) : null;
   }
 
   @Logged()
@@ -92,9 +85,9 @@ export class UserService {
         data: { ...data, password },
         select: USER_SAFE_SELECT,
       });
-      return this.toView(updated);
+      return toUserView(updated);
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      if (isPrismaError(error, "P2002")) {
         throw new BadRequestException(`User with email ${data.email} already exists`);
       }
       throw error;
@@ -107,7 +100,7 @@ export class UserService {
     if (!user) throw new NotFoundException(`User with id ${id} not found`);
 
     const deleted = await this.prisma.user.delete({ where: { id }, select: USER_SAFE_SELECT });
-    return this.toView(deleted);
+    return toUserView(deleted);
   }
 
   @Logged({ data: (email: string) => ({ email }) })
@@ -118,6 +111,6 @@ export class UserService {
     const isValid = await verifyPassword(password, user.password);
     if (!isValid) return null;
 
-    return this.toView(user);
+    return toUserView(user);
   }
 }

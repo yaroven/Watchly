@@ -38,13 +38,13 @@ import { FilteringParams } from "../../../decorators/filtering-params.decorator"
 import { RequestLocale } from "../../../decorators/request-locale.decorator";
 import { AdminOnly } from "../../../decorators/roles.decorator";
 import { SortingParams } from "../../../decorators/sorting-params.decorator";
-import { SeasonService } from "../../../services/season/season.service";
 import { SeasonExistsPipe } from "../../../services/season/utils/season-exists.pipe";
 import { NameDescriptionTranslationDto } from "../../dto/request/translation.dto";
 import { NameDescriptionTranslationResponseDto } from "../../dto/response/translation-response.dto";
 import { CreateSeasonDto } from "./dto/request/create-season.dto";
 import { UpdateSeasonDto } from "./dto/request/update-season.dto";
 import { SeasonResponseDto } from "./dto/response/season-response.dto";
+import { SeasonsService } from "./seasons.service";
 
 @ApiTags("seasons")
 @ApiHeader({
@@ -57,10 +57,13 @@ import { SeasonResponseDto } from "./dto/response/season-response.dto";
 @UseInterceptors(VaryAcceptLanguageInterceptor)
 @Controller("seasons")
 export class SeasonsController {
-  constructor(private readonly seasonService: SeasonService) {}
+  constructor(private readonly seasonService: SeasonsService) {}
 
   @ApiOperation({ summary: "Create a season for a title" })
   @ApiCreatedResponse({ type: SeasonResponseDto })
+  @ApiBadRequestResponse({
+    description: "Invalid body, or the title already has a season with that number",
+  })
   @ApiNotFoundResponse({ description: "Title not found" })
   @AdminOnly()
   @Post()
@@ -105,7 +108,10 @@ export class SeasonsController {
   @ApiOperation({ summary: "Update a season" })
   @ApiParam({ name: "id", format: "uuid" })
   @ApiOkResponse({ type: SeasonResponseDto })
-  @ApiNotFoundResponse({ description: "Season not found" })
+  @ApiBadRequestResponse({
+    description: "Invalid body, or the title already has a season with that number",
+  })
+  @ApiNotFoundResponse({ description: "Season or title not found" })
   @AdminOnly()
   @Patch(":id")
   async update(

@@ -2,7 +2,6 @@ import { BadRequestException, NotFoundException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Prisma } from "@prisma/client";
 import { FilterRule } from "../../common/pagination/filter-rule.enum";
-import { MediaAssetService } from "../media-asset/media-asset.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { VideoType } from "../queues/video-transcoder/enums/video-type.enum";
 import { EpisodeService } from "./episode.service";
@@ -10,7 +9,6 @@ import { EpisodeService } from "./episode.service";
 describe("EpisodeService", () => {
   let service: EpisodeService;
   let prismaMock: jest.Mocked<PrismaService>;
-  let mediaAssetServiceMock: jest.Mocked<MediaAssetService>;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -23,21 +21,14 @@ describe("EpisodeService", () => {
               create: jest.fn(),
               findMany: jest.fn(),
               findUnique: jest.fn(),
-              findFirst: jest.fn(),
               update: jest.fn(),
               delete: jest.fn(),
             },
-          },
-        },
-        {
-          provide: MediaAssetService,
-          useValue: {
-            startUpload: jest.fn(),
-            completeUpload: jest.fn(),
-            abortUpload: jest.fn(),
-            scheduleTranscode: jest.fn(),
-            getPlaybackUrl: jest.fn(),
-            cleanupEpisode: jest.fn(),
+            season: {
+              findMany: jest.fn(({ where }: { where: { id: { in: string[] } } }) =>
+                Promise.resolve(where.id.in.map((id) => ({ id }))),
+              ),
+            },
           },
         },
       ],
@@ -45,7 +36,6 @@ describe("EpisodeService", () => {
 
     service = module.get<EpisodeService>(EpisodeService);
     prismaMock = module.get(PrismaService) as jest.Mocked<PrismaService>;
-    mediaAssetServiceMock = module.get(MediaAssetService) as jest.Mocked<MediaAssetService>;
   });
 
   afterEach(() => {
@@ -80,6 +70,18 @@ describe("EpisodeService", () => {
 
         await expect(action).rejects.toThrow(BadRequestException);
       });
+    });
+  });
+
+  describe("create, with a season that does not exist", () => {
+    it("should refuse with 400 before writing anything", async () => {
+      (prismaMock.season.findMany as jest.Mock).mockResolvedValue([]);
+
+      const action = service.create({ seasonId: "gone", number: 1 } as never);
+
+      await expect(action).rejects.toThrow(BadRequestException);
+      await expect(action).rejects.toThrow("Season not found: gone");
+      expect(prismaMock.episode.create).not.toHaveBeenCalled();
     });
   });
 
@@ -176,16 +178,6 @@ describe("EpisodeService", () => {
 
         await expect(action).rejects.toThrow(NotFoundException);
       });
-
-      it("if the episode exists but the number is already taken by another episode", async () => {
-        const episode = { id: "episode-1", seasonId: "season-1" };
-        (prismaMock.episode.findUnique as jest.Mock).mockResolvedValue(episode);
-        (prismaMock.episode.findFirst as jest.Mock).mockResolvedValue({ id: "existing-id" });
-
-        const action = service.update("episode-1", updateData);
-
-        await expect(action).rejects.toThrow(BadRequestException);
-      });
     });
 
     describe("should update and return the episode", () => {
@@ -193,18 +185,10 @@ describe("EpisodeService", () => {
         const episode = { id: "episode-1", seasonId: "season-1" };
         const updatedEpisode = { ...episode, ...updateData };
         (prismaMock.episode.findUnique as jest.Mock).mockResolvedValue(episode);
-        (prismaMock.episode.findFirst as jest.Mock).mockResolvedValue(null);
         (prismaMock.episode.update as jest.Mock).mockResolvedValue(updatedEpisode);
 
         const result = await service.update("episode-1", updateData);
 
-        expect(prismaMock.episode.findFirst).toHaveBeenCalledWith({
-          where: {
-            seasonId: "season-1",
-            number: updateData.number,
-            id: { not: "episode-1" },
-          },
-        });
         expect(prismaMock.episode.update).toHaveBeenCalledWith({
           where: { id: "episode-1" },
           data: updateData,
@@ -214,10 +198,9 @@ describe("EpisodeService", () => {
     });
 
     describe("should throw BadRequestException instead of the raw Prisma error", () => {
-      it("if a concurrent request wins the race after the pre-check", async () => {
+      it("if the number is already taken by another episode of the season", async () => {
         const episode = { id: "episode-1", seasonId: "season-1" };
         (prismaMock.episode.findUnique as jest.Mock).mockResolvedValue(episode);
-        (prismaMock.episode.findFirst as jest.Mock).mockResolvedValue(null);
         (prismaMock.episode.update as jest.Mock).mockRejectedValue(
           new Prisma.PrismaClientKnownRequestError("Unique constraint failed", {
             code: "P2002",
@@ -251,18 +234,13 @@ describe("EpisodeService", () => {
           season: { titleId: "title-1" },
         };
         (prismaMock.episode.findUnique as jest.Mock).mockResolvedValue(episode);
-        (mediaAssetServiceMock.cleanupEpisode as jest.Mock).mockResolvedValue(undefined);
         (prismaMock.episode.delete as jest.Mock).mockResolvedValue(episode);
 
-        const result = await service.delete("episode-1");
+        const { view, stored } = await service.delete("episode-1");
 
-        expect(mediaAssetServiceMock.cleanupEpisode).toHaveBeenCalledWith({
-          id: "episode-1",
-          seasonId: "season-1",
-          titleId: "title-1",
-        });
+        expect(stored).toEqual({ id: "episode-1", seasonId: "season-1", titleId: "title-1" });
         expect(prismaMock.episode.delete).toHaveBeenCalledWith({ where: { id: "episode-1" } });
-        expect(result).toEqual({
+        expect(view).toEqual({
           id: episode.id,
           seasonId: episode.seasonId,
           content: { locale: "en", fallback: false },
@@ -348,7 +326,6 @@ describe("EpisodeService", () => {
         id: "episode-1",
         seasonId: "season-1",
       });
-      (prismaMock.episode.findFirst as jest.Mock).mockResolvedValue(null);
       (prismaMock.episode.update as jest.Mock).mockResolvedValue({
         ...englishRow,
         translations: [ukrainian],

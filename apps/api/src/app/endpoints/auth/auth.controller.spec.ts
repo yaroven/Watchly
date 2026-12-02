@@ -3,12 +3,12 @@ import { ConfigService } from "@nestjs/config";
 import { Test, TestingModule } from "@nestjs/testing";
 import type { Request, Response } from "express";
 import { JwtConfigName } from "../../../config/jwt.config";
-import { AuthService } from "../../../services/auth/auth.service";
+import { AuthEndpointService } from "./auth-endpoint.service";
 import { AuthController } from "./auth.controller";
 
 describe("AuthController", () => {
   let controller: AuthController;
-  let authServiceMock: jest.Mocked<AuthService>;
+  let authServiceMock: jest.Mocked<AuthEndpointService>;
   let res: jest.Mocked<Response>;
 
   beforeEach(async () => {
@@ -16,7 +16,7 @@ describe("AuthController", () => {
       controllers: [AuthController],
       providers: [
         {
-          provide: AuthService,
+          provide: AuthEndpointService,
           useValue: {
             login: jest.fn(),
             register: jest.fn(),
@@ -35,7 +35,7 @@ describe("AuthController", () => {
     }).compile();
 
     controller = module.get<AuthController>(AuthController);
-    authServiceMock = module.get(AuthService) as jest.Mocked<AuthService>;
+    authServiceMock = module.get(AuthEndpointService) as jest.Mocked<AuthEndpointService>;
     res = { cookie: jest.fn() } as unknown as jest.Mocked<Response>;
   });
 

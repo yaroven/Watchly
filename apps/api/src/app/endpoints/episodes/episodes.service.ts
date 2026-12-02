@@ -5,15 +5,17 @@ import { NameDescriptionTranslation, TranslationView } from "../../../common/tra
 import { Logged } from "../../../decorators/logged.decorator";
 import { EpisodeService } from "../../../services/episode/episode.service";
 import { EpisodeInput, EpisodeUpdate, EpisodeView } from "../../../services/episode/episode.types";
-import { MediaAssetService } from "../../../services/media-asset/media-asset.service";
 import { VideoType } from "../../../services/queues/video-transcoder/enums/video-type.enum";
+import { VideoTranscodeScheduler } from "../../../services/queues/video-transcoder/video-transcode-scheduler.service";
 import { MultipartUploadPart } from "../../../services/s3/multipart.constants";
+import { VideoService } from "../../../services/video/video.service";
 
 @Injectable()
 export class EpisodesService {
   constructor(
     private readonly episodeService: EpisodeService,
-    private readonly mediaAssetService: MediaAssetService,
+    private readonly videoService: VideoService,
+    private readonly transcodes: VideoTranscodeScheduler,
   ) {}
 
   @Logged()
@@ -38,32 +40,38 @@ export class EpisodesService {
 
   @Logged()
   async delete(id: string): Promise<EpisodeView> {
-    return this.episodeService.delete(id);
+    const { view, stored } = await this.episodeService.delete(id);
+
+    await this.videoService.removeEpisodeVideo(stored);
+
+    return view;
   }
 
   @Logged()
   async getStreamUrl(id: string): Promise<{ url: string }> {
-    return this.mediaAssetService.getPlaybackUrl(await this.episodeService.locate(id));
+    return this.videoService.getPlaybackUrl(await this.episodeService.locate(id));
   }
 
   @Logged()
   async startUpload(id: string, fileSize: number) {
-    return this.mediaAssetService.startUpload(id, fileSize, VideoType.EPISODE);
+    return this.videoService.startUpload(id, fileSize, VideoType.EPISODE);
   }
 
   @Logged()
   async completeUpload(id: string, uploadId: string, parts: MultipartUploadPart[]): Promise<void> {
-    await this.mediaAssetService.completeUpload(id, uploadId, parts, VideoType.EPISODE);
+    const rawKey = await this.videoService.completeUpload(id, uploadId, parts, VideoType.EPISODE);
+    await this.transcodes.schedule({ id, type: VideoType.EPISODE, rawKey });
   }
 
   @Logged()
   async abortUpload(id: string, uploadId: string): Promise<void> {
-    await this.mediaAssetService.abortUpload(id, uploadId, VideoType.EPISODE);
+    await this.videoService.abortUpload(id, uploadId, VideoType.EPISODE);
   }
 
   @Logged()
   async scheduleTranscode(id: string): Promise<void> {
-    await this.mediaAssetService.scheduleTranscode(id, VideoType.EPISODE);
+    const rawKey = await this.videoService.locateRaw(id, VideoType.EPISODE);
+    await this.transcodes.schedule({ id, type: VideoType.EPISODE, rawKey });
   }
 
   @Logged()

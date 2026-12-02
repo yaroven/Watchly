@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Inject, Param, ParseUUIDPipe, Put } from "@nestjs/common";
+import { Body, Controller, Delete, Param, ParseUUIDPipe, Put } from "@nestjs/common";
 import {
   ApiBadRequestResponse,
   ApiNotFoundResponse,
@@ -12,7 +12,7 @@ import { Auth } from "../../../decorators/auth.decorator";
 import { CurrentUserId } from "../../../decorators/current-user-id.decorator";
 import { RequireFeature } from "../../../decorators/require-feature.decorator";
 import { ReactionArc } from "../../../services/reaction/enums/reaction-arc.enum";
-import { REACTIONS, Reactions } from "../../../services/reaction/reaction.types";
+import { ReactionService } from "../../../services/reaction/reaction.service";
 import { ReactableArcPipe } from "../../../services/reaction/utils/reactable-arc.pipe";
 import {
   REACTABLE_SEGMENTS,
@@ -25,12 +25,12 @@ import { ReactionResultDto } from "./dto/response/reaction-result.dto";
 @RequireFeature("reactions")
 @Controller("reactions")
 export class ReactionsController {
-  constructor(@Inject(REACTIONS) private readonly reactions: Reactions) {}
+  constructor(private readonly reactions: ReactionService) {}
 
   @ApiOperation({
     summary: "Set your vote on anything that can carry a reaction",
     description:
-      "Absolute, not a toggle: the vote you send is the vote you end up holding, and sending the same one twice changes nothing the second time. Withdraw with DELETE. `myReaction` is exact; the counts are the subject's as of the last flush plus this call's own change, so the caller sees their own vote immediately and other viewers see it within a couple of seconds.",
+      "Absolute, not a toggle: the vote you send is the vote you end up holding, and sending the same one twice changes nothing the second time. Withdraw with DELETE. `myReaction` is exact and stored by the time this answers; the counts are the subject's as of the last recount plus this call's own change, so the caller sees their own vote immediately and other viewers see it in the counts within a couple of seconds.",
   })
   @ApiParam({ name: "entityType", enum: REACTABLE_SEGMENTS })
   @ApiParam({ name: "entityId", format: "uuid" })

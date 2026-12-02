@@ -7,12 +7,17 @@ export interface ArtistView {
   createdAt: Date;
   updatedAt: Date;
   name: string;
-  photoUrl: string | null;
+  photoKey: string | null;
 }
 
 export interface ArtistFilmographyItemView {
   titleId: string;
   name: string;
-  posterUrl: string | null;
+  posterKey: string | null;
   character: string | null;
+}
+
+export interface DeletedArtist {
+  view: ArtistView;
+  stored: { photoKey: string | null };
 }

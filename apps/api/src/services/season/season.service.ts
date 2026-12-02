@@ -1,38 +1,33 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import { BASE_LOCALE, Locale, TranslationLocale } from "../../common/locale.const";
 import { Filter, Sorting } from "../../common/pagination/pagination.types";
 import { buildOrderBy, buildWhere } from "../../common/pagination/prisma-query.util";
 import { NameDescriptionTranslation, TranslationView } from "../../common/translation.types";
 import { translationsQuery } from "../../common/utils/localize.util";
+import { isPrismaError } from "../../common/utils/prisma-error.util";
 import { Logged } from "../../decorators/logged.decorator";
-import { ImageService } from "../image/image.service";
-import { MediaAssetService } from "../media-asset/media-asset.service";
 import { PrismaService } from "../prisma/prisma.service";
+import assertTitleExists from "../title/utils/assert-title-exists.util";
 import { toSeasonView } from "./season.mapper";
-import { SeasonInput, SeasonView, SeasonWithTranslations } from "./season.types";
+import { DeletedSeason, SeasonInput, SeasonView } from "./season.types";
+
+const duplicateNumber = ({ number }: SeasonInput): BadRequestException =>
+  new BadRequestException(`Season with number ${number} already exists for this title`);
 
 @Injectable()
 export class SeasonService {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly imageService: ImageService,
-    private readonly mediaAssetService: MediaAssetService,
-  ) {}
-
-  private toView(season: SeasonWithTranslations, locale: Locale): SeasonView {
-    return toSeasonView(season, this.imageService.toPublicUrl(season.posterKey), locale);
-  }
+  constructor(private readonly prisma: PrismaService) {}
 
   @Logged()
   async create(data: SeasonInput): Promise<SeasonView> {
+    await assertTitleExists(this.prisma, data.titleId);
+
     try {
       const season = await this.prisma.season.create({ data });
-      return this.toView(season, BASE_LOCALE);
+      return toSeasonView(season, BASE_LOCALE);
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003") {
-        throw new NotFoundException(`Title with id ${data.titleId} not found`);
-      }
+      if (isPrismaError(error, "P2002")) throw duplicateNumber(data);
       throw error;
     }
   }
@@ -49,7 +44,7 @@ export class SeasonService {
       orderBy,
       ...translationsQuery(locale),
     });
-    return seasons.map((season) => this.toView(season, locale));
+    return seasons.map((season) => toSeasonView(season, locale));
   }
 
   @Logged()
@@ -58,17 +53,24 @@ export class SeasonService {
       where: { id },
       ...translationsQuery(locale),
     });
-    return season ? this.toView(season, locale) : null;
+    return season ? toSeasonView(season, locale) : null;
   }
 
   @Logged()
   async update(id: string, data: SeasonInput): Promise<SeasonView> {
-    const updated = await this.prisma.season.update({ where: { id }, data });
-    return this.toView(updated, BASE_LOCALE);
+    await assertTitleExists(this.prisma, data.titleId);
+
+    try {
+      const updated = await this.prisma.season.update({ where: { id }, data });
+      return toSeasonView(updated, BASE_LOCALE);
+    } catch (error) {
+      if (isPrismaError(error, "P2002")) throw duplicateNumber(data);
+      throw error;
+    }
   }
 
   @Logged()
-  async delete(id: string): Promise<SeasonView> {
+  async delete(id: string): Promise<DeletedSeason> {
     const season = await this.prisma.season.findUnique({
       where: { id },
       include: { episodes: true },
@@ -79,9 +81,8 @@ export class SeasonService {
     }
 
     const deleted = await this.prisma.season.delete({ where: { id } });
-    await this.mediaAssetService.cleanupSeason(season);
 
-    return this.toView(deleted, BASE_LOCALE);
+    return { view: toSeasonView(deleted, BASE_LOCALE), stored: season };
   }
 
   @Logged()
@@ -100,20 +101,13 @@ export class SeasonService {
     locale: TranslationLocale,
     data: NameDescriptionTranslation,
   ): Promise<TranslationView<NameDescriptionTranslation>> {
-    try {
-      const row = await this.prisma.seasonTranslation.upsert({
-        where: { seasonId_locale: { seasonId, locale } },
-        create: { seasonId, locale, name: data.name, description: data.description },
-        update: { name: data.name, description: data.description },
-        select: { locale: true, name: true, description: true },
-      });
-      return row as TranslationView<NameDescriptionTranslation>;
-    } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003") {
-        throw new NotFoundException(`Season with id ${seasonId} not found`);
-      }
-      throw error;
-    }
+    const row = await this.prisma.seasonTranslation.upsert({
+      where: { seasonId_locale: { seasonId, locale } },
+      create: { seasonId, locale, name: data.name, description: data.description },
+      update: { name: data.name, description: data.description },
+      select: { locale: true, name: true, description: true },
+    });
+    return row as TranslationView<NameDescriptionTranslation>;
   }
 
   @Logged()

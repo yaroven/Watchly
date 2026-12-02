@@ -23,3 +23,8 @@ export interface EpisodeView {
 }
 
 export type EpisodeWithTranslations = Episode & { translations?: EpisodeTranslation[] };
+
+export interface DeletedEpisode {
+  view: EpisodeView;
+  stored: { id: string; seasonId: string; titleId: string };
+}

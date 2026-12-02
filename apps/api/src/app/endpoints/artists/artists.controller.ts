@@ -22,9 +22,9 @@ import { Filter, Sorting } from "../../../common/pagination/pagination.types";
 import { FilteringParams } from "../../../decorators/filtering-params.decorator";
 import { AdminOnly } from "../../../decorators/roles.decorator";
 import { SortingParams } from "../../../decorators/sorting-params.decorator";
-import { ArtistService } from "../../../services/artist/artist.service";
 import { ArtistExistsPipe } from "../../../services/artist/utils/artist-exists.pipe";
 import { Paginated, PaginatedResponseOf } from "../../dto/paginated-response-of.util";
+import { ArtistsService } from "./artists.service";
 import { CreateArtistDto } from "./dto/request/create-artist.dto";
 import { GetAllArtistDto } from "./dto/request/get-all-artist.dto";
 import { UpdateArtistDto } from "./dto/request/update-artist.dto";
@@ -34,7 +34,7 @@ import { ArtistResponseDto } from "./dto/response/artist-response.dto";
 @ApiTags("artists")
 @Controller("artists")
 export class ArtistsController {
-  constructor(private readonly artistService: ArtistService) {}
+  constructor(private readonly artistService: ArtistsService) {}
 
   @ApiOperation({ summary: "Create an artist" })
   @ApiCreatedResponse({ type: ArtistResponseDto })

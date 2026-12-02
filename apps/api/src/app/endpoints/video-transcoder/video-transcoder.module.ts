@@ -1,9 +1,9 @@
 import { Module } from "@nestjs/common";
-import { VideoTranscoderModule } from "../../../services/queues/video-transcoder/video-transcoder.module";
+import { VideoModule } from "../../../services/video/video.module";
 import { VideoTranscoderController } from "./video-transcoder.controller";
 
 @Module({
-  imports: [VideoTranscoderModule],
+  imports: [VideoModule],
   controllers: [VideoTranscoderController],
 })
 export class VideoTranscoderEndpointModule {}

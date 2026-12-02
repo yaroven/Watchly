@@ -1,9 +1,7 @@
-import { NotFoundException } from "@nestjs/common";
+import { BadRequestException, NotFoundException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
-import { AgeRating, Prisma, ReactionType, TitleType } from "@prisma/client";
+import { AgeRating, ReactionType, TitleType } from "@prisma/client";
 import { FilterRule } from "../../common/pagination/filter-rule.enum";
-import { ImageService } from "../image/image.service";
-import { MediaAssetService } from "../media-asset/media-asset.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { S3Service } from "../s3/s3.service";
 import { TitleService } from "./title.service";
@@ -17,25 +15,12 @@ describe("TitleService", () => {
     reaction: { deleteMany: jest.Mock };
   };
   let s3ServiceMock: jest.Mocked<S3Service>;
-  let mediaAssetServiceMock: jest.Mocked<MediaAssetService>;
-
-  let imageServiceMock: {
-    toPublicUrl: jest.Mock;
-    remove: jest.Mock;
-    deleteStoredImage: jest.Mock;
-  };
 
   beforeEach(async () => {
     txMock = {
       title: { delete: jest.fn() },
       engagementCounters: { deleteMany: jest.fn() },
       reaction: { deleteMany: jest.fn() },
-    };
-
-    imageServiceMock = {
-      toPublicUrl: jest.fn((key: string | null) => (key ? `https://cdn.example.com/${key}` : null)),
-      remove: jest.fn(),
-      deleteStoredImage: jest.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -81,6 +66,7 @@ describe("TitleService", () => {
               findMany: jest.fn().mockResolvedValue([]),
               upsert: jest.fn(),
             },
+            genre: { findMany: jest.fn().mockResolvedValue([]) },
             $transaction: jest.fn((fn: (tx: unknown) => unknown) => fn(txMock)),
           },
         },
@@ -95,25 +81,12 @@ describe("TitleService", () => {
             deleteFolder: jest.fn(),
           },
         },
-        { provide: ImageService, useValue: imageServiceMock },
-        {
-          provide: MediaAssetService,
-          useValue: {
-            startUpload: jest.fn(),
-            completeUpload: jest.fn(),
-            abortUpload: jest.fn(),
-            scheduleTranscode: jest.fn(),
-            getPlaybackUrl: jest.fn(),
-            cleanupTitle: jest.fn(),
-          },
-        },
       ],
     }).compile();
 
     service = module.get<TitleService>(TitleService);
     prismaServiceMock = module.get(PrismaService) as jest.Mocked<PrismaService>;
     s3ServiceMock = module.get(S3Service) as jest.Mocked<S3Service>;
-    mediaAssetServiceMock = module.get(MediaAssetService) as jest.Mocked<MediaAssetService>;
   });
 
   afterEach(() => {
@@ -121,6 +94,15 @@ describe("TitleService", () => {
   });
 
   describe("create", () => {
+    it("should refuse unknown genres before creating anything", async () => {
+      (prismaServiceMock.genre.findMany as jest.Mock).mockResolvedValue([{ id: "drama" }]);
+
+      const action = service.create({ name: "Title", genreIds: ["drama", "nope"] } as never);
+
+      await expect(action).rejects.toThrow("Genres not found: nope");
+      expect(prismaServiceMock.title.create).not.toHaveBeenCalled();
+    });
+
     it("should state the viewer's engagement rather than reporting it unknown", async () => {
       (prismaServiceMock.title.create as jest.Mock).mockResolvedValue({
         id: "title-1",
@@ -372,7 +354,7 @@ describe("TitleService", () => {
 
       expect(result?.engagement.viewer).toEqual({
         score: 8,
-        storedReaction: null,
+        reaction: null,
         inWatchlist: false,
       });
     });
@@ -409,7 +391,7 @@ describe("TitleService", () => {
       expect(result.engagement.viewer).not.toBeNull();
     });
 
-    it("should carry the vote Postgres holds as stored, never as the viewer's vote", async () => {
+    it("should answer the vote Postgres holds as the viewer's own", async () => {
       (prismaServiceMock.title.findUnique as jest.Mock).mockResolvedValue({
         ...titleRow,
         reactions: [{ type: ReactionType.LIKE }],
@@ -417,8 +399,7 @@ describe("TitleService", () => {
 
       const result = await service.findOne("title-1", "en", "viewer-1");
 
-      expect(result?.engagement.viewer).toMatchObject({ storedReaction: ReactionType.LIKE });
-      expect(result?.engagement.viewer).not.toHaveProperty("reaction");
+      expect(result?.engagement.viewer).toMatchObject({ reaction: ReactionType.LIKE });
     });
 
     it("should read cards without the viewer's vote, since no card shows one", async () => {
@@ -525,38 +506,28 @@ describe("TitleService", () => {
 
         await expect(action).rejects.toThrow(NotFoundException);
       });
-
-      it("if the title is deleted between the check and the write", async () => {
-        (prismaServiceMock.title.findUnique as jest.Mock)
-          .mockResolvedValueOnce({ id: "title-1" })
-          .mockResolvedValueOnce(null);
-        (prismaServiceMock.title.update as jest.Mock).mockRejectedValue(
-          new Prisma.PrismaClientKnownRequestError("gone", {
-            code: "P2025",
-            clientVersion: "7.8.0",
-          }),
-        );
-
-        const action = service.update("title-1", { name: "New Name" } as any);
-
-        await expect(action).rejects.toThrow(NotFoundException);
-      });
     });
 
     describe("should throw BadRequestException", () => {
-      it("if a genreId does not exist and the title is still there", async () => {
+      it("naming the genres that do not exist, before writing anything", async () => {
         (prismaServiceMock.title.findUnique as jest.Mock).mockResolvedValue({ id: "title-1" });
-        (prismaServiceMock.title.update as jest.Mock).mockRejectedValue(
-          new Prisma.PrismaClientKnownRequestError("bad genre", {
-            code: "P2025",
-            clientVersion: "7.8.0",
-          }),
-        );
+        (prismaServiceMock.genre.findMany as jest.Mock).mockResolvedValue([{ id: "drama" }]);
 
-        const action = service.update("title-1", { genreIds: ["nope"] } as any);
+        const action = service.update("title-1", { genreIds: ["drama", "nope"] } as any);
 
-        await expect(action).rejects.toThrow("One or more genreIds do not exist");
+        await expect(action).rejects.toThrow(BadRequestException);
+        await expect(action).rejects.toThrow("Genres not found: nope");
+        expect(prismaServiceMock.title.update).not.toHaveBeenCalled();
       });
+    });
+
+    it("should report a missing title as not found even when its genres are bad too", async () => {
+      (prismaServiceMock.title.findUnique as jest.Mock).mockResolvedValue(null);
+      (prismaServiceMock.genre.findMany as jest.Mock).mockResolvedValue([]);
+
+      const action = service.update("non-existent", { genreIds: ["nope"] } as any);
+
+      await expect(action).rejects.toThrow(NotFoundException);
     });
 
     describe("should update the title without a presigned url check", () => {
@@ -617,8 +588,6 @@ describe("TitleService", () => {
           data: expect.not.objectContaining({ posterKey: expect.anything() }),
         }),
       );
-      expect(imageServiceMock.remove).not.toHaveBeenCalled();
-      expect(imageServiceMock.deleteStoredImage).not.toHaveBeenCalled();
     });
   });
 
@@ -631,11 +600,11 @@ describe("TitleService", () => {
       genres: [],
     };
 
-    it("should let the database take the dependents and media-asset the stored files", async () => {
+    it("should let the database take the dependents and hand back what was stored", async () => {
       (prismaServiceMock.title.findUnique as jest.Mock).mockResolvedValue(TITLE);
       (prismaServiceMock.title.delete as jest.Mock).mockResolvedValue(TITLE);
 
-      const result = await service.delete("title-1");
+      const { view, stored } = await service.delete("title-1");
 
       expect(prismaServiceMock.title.findUnique).toHaveBeenCalledWith({
         where: { id: "title-1" },
@@ -645,25 +614,27 @@ describe("TitleService", () => {
         where: { id: "title-1" },
         include: { genres: true },
       });
-      expect(mediaAssetServiceMock.cleanupTitle).toHaveBeenCalledWith(TITLE);
-      expect(result).toMatchObject({ id: TITLE.id, type: TITLE.type, genres: [] });
+      expect(view).toMatchObject({ id: TITLE.id, type: TITLE.type, genres: [] });
+      expect(stored).toMatchObject({
+        posterKey: TITLE.posterKey,
+        seasons: [{ id: "season-1", posterKey: null, episodes: [{ id: "episode-1" }] }],
+      });
     });
 
-    it("should hand the title to media-asset only after its row is gone", async () => {
+    it("should read what is stored before the row and its dependents are gone", async () => {
       const calls: string[] = [];
-      (prismaServiceMock.title.findUnique as jest.Mock).mockResolvedValue(TITLE);
+      (prismaServiceMock.title.findUnique as jest.Mock).mockImplementation(() => {
+        calls.push("read");
+        return Promise.resolve(TITLE);
+      });
       (prismaServiceMock.title.delete as jest.Mock).mockImplementation(() => {
         calls.push("delete");
         return Promise.resolve(TITLE);
       });
-      mediaAssetServiceMock.cleanupTitle.mockImplementation(() => {
-        calls.push("cleanup");
-        return Promise.resolve();
-      });
 
       await service.delete("title-1");
 
-      expect(calls).toEqual(["delete", "cleanup"]);
+      expect(calls).toEqual(["read", "delete"]);
     });
 
     describe("should throw NotFoundException", () => {

@@ -26,6 +26,8 @@ export type TitleWithEngagement = Title &
     translations?: TitleTranslation[];
   };
 
+const byIds = (ids: string[]) => ids.map((id) => ({ id }));
+
 const titleQuery = {
   base: (locale: Locale) =>
     ({
@@ -59,6 +61,12 @@ const titleQuery = {
   assets: () => ({ seasons: { include: { episodes: true } } }) satisfies Prisma.TitleInclude,
 
   deleted: () => ({ genres: true }) satisfies Prisma.TitleInclude,
+
+  attachGenres: (genreIds: string[] | undefined): Prisma.TitleCreateInput["genres"] =>
+    genreIds?.length ? { connect: byIds(genreIds) } : undefined,
+
+  replaceGenres: (genreIds: string[] | undefined): Prisma.TitleUpdateInput["genres"] =>
+    genreIds !== undefined ? { set: byIds(genreIds) } : undefined,
 };
 
 export default titleQuery;

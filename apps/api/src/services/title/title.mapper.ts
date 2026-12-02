@@ -9,7 +9,7 @@ import { TitleView, TitleWithCatalogueRelations } from "./title.types";
 export const toTitleView = <V>(
   title: TitleWithCatalogueRelations,
   engagement: TitleEngagementView<V>,
-  posterUrl: string | null,
+  posterKey: string | null,
   locale: Locale,
 ): TitleView<V> => {
   const translation = translationFor(title.translations, locale);
@@ -26,7 +26,7 @@ export const toTitleView = <V>(
     name: fields.name,
     description: fields.description,
     type: title.type,
-    posterUrl,
+    posterKey,
     ageRating: title.ageRating,
     country: title.country,
     releaseDate: title.releaseDate,

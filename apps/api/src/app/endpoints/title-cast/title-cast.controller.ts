@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Put, UseInterceptors } from "@nestjs/common";
 import {
+  ApiBadRequestResponse,
   ApiHeader,
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -11,10 +12,10 @@ import { type Locale } from "../../../common/locale.const";
 import { VaryAcceptLanguageInterceptor } from "../../../common/utils/vary-accept-language.interceptor";
 import { RequestLocale } from "../../../decorators/request-locale.decorator";
 import { AdminOnly } from "../../../decorators/roles.decorator";
-import { TitleCastService } from "../../../services/title-cast/title-cast.service";
 import { TitleExistsPipe } from "../../../services/title/utils/title-exists.pipe";
 import { SetTitleCastDto } from "./dto/request/set-title-cast.dto";
 import { CastCreditResponseDto } from "./dto/response/cast-credit-response.dto";
+import { TitleCastEndpointService } from "./title-cast-endpoint.service";
 
 @ApiTags("titles")
 @ApiHeader({
@@ -27,7 +28,7 @@ import { CastCreditResponseDto } from "./dto/response/cast-credit-response.dto";
 @UseInterceptors(VaryAcceptLanguageInterceptor)
 @Controller("titles")
 export class TitleCastController {
-  constructor(private readonly titleCastService: TitleCastService) {}
+  constructor(private readonly titleCastService: TitleCastEndpointService) {}
 
   @ApiOperation({ summary: "Get a title's cast, ordered for display" })
   @ApiParam({ name: "id", format: "uuid" })
@@ -44,6 +45,9 @@ export class TitleCastController {
   @ApiOperation({ summary: "Replace a title's cast" })
   @ApiParam({ name: "id", format: "uuid" })
   @ApiOkResponse({ type: [CastCreditResponseDto] })
+  @ApiBadRequestResponse({
+    description: "Invalid body, an artistId that does not exist, or one artist credited twice",
+  })
   @ApiNotFoundResponse({ description: "Title not found" })
   @AdminOnly()
   @Put(":id/cast")

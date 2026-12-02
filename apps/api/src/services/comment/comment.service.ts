@@ -7,19 +7,10 @@ import {
 import { Role } from "@prisma/client";
 import { Logged } from "../../decorators/logged.decorator";
 import { EngagementCountersService } from "../engagement/engagement-counters.service";
-import { ImageService } from "../image/image.service";
 import { PrismaService } from "../prisma/prisma.service";
 import assertTitleExists from "../title/utils/assert-title-exists.util";
-import { NO_VIEWER_VOTES } from "../vote-cache/vote-cache.const";
-import { toCommentView, withVotes } from "./comment.mapper";
-import {
-  CommentInput,
-  CommentPageQuery,
-  CommentView,
-  CommentViewOptions,
-  CommentWithAuthor,
-  StoredCommentView,
-} from "./comment.types";
+import { toCommentView } from "./comment.mapper";
+import { CommentInput, CommentPageQuery, CommentView, CommentWithAuthor } from "./comment.types";
 import { CommentSortMode } from "./utils/comment-sort.const";
 import {
   CommentSubject,
@@ -38,26 +29,15 @@ const titleOf = (subject: CommentSubject): string | undefined =>
 export class CommentService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly imageService: ImageService,
     private readonly counters: EngagementCountersService,
   ) {}
-
-  private toView(
-    comment: CommentWithAuthor,
-    options: Omit<CommentViewOptions, "authorAvatarUrl"> = {},
-  ): StoredCommentView {
-    return toCommentView(comment, {
-      ...options,
-      authorAvatarUrl: this.imageService.toPublicUrl(comment.user.avatarKey),
-    });
-  }
 
   @Logged()
   async findForSubject(
     subject: CommentSubject,
     { page = 1, limit = 10, sort = "newest" }: CommentPageQuery,
     viewerId?: string,
-  ): Promise<{ items: StoredCommentView[]; totalCount: number }> {
+  ): Promise<{ items: CommentView[]; totalCount: number }> {
     const where = subjectWhere(subject);
 
     const [rootIds, totalCount] = await Promise.all([
@@ -77,10 +57,10 @@ export class CommentService {
       this.findReplyPreviews(rootIds, viewerId, titleId),
     ])) as [CommentWithAuthor[], CommentWithAuthor[]];
 
-    const viewOf = (comment: CommentWithAuthor, nested: StoredCommentView[] = []) =>
-      this.toView(comment, { replies: nested });
+    const viewOf = (comment: CommentWithAuthor, nested: CommentView[] = []) =>
+      toCommentView(comment, { replies: nested });
 
-    const repliesByParent = new Map<string, StoredCommentView[]>();
+    const repliesByParent = new Map<string, CommentView[]>();
     for (const reply of replies) {
       const siblings = repliesByParent.get(reply.parentId!) ?? [];
       siblings.push(viewOf(reply));
@@ -116,7 +96,7 @@ export class CommentService {
       return { ...created, counters: counts };
     });
 
-    return withVotes(this.toView(comment), NO_VIEWER_VOTES);
+    return toCommentView(comment);
   }
 
   @Logged()
@@ -145,7 +125,7 @@ export class CommentService {
     commentId: string,
     { page = 1, limit = 10 }: { page?: number; limit?: number },
     viewerId?: string,
-  ): Promise<{ items: StoredCommentView[]; totalCount: number }> {
+  ): Promise<{ items: CommentView[]; totalCount: number }> {
     const parent = await this.readSubjectOf(commentId);
     const where = subjectWhere(replySubject(commentId));
 
@@ -161,7 +141,7 @@ export class CommentService {
     ])) as [CommentWithAuthor[], number];
 
     return {
-      items: replies.map((reply) => this.toView(reply)),
+      items: replies.map((reply) => toCommentView(reply)),
       totalCount,
     };
   }

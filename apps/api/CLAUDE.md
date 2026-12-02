@@ -14,8 +14,8 @@ One directory per domain under `src/`, each with `*.module.ts`, `*.controller.ts
 `artist` `comment` `episode` `external-ratings` `genre` `season` `title` `title-cast`
 `user` `watchlist`
 
-Infrastructure: `auth`, `prisma`, `redis`, `s3`, `media-asset`, `poster`,
-`video-transcoder`, `reaction-flush`, `vote-cache`, `metrics`, `feature-flag` (OpenFeature; routes gate with
+Infrastructure: `auth`, `prisma`, `redis`, `s3`, `image`, `video`,
+`video-transcoder`, `reaction-flush`, `metrics`, `feature-flag` (OpenFeature; routes gate with
 `@RequireFeature`), `logging`, `worker` (the worker process's root module, which belongs
 to no domain because it composes all of them),
 `config` (typed `registerAs` factories), `common` (pagination, shared DTOs, `utils/`).
@@ -34,13 +34,29 @@ that is why all four image route pairs live on `app/endpoints/images/images.cont
 `ImageService`. A service beside a controller (`app/endpoints/<group>/<group>.service.ts`) is for composing what only
 that group of routes needs — the vote a title page or a comment thread shows, an episode's playback URL built from
 where `EpisodeService.locate` says the episode lives — and never for logic another reader would have to repeat. Where
-one exists, its controller injects it and nothing else: `TitlesController`, `CommentsController` and
-`EpisodesController` take only `TitlesService`, `CommentsService` and `EpisodesService`, which forward everything they
-do not compose themselves to the services under `src/services/` — including fixing the `VideoType` of the media
-routes (`MOVIE` for a title, `EPISODE` for an episode), so no controller names one. Invariants of a domain operation
-stay in the domain service even when only one route calls it: deleting a title, season or episode cleans its stored
-files up inside `delete`, and filing a report checks the comment exists inside `ReportService.submit`. A controller
-without such a service still injects the domain service directly.
+one exists, its controller injects it and nothing else: `TitlesController`, `SeasonsController`, `EpisodesController`,
+`ArtistsController`, `UsersController`, `TitleCastController`, `CommentsController`, `WatchlistsController` and
+`AuthController` (beside `ConfigService`) take only their group's service, which forwards everything it does not compose
+itself to the services under `src/services/` — including fixing the `VideoType` of the media routes (`MOVIE` for a
+title, `EPISODE` for an episode), so no controller names one. Where two names would collide, the endpoint service is
+`<Group>EndpointService`, beside the existing `<Group>EndpointModule`: `TitleCastEndpointService`,
+`AuthEndpointService`.
+
+**A domain service under `src/services/` is persistence only.** `TitleService`, `SeasonService`, `EpisodeService`,
+`ArtistService`, `UserService`, `CommentService` and `TitleCastService` read and write the database and nothing else:
+they depend on neither `ImageService` nor `VideoService`. Two things follow.
+
+- Their views carry the **stored key** (`posterKey`, `photoKey`, `avatarKey`), and the endpoint service turns it into a
+  public URL with `withPublicUrl` (`common/utils/public-url.util.ts`) before it leaves the api. The response type is
+  `PublicUrl<View, "posterKey", "posterUrl">`, which the DTO `implements`, so the compiler refuses a response that
+  still carries the key.
+- A domain `delete` returns `{ view, stored }` — the view to answer and what the row pointed at in storage, read before
+  the row went — and the endpoint service removes those files once the row is gone. **Any new caller of a domain
+  `delete` takes over that job**: calling it alone deletes the row and leaves the files behind.
+
+Invariants that are about the database stay in the domain service even when only one route calls them: filing a report
+checks the comment exists inside `ReportService.submit`. A controller without an endpoint service still injects the
+domain service directly.
 
 Because a pipe does not run on a direct handler call, the 404 it owns is pinned by a request-level
 `*.controller.existence.spec.ts` beside the unit spec, not by it. The episode's playback URL takes no pipe: it needs
@@ -50,39 +66,52 @@ The engagement writes and the watchlist toggles carry it too, and dropped their 
 `assertTitleExists(tx, …)` when they did: a missing title cannot slip past, because the summary read that closes each
 transaction (`readEngagement`) refuses on the same row and rolls the write back, and the FK on `titleId` would reject it
 regardless. The leading check only bought failing _before_ the write instead of after it — one query per write on the
-hot path. `update` is the exception that keeps its own check, because it also needs the `P2025` re-read to tell "title
-gone" (404) from "bad genreId" (400).
+hot path. `TitleService.update` still keeps its own `assertTitleExists`, and both it and `create` check `genreIds`
+with `assertGenresExist` (`genre/utils/`) before writing. Each status then has one source — the title check answers
+404, the genre check 400 and names the missing ids — instead of decoding the ambiguous `P2025` that `connect`/`set`
+raise for a missing title and a missing genre alike. A genre deleted between the check and the write ends as a 500,
+the same unclosed window as the pipes.
 
 Nothing closes the window between the pipe and the write — a `findUnique` takes no lock, so the in-transaction check
 never did either. A title deleted mid-request ends as a rollback, not a bad row.
 
 Media conversion is split by **kind**, not by feature: `video-transcoder` is parameterised by `VideoType`,
-`image-transcoder` by `ImageKind`. Everything that differs per kind of image lives in `services/image/`, and the image
-processor calls `ImageService` for the processed key and the row to point at it. `image/` is a shared module the worker
-loads, not a feature, so the processor depending on it is the same as depending on `s3/`; it never imports a feature
-module.
+`image-transcoder` by `ImageKind`. Everything that differs per kind of image lives in `services/image/` and everything
+about a video in `services/video/`: `ImageService` and `VideoService` presign the upload, know the raw and processed
+keys, write the row a processor reports to and remove the stored files. The image processor calls `ImageService` for
+the processed key and the row to point at it; the video processor calls `VideoService` for the status, the progress
+and whether the owner still exists. Both are shared modules the worker loads, not features, so a processor depending
+on them is the same as depending on `s3/`; it never imports a feature module.
+
+Neither domain service touches a queue for an upload. The endpoint service that confirms one raises the job —
+`ImagesService.completeUpload` after `ImageService.assertUploaded`, `TitlesService` and `EpisodesService` after
+`VideoService.completeUpload` hands back the raw key it completed. `VideoService` holds `VideoTranscodeScheduler` for one
+thing only: cancelling a transcode that has not started when the video is removed, because that job would otherwise
+spend worker minutes on a file that is gone. Removing an owner's files is its endpoint service's job: `TitlesService`,
+`SeasonsService`, `EpisodesService` and `ArtistsService` call `VideoService.remove*Videos` / `removeEpisodeVideo` and
+`ImageService.deleteStoredImage` with the keys the domain `delete` handed back, after the row is gone.
 
 **Each side is split the same four ways**, and the names line up on purpose:
 
-|                   | image                      | video                        |
-| ----------------- | -------------------------- | ---------------------------- |
-| producer          | `ImageTranscodeScheduler`  | `VideoTranscodeScheduler`    |
-| conversion        | `ImageTranscoderService`   | `HlsTranscoder`              |
-| orchestration     | `ImageTranscoderProcessor` | `VideoTranscoderProcessor`   |
-| the row it writes | `ImageService`             | `VideoTranscodeStateService` |
+|                   | image                      | video                      |
+| ----------------- | -------------------------- | -------------------------- |
+| producer          | `ImageTranscodeScheduler`  | `VideoTranscodeScheduler`  |
+| conversion        | `ImageTranscoderService`   | `HlsTranscoder`            |
+| orchestration     | `ImageTranscoderProcessor` | `VideoTranscoderProcessor` |
+| the row it writes | `ImageService`             | `VideoService`             |
 
 **Orchestration belongs to the processor**, not to a service beside it: the processor owns the order of the stages and
 each stage's mechanics belong to someone else. That is what keeps the conversion classes free of Prisma —
 `HlsTranscoder` takes `onProgress`
-and `shouldAbort` as callbacks rather than injecting the state service, which makes it the one piece of the video
+and `shouldAbort` as callbacks rather than injecting `VideoService`, which makes it the one piece of the video
 pipeline testable with no database mock at all.
 
 **The api must not be able to reach ffmpeg.** `apk add ffmpeg` is in the `worker-base`
 and `worker-runner` Docker targets only, so a module graph that pulls `fluent-ffmpeg`
 into the api is importing a library whose binary is absent — it fails on use, not on load, which is the worst way to
 find out. The api injects `VideoTranscodeScheduler`
-(a `Queue`) and `VideoTranscodeStateService` (Prisma); neither imports ffmpeg, and
-`VideoTranscoderModule` carries no `S3Module` for the same reason.
+(a `Queue`) and `VideoService` (S3 and Prisma); neither imports ffmpeg. `VideoService` lives in its own `VideoModule`
+rather than in `VideoTranscoderModule`, which carries nothing but the queue and its producer.
 
 `fluent-ffmpeg` is imported in exactly one file, `services/ffmpeg/ffmpeg.runner.ts`, and none of its types leave it:
 `HlsTranscoder` and `ImageTranscoderService` describe a command as an `FfmpegJob` and read files through `probe`'s own
@@ -93,16 +122,17 @@ find out. The api injects `VideoTranscodeScheduler`
 
 **A queue is registered by the transcoder that owns it, never by a feature.**
 `VideoTranscodeScheduler.schedule`, `ImageTranscodeScheduler.schedule` and
-`ReactionFlushScheduler.schedule` are the only producers — the third is not a transcoder, but it follows the rule for
+`ReactionFlushScheduler.scheduleRecount` are the only producers — the third is not a transcoder, but it follows the rule for
 the same reason. A feature injects the scheduler and sees neither a `Queue` nor a job name. Handing out an upload URL
 needs no queue at all — `ImageService` only presigns and checks what was uploaded, and the job is raised by
 `ImagesService` (`app/endpoints/images/`) when the client confirms the upload — so `UserModule`, and `AuthModule`
 behind it, pull in no Redis queue; only the images endpoint module does. The dedup convention lives with the producer
 too, rather than once per feature — `image-<rawKey>` as a `jobId`, and
-`vote-<arc>-<subjectId>-<userId>` as a
-`deduplication.id` for a flush. **A flush must not set a `jobId`**: an explicit one is checked for existence before
-BullMQ's deduplication runs, so it silently drops a vote that arrives while the flush is being processed.
-`keepLastIfActive` is what makes that vote raise a follow-up job instead.
+`counts-<arc>-<subjectId>` as a
+`deduplication.id` for a recount. **A recount must not set a `jobId`**: an explicit one is checked for existence before
+BullMQ's deduplication runs, so it silently drops a request that arrives while the recount is being processed, and the
+vote behind it stays uncounted until the nightly reconciliation. `keepLastIfActive` is what makes that request raise a
+follow-up job instead.
 
 The transcoding processors run in one worker process, beside
 `ReactionFlushProcessor` — `worker-main.ts` loads `WorkerModule`
@@ -201,85 +231,54 @@ still processing is client work that has not been done.
   `PUT|DELETE /reactions/:entityType/:entityId` (`titles`, `comments`). Don't add a per-feature reaction route — casting
   a vote belongs to
   `ReactionService.setVote`/`clearVote`, which own it end to end.
-- **The cache is a decorator over the uncached path, not a replacement for it.**
-  `CachedReactionService` wraps `ReactionService` and delegates to it on
-  `RedisUnavailableError`, so a Redis outage writes the row synchronously instead of refusing the vote. The controller
-  injects the `REACTIONS` token, never a class, and
-  `{ provide: REACTIONS, useExisting: CachedReactionService }` in `ReactionModule` is the single line that decides
-  whether Redis is on the path of a request at all. Two consequences to keep: the fallback writes **no** cache key
-  (absent means "unknown", so the next read goes to the row it just wrote — writing a guess there is what would make the
-  two disagree), and only `RedisUnavailableError` falls back; everything else is a bug and must surface.
 - **A reaction is absolute, never a toggle** (ADR-0016). The request names the vote the viewer wants to hold; sending
   the same one twice changes nothing the second time, and
   `DELETE` withdraws whether or not there was anything to withdraw. The reason is not REST tidiness: a toggle makes the
   _server_ decide, which means it has to read what the viewer holds before it can know what they want — and then every
   stale or missing read turns into a wrong write. Don't reintroduce a route that infers intent.
+- **The vote is a row, written in the request; the counters follow it** (ADR-0019). `ReactionService` checks the
+  subject exists, reads the vote the row held before, writes the viewer's row, and only then asks
+  `ReactionFlushScheduler.scheduleRecount` for a `recount-subject` job. No transaction wraps the three: the write is one
+  statement, and under `READ COMMITTED` the reads before it take no lock, so a transaction would add nothing. Postgres is the
+  only place a vote lives: there is no per-viewer key in Redis and nothing for a read to reconcile. The response is the
+  stored counters moved by `withVoteDelta(previous, vote)`, so the voter sees their own change at once while other
+  viewers see it after the recount. Asking for the recount only after the write is what guarantees the job sees the row.
 - **Likes, dislikes and comment counts are read as a relation, never aggregated.**
-  `EngagementCountersService` is the only writer. For reactions it runs in a
-  `recount-subject` job, deduplicated per subject, that every `flush-vote` asks for after writing its row — so the
-  reaction counters trail the rows by a delay window instead of committing with them, and fifty voters in one window
-  cost one recount (ADR-0017). The synchronous fallback still recounts inside its own transaction. The nightly
-  reconciliation walks subjects in pages of `RECONCILE_BATCH_SIZE`; the one change that would need an exception to "only
-  writer" is moving it into a single
+  `EngagementCountersService` is the only writer. For reactions it runs in that `recount-subject` job, deduplicated per
+  subject with `keepLastIfActive`, so the reaction counters trail the rows by a delay window instead of committing with
+  them, and fifty voters in one window cost one recount (ADR-0017). When the job cannot be queued because Redis is
+  unreachable (`RedisUnavailableError`), `ReactionService` recounts on the spot instead and answers those exact counts;
+  any other failure to queue is a bug and surfaces. The nightly reconciliation walks subjects in pages of
+  `RECONCILE_BATCH_SIZE` and catches a recount that exhausted its retries; the one change that would need an exception
+  to "only writer" is moving it into a single
   `UPDATE … FROM (SELECT … GROUP BY …)`. Write the exception down if that day comes; don't let a second writer appear
   quietly. A title's score, rating count and watchlist count stay on
   `TitleEngagement` — only a title has those.
-- **A viewer's vote is decided in Redis, counted in Postgres** (ADR-0016).
-  `VoteStateService` (in `vote-cache/`, its own module so a reader can depend on the cache without pulling in the flush
-  queue) keeps one key per (subject, viewer) pair —
-  `vote:<arc>:<subjectId>:<userId>` = `L`/`D`/`N`, TTL 7d. `set` writes one with
-  `SET … GET`: unconditional, one round trip, and the displaced value comes back to correct the counts in the response.
-  Three things are load-bearing: a stored `N` means
-  "holds no vote" while a **missing** key means "unknown"; **the cache never touches Postgres**, so not knowing arrives
-  at the caller as `undefined` and each decides what to do with it (a read falls back to the relation, a flush reads the
-  row through
-  `rowVote`, a write wants it only to report a count); and **the cache is never asked for a count** — that is what lets
-  it answer about one viewer without ever being complete.
-- **`myReaction` on a read comes from the cache; the counts beside it do not.** A read asks `VoteStateService.forTitles`
-  or `forComments` for the whole page — one `MGET` — handing it each subject together with the vote Postgres holds
-  (`storedVote`, from the `reactions` relation the read already loaded), and gets back the vote to render: `resolveVote` settles it there, and nowhere else, so a mapper
-  only ever sees the final answer. A **present** cache entry wins over the relation and an **absent** one falls back to
-  it. Both halves matter, and the rule
-  lives in one function because getting it backwards is silent: the relation is what the last flush left behind, so
-  preferring it renders a vote the viewer's next request contradicts, while a cache miss has a free and correct answer
-  already loaded. `readMany` under it is also the one place a Redis failure is swallowed — reads degrade to the
-  relation, and writes degrade too (see the decorator below), so an unreachable Redis is not a 503.
-- **A feature reads votes through `forTitles` / `forComments` on `VoteStateService`, never through `get` or a key.**
-  Those two own the id-to-arc mapping and the rule that an absent viewer reads nothing (both in the private
-  `forPage`), which used to be written out once per feature. `VoteStateService` lives in `vote-cache/`, its own module
-  apart from `ReactionModule`, so a reader does not pull in the flush queue — the same reason no feature holds an
-  `@InjectQueue`. A third reactable kind adds a third method; `forPage` is there if that stops being worth it.
+- **A read takes the viewer's vote from the relation it already loads.** `titleQuery.engagement` and
+  `commentQuery.withViewer` include the viewer's own `reactions` row, and the mappers turn it into `reaction` /
+  `myReaction` directly. Reading a vote costs no query of its own and has no second source to disagree with.
 - `RedisService` extends `ioredis` the way `PrismaService` extends `PrismaClient`, and runs with
   `enableOfflineQueue: false`: a command issued while the socket is down rejects instead of waiting for a reconnect,
   which is what lets a caller choose between failing and falling back rather than hanging. **The api's BullMQ
   connection needs the same** (`queueProducerConnectionOptions`, with `maxRetriesPerRequest: 1`): on ioredis's defaults
-  `queue.add` sits in the offline queue for minutes while Redis is down, so the vote fallback is never reached and the
+  `queue.add` sits in the offline queue for minutes while Redis is down, so the inline recount is never reached and the
   request hangs instead. The worker keeps the defaults — a `Worker` must wait for Redis, not give up on it.
-- **`CachedReactionService.record` writes the key before it schedules the flush.** The other way round, a `SET` that
-  fails after the `add` succeeded leaves a flush that mirrors the key's _previous_ vote over the row the fallback just
-  wrote, and the vote silently reverts. In this order every partial failure ends with the key and the row agreeing;
-  the one hole left is the process dying between the two awaits, which leaves a key no flush will mirror until the
-  viewer votes again or the TTL sends reads back to the row.
 - A reply is a comment whose parent is a comment. Threads are one level deep because
   `CommentService` refuses the second, not because the schema does.
 - `title/` holds two services in one `TitleModule` (ADR-0011). `TitleService` is the catalogue — CRUD and the read
-  assembly. `TitleEngagementService` owns the score and the title-only counters (`rate`, `removeRating`,
-  `readEngagement`, `recomputeWatchlistCounts`) and is the only thing that writes them. The last two take a client so
-  the caller's transaction holds: `WatchlistService.add` and `remove` write the `watchlistItem` row, then recount and
-  read the block back on the same `tx`, so the watchlist's routes, its list read and its writes stay in one service
-  while the counter keeps one writer. Don't bring `title-engagement/` back as a module of its own — the two import
-  each other's shapes, which is what made the directory split a cycle.
-- **`TitleService` never reads the vote cache.** Its reads answer `StoredTitleView`, whose viewer carries
-  `storedReaction` — the vote as Postgres holds it, which is the fallback and nothing more — and the compiler refuses
-  it wherever a response wants `reaction`. Each reader turns it into what it needs: `TitlesService`
-  (`app/endpoints/titles/titles.service.ts`) asks `VoteStateService.forTitles` and answers `TitleView` for the title
-  routes, and `TitleService.findManyByIds` — the watchlist's read — answers `CardTitleView` straight away, with the
-  stored vote dropped by `withoutVote`, because a card shows no vote — `GET /watchlist` has its own `WatchlistTitleResponseDto` without `reaction`, and the client's `CardTitle`
-  matches it. A third reader picks one of those two; it never sends `storedReaction` on as the viewer's vote.
-  Comments follow the same split: `CommentService` answers `StoredCommentView` and never reads the cache, and
-  `CommentsService` (`app/endpoints/comments/comments.service.ts`) asks `forComments` once for the roots and their
-  previewed replies together and answers `CommentView`. `create` settles to no vote directly — a comment nobody has
-  seen yet cannot hold one.
+  assembly. `TitleEngagementService` owns the score and the title-only counters and is the only thing that writes
+  them. Every write a viewer makes to a title is one of its methods — `rate`/`removeRating` and
+  `addToWatchlist`/`removeFromWatchlist` — and each has the same shape: write the viewer's row, recount, and read the
+  block back on the same `tx`. The recount and the read are private, so no caller can hand it a transaction or recount
+  on its own. `WatchlistService` depends on Prisma alone and answers one page of the viewer's title ids with the
+  total; `WatchlistsService` (`app/endpoints/watchlists/`) turns that page into cards through
+  `TitleService.findManyByIds` and forwards the two toggles to `TitleEngagementService`. Don't bring `title-engagement/` back as a module of its own — the two import each other's
+  shapes, which is what made the directory split a cycle.
+- **A card shows no vote.** `TitleService` answers `TitleView`, whose viewer carries the `reaction` the relation
+  holds, and `TitlesService` forwards that vote unchanged. `TitleService.findManyByIds` — the watchlist's read — answers
+  `CardTitleView`, with the vote dropped by `withoutVote`: `GET /watchlist` has its own `WatchlistTitleResponseDto`
+  without `reaction`, and the client's `CardTitle` matches it. Comments take `myReaction` from the relation the
+  same way, in `CommentService`. `create` settles to no vote — a comment nobody has seen yet cannot hold one.
 
 ### Metrics
 
@@ -290,7 +289,7 @@ still processing is client work that has not been done.
   - The cost is shared state: observations carry over from one test to the next, so a spec asserting an exact value
     calls `register.resetMetrics()` in `beforeEach` (it clears values and keeps registrations). Four specs do.
   - Metrics with a `collect` callback are the awkward case, since `collect` runs on the metric and has no instance to
-    read from. `QueueMetricsService` and `VoteDriftMetricsService`
+    read from. `QueueMetricsService` and `CounterDriftMetricsService`
     each set a module-level holder from their constructor, replacing rather than appending so a second construction
     leaves one sampler.
 - **`GET /metrics` on the application port**, served by `MetricsController`, excluded from Swagger and `@SkipThrottle()`
@@ -310,12 +309,12 @@ still processing is client work that has not been done.
   `image_size_ratio` — the metrics register themselves on import — but those numbers have no reader until the worker
   gets a listener of its own.
   - So anything the worker learns that the api should publish goes **through Redis**, like queue depth does.
-    `ReactionReconciler` publishes its repair count through `ReactionDriftService` and `VoteDriftMetricsService` reads
+    `ReactionReconciler` publishes its repair count through `ReactionDriftService` and `CounterDriftMetricsService` reads
     it back through the same service at scrape time; the key (`reactions:drift:<arc>`) and its parsing live there
     and nowhere else. That number is the only evidence
-    that "drift is rare and self-healing" — the assumption the whole vote cache rests on — is actually true.
-  - `bullmq_queue_jobs` samples `completed` for the same reason: the flush processor runs in the worker, so the
-    queue's own counts in Redis are how the api can see that votes are landing at all.
+    that "drift is rare and self-healing" — the assumption the deferred recount rests on — is actually true.
+  - `bullmq_queue_jobs` samples `completed` for the same reason: the recount processor runs in the worker, so the
+    queue's own counts in Redis are how the api can see that counters are being kept up at all.
 - **No identifier is ever a label.** No `userId`, `titleId`, `rawKey`, `jobId`. Each distinct label combination is a
   series Prometheus keeps for its own lifetime, so an id in that position is unbounded growth. Ids belong in the logs,
   which already carry them: a metric says how many and how bad, a log says which one.
@@ -341,7 +340,7 @@ still processing is client work that has not been done.
 - **A collector that throws fails the whole scrape.** `registry.metrics()` rejects as a unit, so an unreachable Redis or
   a failed read would blank out every other metric in the process, including the ones that say it is alive. Anything
   sampling an external system in `collect` swallows and logs its own failure — `QueueMetricsService.sample`
-  and `VoteDriftMetricsService.sample` both do.
+  and `CounterDriftMetricsService.sample` both do.
 - **"Unknown" must not serialise as a zero**, for the same reason `viewer` is nullable. An unlabelled gauge reports `0`
   from the moment it is registered, so `reaction_counter_drift_subjects` carries an `arc` label and the series does not
   exist until a count has actually been read. Reporting a confident `0` for a drift nobody has measured would mean an
@@ -362,7 +361,7 @@ still processing is client work that has not been done.
   `*.controller.ts`, so a route added tomorrow is covered the moment its file lands. Nothing to remember when adding
   one.
 - That spec checks the pairing, not the value. That the viewer actually _arrives_ is pinned by supertest in
-  `title.controller.viewer`, `watchlist.controller` and
+  `title.controller.viewer`, `watchlists.controller` and
   `title-watchlist.controller` — including the case that matters most, a withdrawal refusing to run without a viewer
   filter rather than deleting everyone's row.
 
@@ -371,9 +370,8 @@ still processing is client work that has not been done.
 - A field that is "unknown" must not serialise the same as "no". `TitleEngagementDto`
   carries `viewer: { myReaction, inWatchlist } | null`, where `null` means _nobody was in scope_ (anonymous caller, or a
   server-side render). A viewer who simply has not voted is a non-null object. Collapsing those two makes the client
-  render a confident falsehood — and, on a toggle endpoint, undo the thing the user meant to keep. The vote cache does
-  not touch this: `viewer` is decided by whether there was a viewer at all, and an anonymous read never asks the cache
-  anything.
+  render a confident falsehood — and, on a toggle endpoint, undo the thing the user meant to keep. `viewer` is decided
+  by whether there was a viewer at all, and an anonymous read loads none of the viewer's rows.
 - Aggregate helpers (`summarizeMany` on ratings and engagement) return **one entry per requested id**. `groupBy` only
   answers for rows that exist, so densify before returning. Callers treat a map miss as a broken invariant and throw.
 - Pass `viewerId` explicitly, including when it is `null`. Don't let it default.
@@ -409,6 +407,23 @@ still processing is client work that has not been done.
 - `@OptionalAuth()` never answers 401 — not for a rejected token, not for a strategy failure. These routes serve public
   pages and the client turns a 401 into refresh-then-redirect-to-login, so a 401 here ejects a viewer off a page they
   were entitled to see. The rejection is logged instead.
+- **A Prisma error code is decoded only where it is the one race-free answer**, and always through `isPrismaError`
+  (`common/utils/prisma-error.util.ts`), never `instanceof` by hand.
+  - `P2002` stays in a `catch`: a uniqueness check made before the write races with a concurrent write, and the
+    constraint is the only thing that cannot. Don't add a `findFirst` pre-check beside it — `EpisodeService.update` had
+    one and it bought nothing the `catch` did not already cover.
+  - The exception is a conflict the request makes with itself: `TitleCastService.replaceForTitle` deletes the whole cast
+    before it writes, so a `P2002` there can only mean one artist twice in the body. That is checked before the
+    transaction (400, naming the artist), because no concurrent write is involved and decoding it later would be the
+    only way to answer.
+  - An id **from the body** is checked before the write instead of read back out of `P2003` or `P2025`:
+    `assertReferenced` (`common/utils/assert-referenced.util.ts`) answers 400 and names every missing id
+    (`assertGenresExist`, the season of a new episode, the artists of a cast), and a parent that answers 404 today keeps
+    its existence util (`assertTitleExists` for a new season). One code can mean different rows — `connect`/`set` raise
+    the same `P2025` for a missing title and a missing genre — so decoding it is guessing.
+  - An id **from the URL** is the existence pipe's alone. The service checks it neither before the write nor by
+    decoding `P2003`/`P2025` after it: the translation upserts, like every `update`, trust their route's pipe, and an
+    owner deleted between the pipe and the write ends as a 500 — the same unclosed window the pipes accept.
 
 ## Tests
 

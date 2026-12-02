@@ -1,10 +1,9 @@
 import { Module } from "@nestjs/common";
 import { PrismaModule } from "../prisma/prisma.module";
-import { TitleModule } from "../title/title.module";
 import { WatchlistService } from "./watchlist.service";
 
 @Module({
-  imports: [PrismaModule, TitleModule],
+  imports: [PrismaModule],
   providers: [WatchlistService],
   exports: [WatchlistService],
 })

@@ -4,8 +4,8 @@ import request from "supertest";
 import { JwtAuthGuard } from "../../../guards/jwt-auth.guard";
 import { RolesGuard } from "../../../guards/roles.guard";
 import { PrismaService } from "../../../services/prisma/prisma.service";
-import { TitleCastService } from "../../../services/title-cast/title-cast.service";
 import { TitleExistsPipe } from "../../../services/title/utils/title-exists.pipe";
+import { TitleCastEndpointService } from "./title-cast-endpoint.service";
 import { TitleCastController } from "./title-cast.controller";
 
 describe("TitleCastController", () => {
@@ -26,7 +26,7 @@ describe("TitleCastController", () => {
       controllers: [TitleCastController],
       providers: [
         TitleExistsPipe,
-        { provide: TitleCastService, useValue: titleCastService },
+        { provide: TitleCastEndpointService, useValue: titleCastService },
         {
           provide: PrismaService,
           useValue: {

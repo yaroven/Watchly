@@ -4,9 +4,9 @@ import request from "supertest";
 import { JwtAuthGuard } from "../../../guards/jwt-auth.guard";
 import { RolesGuard } from "../../../guards/roles.guard";
 import { PrismaService } from "../../../services/prisma/prisma.service";
-import { UserService } from "../../../services/user/user.service";
 import { UserExistsPipe } from "../../../services/user/utils/user-exists.pipe";
 import { UsersController } from "./users.controller";
+import { UsersService } from "./users.service";
 
 describe("UsersController (existence pipe)", () => {
   const ID = "11111111-1111-4111-8111-111111111111";
@@ -25,7 +25,7 @@ describe("UsersController (existence pipe)", () => {
       controllers: [UsersController],
       providers: [
         UserExistsPipe,
-        { provide: UserService, useValue: service },
+        { provide: UsersService, useValue: service },
         {
           provide: PrismaService,
           useValue: {

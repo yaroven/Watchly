@@ -1,8 +1,7 @@
-import { NotFoundException } from "@nestjs/common";
+import { BadRequestException, NotFoundException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
+import { Prisma } from "@prisma/client";
 import { FilterRule } from "../../common/pagination/filter-rule.enum";
-import { ImageService } from "../image/image.service";
-import { MediaAssetService } from "../media-asset/media-asset.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { S3Service } from "../s3/s3.service";
 import { SeasonService } from "./season.service";
@@ -11,20 +10,8 @@ describe("SeasonService", () => {
   let service: SeasonService;
   let prismaMock: jest.Mocked<PrismaService>;
   let s3ServiceMock: jest.Mocked<S3Service>;
-  let mediaAssetServiceMock: jest.Mocked<MediaAssetService>;
-  let imageServiceMock: {
-    toPublicUrl: jest.Mock;
-    remove: jest.Mock;
-    deleteStoredImage: jest.Mock;
-  };
 
   beforeEach(async () => {
-    imageServiceMock = {
-      toPublicUrl: jest.fn((key: string | null) => (key ? `https://cdn.example.com/${key}` : null)),
-      remove: jest.fn(),
-      deleteStoredImage: jest.fn(),
-    };
-
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         SeasonService,
@@ -38,6 +25,7 @@ describe("SeasonService", () => {
               update: jest.fn(),
               delete: jest.fn(),
             },
+            title: { findUnique: jest.fn().mockResolvedValue({ id: "title-1" }) },
           },
         },
         {
@@ -51,20 +39,12 @@ describe("SeasonService", () => {
             deleteFolder: jest.fn(),
           },
         },
-        {
-          provide: MediaAssetService,
-          useValue: {
-            cleanupSeason: jest.fn(),
-          },
-        },
-        { provide: ImageService, useValue: imageServiceMock },
       ],
     }).compile();
 
     service = module.get<SeasonService>(SeasonService);
     prismaMock = module.get(PrismaService) as jest.Mocked<PrismaService>;
     s3ServiceMock = module.get(S3Service) as jest.Mocked<S3Service>;
-    mediaAssetServiceMock = module.get(MediaAssetService) as jest.Mocked<MediaAssetService>;
   });
 
   afterEach(() => {
@@ -80,7 +60,7 @@ describe("SeasonService", () => {
           name: "Season 1",
           description: "Desc",
         };
-        const createdSeason = { id: "season-1", ...createData };
+        const createdSeason = { id: "season-1", posterKey: null, ...createData };
         (prismaMock.season.create as jest.Mock).mockResolvedValue(createdSeason);
 
         const result = await service.create(createData as any);
@@ -88,17 +68,29 @@ describe("SeasonService", () => {
         expect(prismaMock.season.create).toHaveBeenCalledWith({ data: createData });
         expect(result).toEqual({
           ...createdSeason,
-          posterUrl: null,
+          posterKey: null,
           content: { locale: "en", fallback: false },
         });
       });
+    });
+
+    it("should answer 404 for a title that does not exist, before writing anything", async () => {
+      (prismaMock.title.findUnique as jest.Mock).mockResolvedValue(null);
+
+      const action = service.create({ titleId: "gone", number: 1 } as any);
+
+      await expect(action).rejects.toThrow(NotFoundException);
+      expect(prismaMock.season.create).not.toHaveBeenCalled();
     });
   });
 
   describe("findAll", () => {
     describe("should return the matching seasons", () => {
       it("if a titleId filter is provided", async () => {
-        const seasons = [{ id: "season-1" }, { id: "season-2" }];
+        const seasons = [
+          { id: "season-1", posterKey: null },
+          { id: "season-2", posterKey: null },
+        ];
         (prismaMock.season.findMany as jest.Mock).mockResolvedValue(seasons);
 
         const result = await service.findAll("en", [
@@ -112,14 +104,17 @@ describe("SeasonService", () => {
         expect(result).toEqual(
           seasons.map((season) => ({
             ...season,
-            posterUrl: null,
+            posterKey: null,
             content: { locale: "en", fallback: false },
           })),
         );
       });
 
       it("if no filters are provided", async () => {
-        const seasons = [{ id: "season-1" }, { id: "season-2" }];
+        const seasons = [
+          { id: "season-1", posterKey: null },
+          { id: "season-2", posterKey: null },
+        ];
         (prismaMock.season.findMany as jest.Mock).mockResolvedValue(seasons);
 
         const result = await service.findAll("en");
@@ -131,7 +126,7 @@ describe("SeasonService", () => {
         expect(result).toEqual(
           seasons.map((season) => ({
             ...season,
-            posterUrl: null,
+            posterKey: null,
             content: { locale: "en", fallback: false },
           })),
         );
@@ -142,7 +137,7 @@ describe("SeasonService", () => {
   describe("findOne", () => {
     describe("should return the season", () => {
       it("if the season exists", async () => {
-        const season = { id: "season-1" };
+        const season = { id: "season-1", posterKey: null };
         (prismaMock.season.findUnique as jest.Mock).mockResolvedValue(season);
 
         const result = await service.findOne("season-1", "en");
@@ -152,7 +147,7 @@ describe("SeasonService", () => {
         });
         expect(result).toEqual({
           ...season,
-          posterUrl: null,
+          posterKey: null,
           content: { locale: "en", fallback: false },
         });
       });
@@ -172,6 +167,46 @@ describe("SeasonService", () => {
     });
   });
 
+  describe("a season number already taken in the title", () => {
+    const taken = () =>
+      new Prisma.PrismaClientKnownRequestError("Unique constraint failed", {
+        code: "P2002",
+        clientVersion: "test",
+      });
+    const data = { titleId: "title-1", number: 2, name: "S2", description: "D" };
+
+    it("should answer 400 on create instead of leaking the Prisma error", async () => {
+      (prismaMock.season.create as jest.Mock).mockRejectedValue(taken());
+
+      await expect(service.create(data as any)).rejects.toThrow(
+        "Season with number 2 already exists for this title",
+      );
+    });
+
+    it("should answer 400 on update too", async () => {
+      (prismaMock.season.update as jest.Mock).mockRejectedValue(taken());
+
+      await expect(service.update("season-1", data as any)).rejects.toThrow(BadRequestException);
+    });
+
+    it("should let any other failure through as it is", async () => {
+      (prismaMock.season.create as jest.Mock).mockRejectedValue(new Error("connection lost"));
+
+      await expect(service.create(data as any)).rejects.toThrow("connection lost");
+    });
+  });
+
+  describe("update, moving the season to a title that does not exist", () => {
+    it("should answer 404 before writing anything", async () => {
+      (prismaMock.title.findUnique as jest.Mock).mockResolvedValue(null);
+
+      const action = service.update("season-1", { titleId: "gone", number: 1 } as any);
+
+      await expect(action).rejects.toThrow(NotFoundException);
+      expect(prismaMock.season.update).not.toHaveBeenCalled();
+    });
+  });
+
   describe("update", () => {
     it("leaves the poster to its own routes", async () => {
       const season = { id: "season-1" };
@@ -188,12 +223,11 @@ describe("SeasonService", () => {
         where: { id: "season-1" },
         data: { number: 1, name: "New Title", description: "Desc", titleId: "title-1" },
       });
-      expect(imageServiceMock.remove).not.toHaveBeenCalled();
     });
 
     describe("should update the season without checking the poster url", () => {
       it("if the season exists and posterUrl is not provided", async () => {
-        const season = { id: "season-1" };
+        const season = { id: "season-1", posterKey: null };
         (prismaMock.season.findUnique as jest.Mock).mockResolvedValue(season);
         (prismaMock.season.update as jest.Mock).mockResolvedValue({
           ...season,
@@ -216,7 +250,7 @@ describe("SeasonService", () => {
         expect(result).toEqual({
           ...season,
           name: "New Title",
-          posterUrl: null,
+          posterKey: null,
           content: { locale: "en", fallback: false },
         });
       });
@@ -234,36 +268,27 @@ describe("SeasonService", () => {
       });
     });
 
-    it("should delete the row, then hand the season to media-asset", async () => {
+    it("should delete the row and hand back what was stored", async () => {
       const season = {
         id: "season-1",
         titleId: "title-1",
         posterKey: "posters/seasons/season-1/v1.webp",
         episodes: [{ id: "episode-1" }, { id: "episode-2" }],
       };
-      const calls: string[] = [];
       (prismaMock.season.findUnique as jest.Mock).mockResolvedValue(season);
-      (prismaMock.season.delete as jest.Mock).mockImplementation(() => {
-        calls.push("delete");
-        return Promise.resolve(season);
-      });
-      (mediaAssetServiceMock.cleanupSeason as jest.Mock).mockImplementation(() => {
-        calls.push("cleanup");
-        return Promise.resolve();
-      });
+      (prismaMock.season.delete as jest.Mock).mockResolvedValue(season);
 
-      const result = await service.delete("season-1");
+      const { view, stored } = await service.delete("season-1");
 
       expect(prismaMock.season.findUnique).toHaveBeenCalledWith({
         where: { id: "season-1" },
         include: { episodes: true },
       });
-      expect(mediaAssetServiceMock.cleanupSeason).toHaveBeenCalledWith(season);
-      expect(calls).toEqual(["delete", "cleanup"]);
-      expect(result).toEqual({
+      expect(stored).toEqual(season);
+      expect(view).toEqual({
         id: season.id,
         titleId: season.titleId,
-        posterUrl: "https://cdn.example.com/posters/seasons/season-1/v1.webp",
+        posterKey: season.posterKey,
         content: { locale: "en", fallback: false },
       });
     });

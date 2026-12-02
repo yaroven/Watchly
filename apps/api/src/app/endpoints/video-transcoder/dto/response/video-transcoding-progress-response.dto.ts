@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { VideoTranscodingProgressView } from "../../../../../services/queues/video-transcoder/video-transcoder.types";
+import { VideoTranscodingProgressView } from "../../../../../services/video/video.types";
 
 export class VideoTranscodingProgressResponseDto implements VideoTranscodingProgressView {
   @ApiProperty({ format: "uuid" })

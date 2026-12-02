@@ -2,7 +2,6 @@ import { ForbiddenException, NotFoundException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Role } from "@prisma/client";
 import { EngagementCountersService } from "../engagement/engagement-counters.service";
-import { ImageService } from "../image/image.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { CommentService } from "./comment.service";
 import { titleSubject } from "./utils/comment-subject.const";
@@ -63,12 +62,6 @@ describe("CommentService", () => {
       providers: [
         CommentService,
         EngagementCountersService,
-        {
-          provide: ImageService,
-          useValue: {
-            toPublicUrl: jest.fn((key: string | null) => (key ? `https://cdn.test/${key}` : null)),
-          },
-        },
         {
           provide: PrismaService,
           useValue: {
@@ -214,7 +207,7 @@ describe("CommentService", () => {
           limit: 10,
         });
 
-        expect(items[0].storedReaction).toBeNull();
+        expect(items[0].myReaction).toBeNull();
         expect(prismaMock.reaction.findMany).not.toHaveBeenCalled();
       });
     });

@@ -13,13 +13,6 @@ export interface ViewerTitleEngagementView {
   inWatchlist: boolean;
 }
 
-export interface StoredViewerTitleEngagementView extends Omit<
-  ViewerTitleEngagementView,
-  "reaction"
-> {
-  storedReaction: ReactionType | null;
-}
-
 export type CardViewerTitleEngagementView = Omit<ViewerTitleEngagementView, "reaction">;
 
 export interface TitleEngagementView<V = ViewerTitleEngagementView> {
@@ -31,7 +24,5 @@ export interface TitleEngagementView<V = ViewerTitleEngagementView> {
   commentCount: number;
   viewer: V | null;
 }
-
-export type StoredTitleEngagementView = TitleEngagementView<StoredViewerTitleEngagementView>;
 
 export type CardTitleEngagementView = TitleEngagementView<CardViewerTitleEngagementView>;

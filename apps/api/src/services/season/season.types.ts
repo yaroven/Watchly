@@ -15,9 +15,14 @@ export interface SeasonView {
   number: number;
   name: string;
   description: string;
-  posterUrl: string | null;
+  posterKey: string | null;
   titleId: string;
   content: ContentLocaleView;
 }
 
 export type SeasonWithTranslations = Season & { translations?: SeasonTranslation[] };
+
+export interface DeletedSeason {
+  view: SeasonView;
+  stored: { id: string; titleId: string; posterKey: string | null; episodes: { id: string }[] };
+}

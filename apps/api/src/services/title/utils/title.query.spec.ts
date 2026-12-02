@@ -20,4 +20,31 @@ describe("titleQuery", () => {
       counters: true,
     });
   });
+
+  describe("attachGenres", () => {
+    it("connects every genre by id", () => {
+      expect(titleQuery.attachGenres(["drama", "comedy"])).toEqual({
+        connect: [{ id: "drama" }, { id: "comedy" }],
+      });
+    });
+
+    it("leaves the relation out when there is nothing to attach", () => {
+      expect(titleQuery.attachGenres(undefined)).toBeUndefined();
+      expect(titleQuery.attachGenres([])).toBeUndefined();
+    });
+  });
+
+  describe("replaceGenres", () => {
+    it("replaces the whole set rather than adding to it", () => {
+      expect(titleQuery.replaceGenres(["drama"])).toEqual({ set: [{ id: "drama" }] });
+    });
+
+    it("clears every genre for an empty list, so an admin can remove the last one", () => {
+      expect(titleQuery.replaceGenres([])).toEqual({ set: [] });
+    });
+
+    it("leaves the genres untouched when the field was not sent", () => {
+      expect(titleQuery.replaceGenres(undefined)).toBeUndefined();
+    });
+  });
 });

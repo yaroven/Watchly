@@ -24,9 +24,8 @@ import redisConfig, {
   RedisConfigName,
 } from "../config/redis.config";
 import s3Config from "../config/s3.config";
-import { MediaAssetModule } from "../services/media-asset/media-asset.module";
+import { CounterDriftMetricsService } from "../services/metrics/counter-drift-metrics.service";
 import { METRICS_QUEUES, QueueMetricsService } from "../services/metrics/queue-metrics.service";
-import { VoteDriftMetricsService } from "../services/metrics/vote-drift-metrics.service";
 import { PrismaModule } from "../services/prisma/prisma.module";
 import { IMAGE_TRANSCODE_QUEUE_OPTIONS } from "../services/queues/image-transcoder/image-transcode-queue.options";
 import { ImageTranscoderModule } from "../services/queues/image-transcoder/image-transcoder.module";
@@ -52,7 +51,7 @@ import { TitleCastEndpointModule } from "./endpoints/title-cast/title-cast.modul
 import { TitlesModule } from "./endpoints/titles/titles.module";
 import { UsersModule } from "./endpoints/users/users.module";
 import { VideoTranscoderEndpointModule } from "./endpoints/video-transcoder/video-transcoder.module";
-import { WatchlistEndpointModule } from "./endpoints/watchlist/watchlist.module";
+import { WatchlistsModule } from "./endpoints/watchlists/watchlists.module";
 
 @Module({
   imports: [
@@ -97,7 +96,7 @@ import { WatchlistEndpointModule } from "./endpoints/watchlist/watchlist.module"
     ImageTranscoderModule,
     TitlesModule,
     TitleCastEndpointModule,
-    WatchlistEndpointModule,
+    WatchlistsModule,
     PrismaModule,
     EpisodesModule,
     SeasonsModule,
@@ -105,7 +104,6 @@ import { WatchlistEndpointModule } from "./endpoints/watchlist/watchlist.module"
     UsersModule,
     ArtistsModule,
     GenresModule,
-    MediaAssetModule,
     ExternalRatingsEndpointModule,
     CommentsModule,
     ImagesModule,
@@ -135,7 +133,7 @@ import { WatchlistEndpointModule } from "./endpoints/watchlist/watchlist.module"
       ],
     },
     QueueMetricsService,
-    VoteDriftMetricsService,
+    CounterDriftMetricsService,
   ],
 })
 export class AppModule {}

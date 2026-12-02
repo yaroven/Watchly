@@ -7,14 +7,14 @@ import { mkdtemp, rm } from "node:fs/promises";
 import * as path from "path";
 import { register } from "prom-client";
 import { Readable } from "stream";
-import { rawVideoKey } from "../../media-asset/utils/video-location.util";
 import { PrismaService } from "../../prisma/prisma.service";
 import BucketType from "../../s3/enums/bucket-type.enum";
 import { S3Service } from "../../s3/s3.service";
+import { rawVideoKey } from "../../video/utils/raw-video-key.util";
+import { VideoService } from "../../video/video.service";
 import { VideoType } from "./enums/video-type.enum";
 import { HlsTranscoder } from "./hls-transcoder.service";
 import { TranscodeAbortedError } from "./utils/transcode-aborted.error";
-import { VideoTranscodeStateService } from "./video-transcode-state.service";
 import { VideoTranscoderProcessor } from "./video-transcoder-processor";
 import { TranscodeVideoJob } from "./video-transcoder.types";
 
@@ -96,7 +96,7 @@ describe("VideoTranscoderProcessor", () => {
       providers: [
         VideoTranscoderProcessor,
         { provide: HlsTranscoder, useValue: hlsMock },
-        { provide: VideoTranscodeStateService, useValue: stateMock },
+        { provide: VideoService, useValue: stateMock },
         { provide: S3Service, useValue: s3Mock },
         { provide: PrismaService, useValue: prismaMock },
       ],

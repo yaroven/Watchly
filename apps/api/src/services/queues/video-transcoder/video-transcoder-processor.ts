@@ -13,6 +13,7 @@ import { PrismaService } from "../../prisma/prisma.service";
 import BucketType from "../../s3/enums/bucket-type.enum";
 import { buildVideoPrefix, VideoLocation } from "../../s3/processed-key";
 import { S3Service } from "../../s3/s3.service";
+import { VideoService } from "../../video/video.service";
 import withWorkDir from "../utils/work-dir.util";
 import { VideoType } from "./enums/video-type.enum";
 import { HlsTranscoder } from "./hls-transcoder.service";
@@ -20,7 +21,6 @@ import resolveVideoLocation from "./utils/resolve-video-location.util";
 import { abortIsWarning, TranscodeAbortedError } from "./utils/transcode-aborted.error";
 import { PROCESSED_UPLOAD_CONCURRENCY } from "./video-profile.const";
 import { VIDEO_TRANSCODE_QUEUE_NAME } from "./video-transcode-queue.options";
-import { VideoTranscodeStateService } from "./video-transcode-state.service";
 import { TranscodeVideoJob } from "./video-transcoder.types";
 
 const duration = new Histogram({
@@ -38,7 +38,7 @@ export class VideoTranscoderProcessor extends WorkerHost {
   constructor(
     private readonly s3Service: S3Service,
     private readonly hls: HlsTranscoder,
-    private readonly state: VideoTranscodeStateService,
+    private readonly videos: VideoService,
     private readonly prisma: PrismaService,
   ) {
     super();
@@ -57,13 +57,13 @@ export class VideoTranscoderProcessor extends WorkerHost {
       const outputDir = path.join(workDir, "output");
 
       try {
-        await this.state.updateStatus(id, type, TranscodingStatus.PROCESSING);
-        await this.state.updateProgress(id, type, 0);
+        await this.videos.updateStatus(id, type, TranscodingStatus.PROCESSING);
+        await this.videos.updateProgress(id, type, 0);
         await fs.ensureDir(outputDir);
         await this.transcode(id, type, rawKey, inputPath, outputDir);
 
-        await this.state.updateStatus(id, type, TranscodingStatus.COMPLETED);
-        await this.state.updateProgress(id, type, 100);
+        await this.videos.updateStatus(id, type, TranscodingStatus.COMPLETED);
+        await this.videos.updateProgress(id, type, 100);
         stop({ outcome: "success" });
         return { result: "success" };
       } catch (error) {
@@ -72,7 +72,7 @@ export class VideoTranscoderProcessor extends WorkerHost {
           return { result: "aborted" };
         }
 
-        await this.state.updateStatus(id, type, TranscodingStatus.FAILED);
+        await this.videos.updateStatus(id, type, TranscodingStatus.FAILED);
         stop({ outcome: "failed" });
         throw error;
       }
@@ -87,10 +87,10 @@ export class VideoTranscoderProcessor extends WorkerHost {
     inputPath: string,
     outputDir: string,
   ) {
-    await this.state.ensureExists(id, type);
+    await this.videos.ensureExists(id, type);
     const location = await resolveVideoLocation(this.prisma, id, type);
     await this.download(rawKey, id, type, inputPath);
-    await this.state.ensureExists(id, type);
+    await this.videos.ensureExists(id, type);
 
     const sourceWidth = await this.hls.probeWidth(inputPath);
 
@@ -99,7 +99,7 @@ export class VideoTranscoderProcessor extends WorkerHost {
       outputDir,
       sourceWidth,
       onProgress: (percent) => void this.reportProgress(id, type, percent),
-      shouldAbort: async () => !(await this.state.exists(id, type)),
+      shouldAbort: async () => !(await this.videos.exists(id, type)),
     });
 
     await this.upload(id, type, location, outputDir);
@@ -108,7 +108,7 @@ export class VideoTranscoderProcessor extends WorkerHost {
   @Logged({ completedLevel: "debug" })
   private async reportProgress(id: string, type: VideoType, percent: number): Promise<void> {
     try {
-      await this.state.updateProgress(id, type, percent);
+      await this.videos.updateProgress(id, type, percent);
     } catch {
       // @Logged has already logged this failure
     }
@@ -120,7 +120,7 @@ export class VideoTranscoderProcessor extends WorkerHost {
     try {
       downloadStream = await this.s3Service.get(rawKey, BucketType.RAW);
     } catch (error) {
-      if (!(await this.state.exists(id, type)))
+      if (!(await this.videos.exists(id, type)))
         throw new TranscodeAbortedError(`Source entity ${id} was deleted during transcoding`);
 
       throw error;
@@ -137,7 +137,7 @@ export class VideoTranscoderProcessor extends WorkerHost {
 
   @Logged({ failedLevel: abortIsWarning })
   private async upload(id: string, type: VideoType, location: VideoLocation, outputDir: string) {
-    await this.state.ensureExists(id, type);
+    await this.videos.ensureExists(id, type);
     const files = (await fs.readdir(outputDir, { recursive: true })) as string[];
 
     await pMap(
@@ -159,7 +159,7 @@ export class VideoTranscoderProcessor extends WorkerHost {
       { concurrency: PROCESSED_UPLOAD_CONCURRENCY },
     );
 
-    if (!(await this.state.exists(id, type)))
+    if (!(await this.videos.exists(id, type)))
       throw new TranscodeAbortedError(`Entity ${id} was deleted before processed upload finished`);
   }
 }

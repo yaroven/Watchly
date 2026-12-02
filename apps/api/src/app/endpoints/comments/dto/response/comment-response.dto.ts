@@ -1,8 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { ReactionType } from "@prisma/client";
-import { CommentAuthorView, CommentView } from "../../../../../services/comment/comment.types";
+import type { CommentAuthorResponseView, CommentResponseView } from "../../comments.service";
 
-export class CommentAuthorDto implements CommentAuthorView {
+export class CommentAuthorDto implements CommentAuthorResponseView {
   @ApiProperty({ format: "uuid" })
   id: string;
 
@@ -19,7 +19,7 @@ export class CommentAuthorDto implements CommentAuthorView {
   score: number | null;
 }
 
-export class CommentResponseDto implements CommentView {
+export class CommentResponseDto implements CommentResponseView {
   @ApiProperty({ format: "uuid" })
   id: string;
 

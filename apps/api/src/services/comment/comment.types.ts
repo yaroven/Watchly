@@ -23,7 +23,7 @@ export type CommentWithAuthor = Comment & {
 export interface CommentAuthorView {
   id: string;
   name: string;
-  avatarUrl: string | null;
+  avatarKey: string | null;
   score: number | null;
 }
 
@@ -43,12 +43,6 @@ export interface CommentView extends CommentViewBase {
   replies: CommentView[];
 }
 
-export interface StoredCommentView extends CommentViewBase {
-  storedReaction: ReactionType | null;
-  replies: StoredCommentView[];
-}
-
 export interface CommentViewOptions {
-  replies?: StoredCommentView[];
-  authorAvatarUrl?: string | null;
+  replies?: CommentView[];
 }

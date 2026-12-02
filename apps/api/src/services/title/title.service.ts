@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import { BASE_LOCALE, Locale, TranslationLocale } from "../../common/locale.const";
 import { paginate } from "../../common/pagination/paginate.util";
@@ -6,54 +6,40 @@ import { Filter, PageQuery, Sorting } from "../../common/pagination/pagination.t
 import { buildOrderBy } from "../../common/pagination/prisma-query.util";
 import { NameDescriptionTranslation, TranslationView } from "../../common/translation.types";
 import { Logged } from "../../decorators/logged.decorator";
-import { ImageService } from "../image/image.service";
-import { MediaAssetService } from "../media-asset/media-asset.service";
+import assertGenresExist from "../genre/utils/assert-genres-exist.util";
 import { PrismaService } from "../prisma/prisma.service";
 import { titleEngagementViewFromRelations, withoutVote } from "./title-engagement.mapper";
 import { titleViewWithoutEngagement, toTitleView } from "./title.mapper";
-import { CardTitleView, StoredTitleView, TitleInput, TitleView } from "./title.types";
+import { CardTitleView, DeletedTitle, TitleInput, TitleView } from "./title.types";
 import assertTitleExists from "./utils/assert-title-exists.util";
 import { buildTitleWhere } from "./utils/title-filter.query";
 import titleQuery, { TitleWithEngagement } from "./utils/title.query";
 
 @Injectable()
 export class TitleService {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly imageService: ImageService,
-    private readonly mediaAssetService: MediaAssetService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
-  private toView(
-    title: TitleWithEngagement,
-    viewerId: string | null,
-    locale: Locale,
-  ): StoredTitleView {
+  private toView(title: TitleWithEngagement, viewerId: string | null, locale: Locale): TitleView {
     return toTitleView(
       title,
       titleEngagementViewFromRelations(title, viewerId),
-      this.imageService.toPublicUrl(title.posterKey),
+      title.posterKey,
       locale,
     );
   }
 
   @Logged()
   async create({ genreIds, ...rest }: TitleInput): Promise<TitleView> {
-    try {
-      const title = await this.prisma.title.create({
-        data: {
-          ...rest,
-          genres: genreIds?.length ? { connect: genreIds.map((id) => ({ id })) } : undefined,
-        },
-        include: titleQuery.base(BASE_LOCALE),
-      });
-      return titleViewWithoutEngagement(title);
-    } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
-        throw new BadRequestException("One or more genreIds do not exist");
-      }
-      throw error;
-    }
+    await assertGenresExist(this.prisma, genreIds);
+
+    const title = await this.prisma.title.create({
+      data: {
+        ...rest,
+        genres: titleQuery.attachGenres(genreIds),
+      },
+      include: titleQuery.base(BASE_LOCALE),
+    });
+    return titleViewWithoutEngagement(title);
   }
 
   @Logged()
@@ -63,7 +49,7 @@ export class TitleService {
     sort?: Sorting,
     filters: Filter[] = [],
     viewerId?: string,
-  ): Promise<{ items: StoredTitleView[]; totalCount: number }> {
+  ): Promise<{ items: TitleView[]; totalCount: number }> {
     const where = buildTitleWhere(filters);
     const orderBy = (buildOrderBy(sort) ?? {
       createdAt: "desc",
@@ -84,7 +70,7 @@ export class TitleService {
   }
 
   @Logged()
-  async findOne(id: string, locale: Locale, viewerId?: string): Promise<StoredTitleView | null> {
+  async findOne(id: string, locale: Locale, viewerId?: string): Promise<TitleView | null> {
     const title = (await this.prisma.title.findUnique({
       where: { id },
       include: titleQuery.withEngagement(viewerId ?? null, locale),
@@ -99,34 +85,24 @@ export class TitleService {
     id: string,
     { genreIds, ...rest }: TitleInput,
     viewerId?: string,
-  ): Promise<StoredTitleView> {
+  ): Promise<TitleView> {
     await assertTitleExists(this.prisma, id);
+    await assertGenresExist(this.prisma, genreIds);
 
-    try {
-      const updated = (await this.prisma.title.update({
-        where: { id },
-        data: {
-          ...rest,
-          genres:
-            genreIds !== undefined
-              ? { set: genreIds.map((genreId) => ({ id: genreId })) }
-              : undefined,
-        },
-        include: titleQuery.withEngagement(viewerId ?? null, BASE_LOCALE),
-      })) as TitleWithEngagement;
+    const updated = (await this.prisma.title.update({
+      where: { id },
+      data: {
+        ...rest,
+        genres: titleQuery.replaceGenres(genreIds),
+      },
+      include: titleQuery.withEngagement(viewerId ?? null, BASE_LOCALE),
+    })) as TitleWithEngagement;
 
-      return this.toView(updated, viewerId ?? null, BASE_LOCALE);
-    } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
-        await assertTitleExists(this.prisma, id);
-        throw new BadRequestException("One or more genreIds do not exist");
-      }
-      throw error;
-    }
+    return this.toView(updated, viewerId ?? null, BASE_LOCALE);
   }
 
   @Logged()
-  async delete(id: string): Promise<TitleView> {
+  async delete(id: string): Promise<DeletedTitle> {
     const title = await this.prisma.title.findUnique({
       where: { id },
       include: titleQuery.assets(),
@@ -141,9 +117,7 @@ export class TitleService {
       include: titleQuery.deleted(),
     });
 
-    await this.mediaAssetService.cleanupTitle(title);
-
-    return titleViewWithoutEngagement(deleted);
+    return { view: titleViewWithoutEngagement(deleted), stored: title };
   }
 
   @Logged()
@@ -181,20 +155,13 @@ export class TitleService {
     locale: TranslationLocale,
     data: NameDescriptionTranslation,
   ): Promise<TranslationView<NameDescriptionTranslation>> {
-    try {
-      const row = await this.prisma.titleTranslation.upsert({
-        where: { titleId_locale: { titleId, locale } },
-        create: { titleId, locale, name: data.name, description: data.description },
-        update: { name: data.name, description: data.description },
-        select: { locale: true, name: true, description: true },
-      });
-      return row as TranslationView<NameDescriptionTranslation>;
-    } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003") {
-        throw new NotFoundException(`Title with id ${titleId} not found`);
-      }
-      throw error;
-    }
+    const row = await this.prisma.titleTranslation.upsert({
+      where: { titleId_locale: { titleId, locale } },
+      create: { titleId, locale, name: data.name, description: data.description },
+      update: { name: data.name, description: data.description },
+      select: { locale: true, name: true, description: true },
+    });
+    return row as TranslationView<NameDescriptionTranslation>;
   }
 
   @Logged()

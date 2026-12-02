@@ -29,12 +29,11 @@ import { ReactionReconcileSchedule } from "../services/queues/reaction-flush/rea
 import { ReactionReconciler } from "../services/queues/reaction-flush/reaction-reconciler.service";
 import { HlsTranscoder } from "../services/queues/video-transcoder/hls-transcoder.service";
 import { VIDEO_TRANSCODE_QUEUE_OPTIONS } from "../services/queues/video-transcoder/video-transcode-queue.options";
-import { VideoTranscodeStateService } from "../services/queues/video-transcoder/video-transcode-state.service";
+import { VideoTranscodeScheduler } from "../services/queues/video-transcoder/video-transcode-scheduler.service";
 import { VideoTranscoderProcessor } from "../services/queues/video-transcoder/video-transcoder-processor";
-import { ReactionModule } from "../services/reaction/reaction.module";
 import { RedisModule } from "../services/redis/redis.module";
 import { S3Module } from "../services/s3/s3.module";
-import { VoteCacheModule } from "../services/vote-cache/vote-cache.module";
+import { VideoService } from "../services/video/video.service";
 
 @Module({
   imports: [
@@ -56,8 +55,6 @@ import { VoteCacheModule } from "../services/vote-cache/vote-cache.module";
     PrismaModule,
     ReactionFlushModule,
     ReactionDriftModule,
-    ReactionModule,
-    VoteCacheModule,
     RedisModule,
     EngagementModule,
     FfmpegModule,
@@ -72,7 +69,8 @@ import { VoteCacheModule } from "../services/vote-cache/vote-cache.module";
     ReactionReconcileSchedule,
 
     HlsTranscoder,
-    VideoTranscodeStateService,
+    VideoTranscodeScheduler,
+    VideoService,
     VideoTranscoderProcessor,
     ImageTranscoderService,
     ImageTranscoderProcessor,

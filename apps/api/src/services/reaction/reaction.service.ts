@@ -2,28 +2,30 @@ import { Injectable } from "@nestjs/common";
 import { ReactionType } from "@prisma/client";
 import { Logged } from "../../decorators/logged.decorator";
 import {
+  countsOf,
   EngagementCountersService,
   EngagementCounts,
 } from "../engagement/engagement-counters.service";
 import { PrismaService } from "../prisma/prisma.service";
-import { ReactionResult, Reactions } from "./reaction.types";
+import { ReactionFlushScheduler } from "../queues/reaction-flush/reaction-flush-scheduler.service";
+import { RedisUnavailableError } from "../redis/redis.error";
 import {
   ReactionTarget,
   reactionWhereUnique,
-  subjectExists,
   subjectNotFound,
+  subjectWithCounters,
 } from "./utils/reaction-target.const";
-import { Vote } from "./utils/vote.util";
+import { rowVote } from "./utils/vote.query";
+import { Vote, withVoteDelta } from "./utils/vote.util";
 
-type VoteClient = Pick<PrismaService, "reaction">;
-
-type ReactionClient = Pick<PrismaService, "reaction" | "engagementCounters" | "comment">;
+export type ReactionResult = EngagementCounts & { myReaction: Vote };
 
 @Injectable()
-export class ReactionService implements Reactions {
+export class ReactionService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly counters: EngagementCountersService,
+    private readonly recounts: ReactionFlushScheduler,
   ) {}
 
   @Logged()
@@ -32,52 +34,40 @@ export class ReactionService implements Reactions {
     userId: string,
     type: ReactionType,
   ): Promise<ReactionResult> {
-    return this.write(target, userId, type);
+    return this.cast(target, userId, type);
   }
 
   @Logged()
   async clearVote(target: ReactionTarget, userId: string): Promise<ReactionResult> {
-    return this.write(target, userId, null);
+    return this.cast(target, userId, null);
   }
 
   @Logged()
-  async writeVote(
-    client: VoteClient,
-    target: ReactionTarget,
-    userId: string,
-    vote: Vote,
-  ): Promise<void> {
+  private async cast(target: ReactionTarget, userId: string, vote: Vote): Promise<ReactionResult> {
+    const subject = await subjectWithCounters(this.prisma, target);
+    if (!subject) throw subjectNotFound(target);
+
+    const previous = await rowVote(this.prisma, target, userId);
+
     if (vote === null) {
-      await client.reaction.deleteMany({ where: { ...target, userId } });
+      await this.prisma.reaction.deleteMany({ where: { ...target, userId } });
     } else {
-      await client.reaction.upsert({
+      await this.prisma.reaction.upsert({
         where: reactionWhereUnique(target, userId),
         create: { ...target, userId, type: vote },
         update: { type: vote },
       });
     }
-  }
 
-  @Logged()
-  async applyAbsolute(
-    client: ReactionClient,
-    target: ReactionTarget,
-    userId: string,
-    vote: Vote,
-  ): Promise<EngagementCounts> {
-    await this.writeVote(client, target, userId, vote);
+    try {
+      await this.recounts.scheduleRecount(target);
+    } catch (error) {
+      if (!(error instanceof RedisUnavailableError)) throw error;
 
-    return this.counters.recomputeReactions(target, client);
-  }
+      const recounted = await this.counters.recomputeReactions(target, this.prisma);
+      return { ...recounted, myReaction: vote };
+    }
 
-  @Logged()
-  private async write(target: ReactionTarget, userId: string, vote: Vote): Promise<ReactionResult> {
-    if (!(await subjectExists(this.prisma, target))) throw subjectNotFound(target);
-
-    const counts = await this.prisma.$transaction((tx) =>
-      this.applyAbsolute(tx, target, userId, vote),
-    );
-
-    return { ...counts, myReaction: vote };
+    return { ...withVoteDelta(countsOf(subject.counters), previous, vote), myReaction: vote };
   }
 }

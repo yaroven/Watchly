@@ -11,7 +11,6 @@ import { ExternalRatingView } from "../external-ratings/external-ratings.types";
 import { GenreView, GenreWithTranslations } from "../genre/genre.types";
 import {
   CardViewerTitleEngagementView,
-  StoredViewerTitleEngagementView,
   TitleEngagementView,
   ViewerTitleEngagementView,
 } from "./title-engagement.types";
@@ -45,7 +44,7 @@ export interface TitleView<V = ViewerTitleEngagementView> {
   name: string;
   description: string;
   type: TitleType;
-  posterUrl: string | null;
+  posterKey: string | null;
   ageRating: AgeRating;
   country: string;
   releaseDate: Date;
@@ -62,6 +61,15 @@ export interface TitleView<V = ViewerTitleEngagementView> {
   content: ContentLocaleView;
 }
 
-export type StoredTitleView = TitleView<StoredViewerTitleEngagementView>;
-
 export type CardTitleView = TitleView<CardViewerTitleEngagementView>;
+
+export interface TitleAssets {
+  id: string;
+  posterKey: string | null;
+  seasons: { id: string; posterKey: string | null; episodes: { id: string }[] }[];
+}
+
+export interface DeletedTitle {
+  view: TitleView;
+  stored: TitleAssets;
+}
