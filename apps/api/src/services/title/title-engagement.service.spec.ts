@@ -1,6 +1,7 @@
 import { NotFoundException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ReactionType } from "@prisma/client";
+import { TitleEngagementRepository } from "../../repositories/title-engagement.repository";
 import { PrismaService } from "../prisma/prisma.service";
 import { TitleEngagementService } from "./title-engagement.service";
 
@@ -72,7 +73,11 @@ describe("TitleEngagementService", () => {
     prismaMock = { ...createClientMocks(), $transaction: jest.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
-      providers: [TitleEngagementService, { provide: PrismaService, useValue: prismaMock }],
+      providers: [
+        TitleEngagementService,
+        TitleEngagementRepository,
+        { provide: PrismaService, useValue: prismaMock },
+      ],
     }).compile();
 
     service = module.get(TitleEngagementService);

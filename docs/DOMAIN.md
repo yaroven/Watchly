@@ -15,10 +15,10 @@ source.
 
 ## Four engagement concepts — four tables, two modules
 
-They look mergeable as *tables*. They are not:
+They look mergeable as _tables_. They are not:
 
 | Model           | Shape                                        | Question it answers     |
-|-----------------|----------------------------------------------|-------------------------|
+| --------------- | -------------------------------------------- | ----------------------- |
 | `TitleRating`   | one `score` per user per title, mutable      | how good is it          |
 | `Reaction`      | `LIKE` / `DISLIKE`, one per user per subject | did I enjoy it          |
 | `Comment`       | free text, many per user per thing           | what do I have to say   |
@@ -27,7 +27,7 @@ They look mergeable as *tables*. They are not:
 Rating and comment are split so that "I rated it, I have nothing to say" is expressible, and so replies don't carry a
 mostly-null score column.
 
-The *modules* do not follow the tables one-to-one. `TitleRating`, `Reaction`
+The _modules_ do not follow the tables one-to-one. `TitleRating`, `Reaction`
 and `WatchlistItem` are served by `title/` as one `engagement` block, because every consumer that wants one wants the
 rest and there was exactly one caller between them. `Comment` is still its own module — it is a paginated thread rather
 than an aggregate. `TitleEngagementModule` imports it for one reason only: deleting a title has to take its threads,
@@ -38,7 +38,7 @@ Likes, dislikes and comment counts are cached separately on
 `EngagementCounters`, one row per subject, because every kind of thing can have those and only a title has a score — see
 ADR-0014 and ADR-0015. Both cached rows are relations, so a read loads them with the subject. Nothing aggregates them
 per read:
-`EngagementCountersService` recomputes a row inside the transaction that changed the rows it summarises.
+`EngagementCountersRepository` recomputes a row inside the transaction that changed the rows it summarises.
 
 The three one-per-viewer tables enforce it in the database (`@@unique([titleId, userId])`, and
 `@@unique([entityType, entityId, userId])` for reactions), so double voting is unrepresentable rather than merely

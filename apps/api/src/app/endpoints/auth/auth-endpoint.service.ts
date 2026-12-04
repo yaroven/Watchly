@@ -1,5 +1,4 @@
 import { Injectable } from "@nestjs/common";
-import { withPublicUrl } from "../../../common/utils/public-url.util";
 import { Logged } from "../../../decorators/logged.decorator";
 import { AuthService, AuthTokens } from "../../../services/auth/auth.service";
 import { AuthCredentials } from "../../../services/auth/auth.types";
@@ -26,9 +25,7 @@ export class AuthEndpointService {
   @Logged()
   async getMe(userId: string): Promise<UserResponseView> {
     const user = await this.authService.getMe(userId);
-    return withPublicUrl(user, "avatarKey", "avatarUrl", (key) =>
-      this.imageService.toPublicUrl(key),
-    );
+    return user.withPublicUrls((key) => this.imageService.toPublicUrl(key));
   }
 
   @Logged({ data: () => [] })

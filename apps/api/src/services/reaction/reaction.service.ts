@@ -1,21 +1,12 @@
 import { Injectable } from "@nestjs/common";
 import { ReactionType } from "@prisma/client";
 import { Logged } from "../../decorators/logged.decorator";
-import {
-  countsOf,
-  EngagementCountersService,
-  EngagementCounts,
-} from "../engagement/engagement-counters.service";
-import { PrismaService } from "../prisma/prisma.service";
+import { EngagementCountersRepository } from "../../repositories/engagement-counters.repository";
+import { ReactionRepository } from "../../repositories/reaction.repository";
+import { EngagementCounts } from "../engagement/engagement.types";
 import { ReactionFlushScheduler } from "../queues/reaction-flush/reaction-flush-scheduler.service";
 import { RedisUnavailableError } from "../redis/redis.error";
-import {
-  ReactionTarget,
-  reactionWhereUnique,
-  subjectNotFound,
-  subjectWithCounters,
-} from "./utils/reaction-target.const";
-import { rowVote } from "./utils/vote.query";
+import { ReactionTarget, subjectNotFound } from "./utils/reaction-target.const";
 import { Vote, withVoteDelta } from "./utils/vote.util";
 
 export type ReactionResult = EngagementCounts & { myReaction: Vote };
@@ -23,8 +14,8 @@ export type ReactionResult = EngagementCounts & { myReaction: Vote };
 @Injectable()
 export class ReactionService {
   constructor(
-    private readonly prisma: PrismaService,
-    private readonly counters: EngagementCountersService,
+    private readonly reactions: ReactionRepository,
+    private readonly counters: EngagementCountersRepository,
     private readonly recounts: ReactionFlushScheduler,
   ) {}
 
@@ -44,30 +35,22 @@ export class ReactionService {
 
   @Logged()
   private async cast(target: ReactionTarget, userId: string, vote: Vote): Promise<ReactionResult> {
-    const subject = await subjectWithCounters(this.prisma, target);
-    if (!subject) throw subjectNotFound(target);
+    const stored = await this.reactions.findSubjectCounts(target);
+    if (!stored) throw subjectNotFound(target);
 
-    const previous = await rowVote(this.prisma, target, userId);
+    const previous = await this.reactions.findVote(target, userId);
 
-    if (vote === null) {
-      await this.prisma.reaction.deleteMany({ where: { ...target, userId } });
-    } else {
-      await this.prisma.reaction.upsert({
-        where: reactionWhereUnique(target, userId),
-        create: { ...target, userId, type: vote },
-        update: { type: vote },
-      });
-    }
+    await this.reactions.writeVote(target, userId, vote);
 
     try {
       await this.recounts.scheduleRecount(target);
     } catch (error) {
       if (!(error instanceof RedisUnavailableError)) throw error;
 
-      const recounted = await this.counters.recomputeReactions(target, this.prisma);
+      const recounted = await this.counters.recomputeReactions(target);
       return { ...recounted, myReaction: vote };
     }
 
-    return { ...withVoteDelta(countsOf(subject.counters), previous, vote), myReaction: vote };
+    return { ...withVoteDelta(stored, previous, vote), myReaction: vote };
   }
 }

@@ -142,16 +142,11 @@ describe("EpisodeController", () => {
     describe("should return the deleted episode", () => {
       it("if called with an existing id", async () => {
         const deletedEpisode = { id: "episode-1" };
-        const stored = { id: "episode-1", seasonId: "season-1", titleId: "title-1" };
-        (episodeServiceMock.delete as jest.Mock).mockResolvedValue({
-          view: deletedEpisode,
-          stored,
-        });
+        (episodeServiceMock.delete as jest.Mock).mockResolvedValue(deletedEpisode);
 
         const result = await controller.delete("episode-1");
 
         expect(episodeServiceMock.delete).toHaveBeenCalledWith("episode-1");
-        expect(videoServiceMock.removeEpisodeVideo).toHaveBeenCalledWith(stored);
         expect(result).toEqual(deletedEpisode);
       });
     });

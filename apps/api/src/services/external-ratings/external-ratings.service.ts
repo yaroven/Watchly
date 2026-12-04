@@ -3,9 +3,9 @@ import { Cron } from "@nestjs/schedule";
 import { ExternalRatingSource } from "@prisma/client";
 import pMap from "p-map";
 import { Logged } from "../../decorators/logged.decorator";
-import { PrismaService } from "../prisma/prisma.service";
-import { toExternalRatingView } from "./external-ratings.mapper";
-import { ExternalRatingView, SyncExternalRatingsResult } from "./external-ratings.types";
+import { ExternalRating } from "../../models/external-rating.model";
+import { ExternalRatingsRepository } from "../../repositories/external-ratings.repository";
+import { SyncExternalRatingsResult, TitleToSync } from "./external-ratings.types";
 import { OmdbClient, OmdbTitle } from "./omdb-client.service";
 
 const CONCURRENCY = 5;
@@ -17,27 +17,10 @@ const OMDB_SOURCE_MAP: Record<string, ExternalRatingSource> = {
   Metacritic: ExternalRatingSource.METACRITIC,
 };
 
-interface TitleToSync {
-  id: string;
-  name: string;
-  releaseDate: Date;
-  externalIds: { externalId: string }[];
-}
-
-const TITLE_SELECTION = {
-  id: true,
-  name: true,
-  releaseDate: true,
-  externalIds: {
-    where: { source: ExternalRatingSource.IMDB },
-    select: { externalId: true },
-  },
-} as const;
-
 @Injectable()
 export class ExternalRatingsService {
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly ratings: ExternalRatingsRepository,
     private readonly omdb: OmdbClient,
   ) {}
 
@@ -67,31 +50,22 @@ export class ExternalRatingsService {
   }
 
   @Logged()
-  async syncRatingsForTitle(titleId: string): Promise<ExternalRatingView[]> {
-    const title = await this.prisma.title.findUnique({
-      where: { id: titleId },
-      select: TITLE_SELECTION,
-    });
+  async syncRatingsForTitle(titleId: string): Promise<ExternalRating[]> {
+    const title = await this.ratings.findTitleToSync(titleId);
     if (!title) {
       throw new NotFoundException(`Title with id ${titleId} not found`);
     }
 
     await this.syncTitleRatings(title);
 
-    const ratings = await this.prisma.externalRatings.findMany({ where: { titleId } });
-    return ratings.map(toExternalRatingView);
+    return this.ratings.findForTitle(titleId);
   }
 
   private async *titleBatches(): AsyncGenerator<TitleToSync[]> {
     let cursor: string | undefined;
 
     for (;;) {
-      const batch = await this.prisma.title.findMany({
-        take: BATCH_SIZE,
-        ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
-        orderBy: { id: "asc" },
-        select: TITLE_SELECTION,
-      });
+      const batch = await this.ratings.titlesToSyncAfter(cursor, BATCH_SIZE);
 
       if (batch.length === 0) return;
 
@@ -113,19 +87,10 @@ export class ExternalRatingsService {
     if (!data) return false;
 
     if (!imdbId && data.imdbID) {
-      await this.rememberImdbId(title.id, data.imdbID);
+      await this.ratings.rememberImdbId(title.id, data.imdbID);
     }
 
     return this.writeRatings(title.id, data);
-  }
-
-  @Logged()
-  private async rememberImdbId(titleId: string, externalId: string): Promise<void> {
-    await this.prisma.titleExternalId.upsert({
-      where: { titleId_source: { titleId, source: ExternalRatingSource.IMDB } },
-      update: { externalId },
-      create: { titleId, source: ExternalRatingSource.IMDB, externalId },
-    });
   }
 
   @Logged()
@@ -142,11 +107,7 @@ export class ExternalRatingsService {
       const votesCount =
         source === ExternalRatingSource.IMDB ? this.parseVotes(data.imdbVotes) : null;
 
-      await this.prisma.externalRatings.upsert({
-        where: { titleId_source: { titleId, source } },
-        update: { rating, votesCount },
-        create: { titleId, source, rating, votesCount },
-      });
+      await this.ratings.upsertRating(titleId, source, rating, votesCount);
       wrote = true;
     }
 

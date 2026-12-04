@@ -1,6 +1,5 @@
 import { Injectable } from "@nestjs/common";
 import { Locale } from "../../../common/locale.const";
-import { withPublicUrl } from "../../../common/utils/public-url.util";
 import { Logged } from "../../../decorators/logged.decorator";
 import { ImageService } from "../../../services/image/image.service";
 import { TitleEngagementService } from "../../../services/title/title-engagement.service";
@@ -41,9 +40,7 @@ export class WatchlistsService {
     const items = titleIds
       .map((id) => byId.get(id))
       .filter((title): title is CardTitleView => Boolean(title))
-      .map((title) =>
-        withPublicUrl(title, "posterKey", "posterUrl", (key) => this.imageService.toPublicUrl(key)),
-      );
+      .map((title) => title.withPublicUrls((key) => this.imageService.toPublicUrl(key)));
 
     return { items, totalCount: totalCount - (titleIds.length - items.length) };
   }

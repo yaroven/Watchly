@@ -2,28 +2,23 @@ import { Injectable } from "@nestjs/common";
 import { Locale, TranslationLocale } from "../../../common/locale.const";
 import { Filter, Sorting } from "../../../common/pagination/pagination.types";
 import { NameDescriptionTranslation, TranslationView } from "../../../common/translation.types";
-import { PublicUrl, withPublicUrl } from "../../../common/utils/public-url.util";
-import { settleAll } from "../../../common/utils/settle-all-or-throw.util";
 import { Logged } from "../../../decorators/logged.decorator";
+import { PublicSeason, Season } from "../../../models/season.model";
 import { ImageService } from "../../../services/image/image.service";
 import { SeasonService } from "../../../services/season/season.service";
-import { SeasonInput, SeasonView } from "../../../services/season/season.types";
-import { VideoService } from "../../../services/video/video.service";
+import { SeasonInput } from "../../../services/season/season.types";
 
-export type SeasonResponseView = PublicUrl<SeasonView, "posterKey", "posterUrl">;
+export type SeasonResponseView = PublicSeason;
 
 @Injectable()
 export class SeasonsService {
   constructor(
     private readonly seasonService: SeasonService,
     private readonly imageService: ImageService,
-    private readonly videoService: VideoService,
   ) {}
 
-  private toResponse(season: SeasonView): SeasonResponseView {
-    return withPublicUrl(season, "posterKey", "posterUrl", (key) =>
-      this.imageService.toPublicUrl(key),
-    );
+  private toResponse(season: Season): SeasonResponseView {
+    return season.withPublicUrls((key) => this.imageService.toPublicUrl(key));
   }
 
   @Logged()
@@ -50,17 +45,7 @@ export class SeasonsService {
 
   @Logged()
   async delete(id: string): Promise<SeasonResponseView> {
-    const { view, stored } = await this.seasonService.delete(id);
-
-    await settleAll(
-      [
-        () => this.videoService.removeSeasonVideos(stored),
-        () => this.imageService.deleteStoredImage(stored.posterKey),
-      ],
-      (run) => run(),
-    );
-
-    return this.toResponse(view);
+    return this.toResponse(await this.seasonService.delete(id));
   }
 
   @Logged()

@@ -3,8 +3,9 @@ import { Locale, TranslationLocale } from "../../../common/locale.const";
 import { Filter, Sorting } from "../../../common/pagination/pagination.types";
 import { NameDescriptionTranslation, TranslationView } from "../../../common/translation.types";
 import { Logged } from "../../../decorators/logged.decorator";
+import { Episode } from "../../../models/episode.model";
 import { EpisodeService } from "../../../services/episode/episode.service";
-import { EpisodeInput, EpisodeUpdate, EpisodeView } from "../../../services/episode/episode.types";
+import { EpisodeInput, EpisodeUpdate } from "../../../services/episode/episode.types";
 import { VideoType } from "../../../services/queues/video-transcoder/enums/video-type.enum";
 import { VideoTranscodeScheduler } from "../../../services/queues/video-transcoder/video-transcode-scheduler.service";
 import { MultipartUploadPart } from "../../../services/s3/multipart.constants";
@@ -19,32 +20,28 @@ export class EpisodesService {
   ) {}
 
   @Logged()
-  async create(data: EpisodeInput): Promise<EpisodeView> {
+  async create(data: EpisodeInput): Promise<Episode> {
     return this.episodeService.create(data);
   }
 
   @Logged()
-  async findAll(locale: Locale, filters?: Filter[], sort?: Sorting): Promise<EpisodeView[]> {
+  async findAll(locale: Locale, filters?: Filter[], sort?: Sorting): Promise<Episode[]> {
     return this.episodeService.findAll(locale, filters, sort);
   }
 
   @Logged()
-  async findOne(id: string, locale: Locale): Promise<EpisodeView | null> {
+  async findOne(id: string, locale: Locale): Promise<Episode | null> {
     return this.episodeService.findOne(id, locale);
   }
 
   @Logged()
-  async update(id: string, data: EpisodeUpdate): Promise<EpisodeView> {
+  async update(id: string, data: EpisodeUpdate): Promise<Episode> {
     return this.episodeService.update(id, data);
   }
 
   @Logged()
-  async delete(id: string): Promise<EpisodeView> {
-    const { view, stored } = await this.episodeService.delete(id);
-
-    await this.videoService.removeEpisodeVideo(stored);
-
-    return view;
+  async delete(id: string): Promise<Episode> {
+    return this.episodeService.delete(id);
   }
 
   @Logged()

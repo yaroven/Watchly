@@ -1,4 +1,4 @@
-import { countsOf, NO_COUNTS } from "../engagement/engagement-counters.service";
+import { countsOf, NO_COUNTS } from "../engagement/utils/engagement-counts.util";
 import {
   CardTitleEngagementView,
   TitleEngagementCounts,

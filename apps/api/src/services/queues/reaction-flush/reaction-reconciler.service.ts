@@ -1,12 +1,12 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { Logged } from "../../../decorators/logged.decorator";
+import { EngagementCountersRepository } from "../../../repositories/engagement-counters.repository";
+import { ReactionCounter } from "../../engagement/engagement.types";
 import {
   counterOf,
-  EngagementCountersService,
   REACTION_COUNTERS,
-  ReactionCounter,
   zeroCounters,
-} from "../../engagement/engagement-counters.service";
+} from "../../engagement/utils/engagement-counts.util";
 import { PrismaService } from "../../prisma/prisma.service";
 import { ReactionArc } from "../../reaction/enums/reaction-arc.enum";
 import {
@@ -30,7 +30,7 @@ export class ReactionReconciler {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly counters: EngagementCountersService,
+    private readonly counters: EngagementCountersRepository,
     private readonly reactionDrift: ReactionDriftService,
   ) {}
 
@@ -76,7 +76,7 @@ export class ReactionReconciler {
     );
 
     for (const subjectId of drifted) {
-      await this.counters.recomputeReactions(targetOf(arc, subjectId), this.prisma);
+      await this.counters.recomputeReactions(targetOf(arc, subjectId));
     }
 
     return drifted.length;

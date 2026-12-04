@@ -9,15 +9,13 @@ import { Histogram } from "prom-client";
 import { Readable } from "stream";
 import { JobContext } from "../../../decorators/job-context.decorator";
 import { Logged } from "../../../decorators/logged.decorator";
-import { PrismaService } from "../../prisma/prisma.service";
 import BucketType from "../../s3/enums/bucket-type.enum";
-import { buildVideoPrefix, VideoLocation } from "../../s3/processed-key";
 import { S3Service } from "../../s3/s3.service";
+import { VideoLocation } from "../../s3/video-location";
 import { VideoService } from "../../video/video.service";
 import withWorkDir from "../utils/work-dir.util";
 import { VideoType } from "./enums/video-type.enum";
 import { HlsTranscoder } from "./hls-transcoder.service";
-import resolveVideoLocation from "./utils/resolve-video-location.util";
 import { abortIsWarning, TranscodeAbortedError } from "./utils/transcode-aborted.error";
 import { PROCESSED_UPLOAD_CONCURRENCY } from "./video-profile.const";
 import { VIDEO_TRANSCODE_QUEUE_NAME } from "./video-transcode-queue.options";
@@ -39,7 +37,6 @@ export class VideoTranscoderProcessor extends WorkerHost {
     private readonly s3Service: S3Service,
     private readonly hls: HlsTranscoder,
     private readonly videos: VideoService,
-    private readonly prisma: PrismaService,
   ) {
     super();
   }
@@ -88,7 +85,7 @@ export class VideoTranscoderProcessor extends WorkerHost {
     outputDir: string,
   ) {
     await this.videos.ensureExists(id, type);
-    const location = await resolveVideoLocation(this.prisma, id, type);
+    const location = await this.videos.locate(id, type);
     await this.download(rawKey, id, type, inputPath);
     await this.videos.ensureExists(id, type);
 
@@ -146,7 +143,7 @@ export class VideoTranscoderProcessor extends WorkerHost {
         const localFilePath = path.join(outputDir, file);
         if ((await fs.stat(localFilePath)).isDirectory()) return;
 
-        const s3Key = `${buildVideoPrefix(location)}${file}`;
+        const s3Key = `${location.prefix}${file}`;
         const contentType = file.endsWith(".m3u8") ? "application/x-mpegURL" : "video/MP2T";
 
         await this.s3Service.uploadStream(

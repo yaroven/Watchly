@@ -1,7 +1,6 @@
 import { Test } from "@nestjs/testing";
 import { Job } from "bullmq";
-import { EngagementCountersService } from "../../engagement/engagement-counters.service";
-import { PrismaService } from "../../prisma/prisma.service";
+import { EngagementCountersRepository } from "../../../repositories/engagement-counters.repository";
 import { ReactionArc } from "../../reaction/enums/reaction-arc.enum";
 import { REACTION_RECOUNT_JOB_NAME, ReactionFlushQueueJob } from "./reaction-flush-queue.options";
 import { ReactionFlushProcessor } from "./reaction-flush.processor";
@@ -14,18 +13,15 @@ describe("ReactionFlushProcessor", () => {
     ({ name: REACTION_RECOUNT_JOB_NAME, data: { arc, subjectId } }) as Job<ReactionFlushQueueJob>;
 
   let processor: ReactionFlushProcessor;
-  let prisma: object;
   let counters: { recomputeReactions: jest.Mock };
 
   beforeEach(async () => {
-    prisma = {};
     counters = { recomputeReactions: jest.fn().mockResolvedValue(undefined) };
 
     const moduleRef = await Test.createTestingModule({
       providers: [
         ReactionFlushProcessor,
-        { provide: PrismaService, useValue: prisma },
-        { provide: EngagementCountersService, useValue: counters },
+        { provide: EngagementCountersRepository, useValue: counters },
       ],
     }).compile();
 
@@ -37,13 +33,13 @@ describe("ReactionFlushProcessor", () => {
   it("recounts the subject from its rows", async () => {
     await processor.process(recountJob(ReactionArc.COMMENT, commentId));
 
-    expect(counters.recomputeReactions).toHaveBeenCalledWith({ commentId }, prisma);
+    expect(counters.recomputeReactions).toHaveBeenCalledWith({ commentId });
   });
 
   it("rebuilds the title arc from the job", async () => {
     await processor.process(recountJob(ReactionArc.TITLE, titleId));
 
-    expect(counters.recomputeReactions).toHaveBeenCalledWith({ titleId }, prisma);
+    expect(counters.recomputeReactions).toHaveBeenCalledWith({ titleId });
   });
 
   it("rethrows so the job retries", async () => {

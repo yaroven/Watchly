@@ -1,5 +1,5 @@
 import { ReactionType } from "@prisma/client";
-import { EngagementCounts } from "../engagement/engagement-counters.service";
+import { EngagementCounts } from "../engagement/engagement.types";
 
 export interface TitleEngagementCounts extends EngagementCounts {
   averageScore: number | null;

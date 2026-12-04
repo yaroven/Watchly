@@ -1,10 +1,10 @@
 import { Module } from "@nestjs/common";
+import { EngagementCountersRepository } from "../../repositories/engagement-counters.repository";
 import { PrismaModule } from "../prisma/prisma.module";
-import { EngagementCountersService } from "./engagement-counters.service";
 
 @Module({
   imports: [PrismaModule],
-  providers: [EngagementCountersService],
-  exports: [EngagementCountersService],
+  providers: [EngagementCountersRepository],
+  exports: [EngagementCountersRepository],
 })
 export class EngagementModule {}

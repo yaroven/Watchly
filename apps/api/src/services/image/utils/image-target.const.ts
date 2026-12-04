@@ -1,5 +1,5 @@
 import { PrismaService } from "../../prisma/prisma.service";
-import { RawObjectKind } from "../../s3/raw-key";
+import { RawObjectKind } from "../../s3/enums/raw-object-kind.enum";
 import { ImageKind } from "../enums/image-kind.enum";
 import { ImageProfile } from "../image.types";
 

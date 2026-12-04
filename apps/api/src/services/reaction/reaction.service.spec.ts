@@ -1,7 +1,8 @@
 import { NotFoundException } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { ReactionType } from "@prisma/client";
-import { EngagementCountersService } from "../engagement/engagement-counters.service";
+import { EngagementCountersRepository } from "../../repositories/engagement-counters.repository";
+import { ReactionRepository } from "../../repositories/reaction.repository";
 import { PrismaService } from "../prisma/prisma.service";
 import { ReactionFlushScheduler } from "../queues/reaction-flush/reaction-flush-scheduler.service";
 import { RedisUnavailableError } from "../redis/redis.error";
@@ -63,8 +64,9 @@ describe("ReactionService", () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         ReactionService,
+        ReactionRepository,
         { provide: PrismaService, useValue: prisma },
-        { provide: EngagementCountersService, useValue: counters },
+        { provide: EngagementCountersRepository, useValue: counters },
         { provide: ReactionFlushScheduler, useValue: recounts },
       ],
     }).compile();
@@ -171,7 +173,7 @@ describe("ReactionService", () => {
       await service.setVote(titleTarget(titleId), userId, LIKE);
 
       expect(prisma.reaction.upsert).toHaveBeenCalled();
-      expect(counters.recomputeReactions).toHaveBeenCalledWith({ titleId }, prisma);
+      expect(counters.recomputeReactions).toHaveBeenCalledWith({ titleId });
     });
 
     it("answers the exact counts that recount wrote", async () => {

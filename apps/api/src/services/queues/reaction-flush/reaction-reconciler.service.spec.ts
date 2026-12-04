@@ -1,6 +1,6 @@
 import { Test } from "@nestjs/testing";
 import { ReactionType } from "@prisma/client";
-import { EngagementCountersService } from "../../engagement/engagement-counters.service";
+import { EngagementCountersRepository } from "../../../repositories/engagement-counters.repository";
 import { PrismaService } from "../../prisma/prisma.service";
 import { RedisService } from "../../redis/redis.service";
 import { ReactionDriftService } from "./reaction-drift.service";
@@ -83,7 +83,7 @@ describe("ReactionReconciler", () => {
       providers: [
         ReactionReconciler,
         { provide: PrismaService, useValue: prisma },
-        { provide: EngagementCountersService, useValue: counters },
+        { provide: EngagementCountersRepository, useValue: counters },
         ReactionDriftService,
         { provide: RedisService, useValue: redis },
       ],
@@ -114,7 +114,7 @@ describe("ReactionReconciler", () => {
 
       await reconciler.reconcile();
 
-      expect(counters.recomputeReactions).toHaveBeenCalledWith({ titleId: "title-1" }, prisma);
+      expect(counters.recomputeReactions).toHaveBeenCalledWith({ titleId: "title-1" });
     });
 
     it("repairs a subject with reactions and no counter row at all", async () => {
@@ -122,7 +122,7 @@ describe("ReactionReconciler", () => {
 
       await reconciler.reconcile();
 
-      expect(counters.recomputeReactions).toHaveBeenCalledWith({ titleId: "title-1" }, prisma);
+      expect(counters.recomputeReactions).toHaveBeenCalledWith({ titleId: "title-1" });
     });
 
     it("repairs a counter whose reactions have disappeared", async () => {
@@ -130,7 +130,7 @@ describe("ReactionReconciler", () => {
 
       await reconciler.reconcile();
 
-      expect(counters.recomputeReactions).toHaveBeenCalledWith({ titleId: "title-1" }, prisma);
+      expect(counters.recomputeReactions).toHaveBeenCalledWith({ titleId: "title-1" });
     });
 
     it("checks both arcs, not just titles", async () => {
@@ -139,7 +139,7 @@ describe("ReactionReconciler", () => {
 
       await reconciler.reconcile();
 
-      expect(counters.recomputeReactions).toHaveBeenCalledWith({ commentId: "comment-1" }, prisma);
+      expect(counters.recomputeReactions).toHaveBeenCalledWith({ commentId: "comment-1" });
     });
 
     it("notices a dislike count that drifted while the likes agreed", async () => {
@@ -151,7 +151,7 @@ describe("ReactionReconciler", () => {
 
       await reconciler.reconcile();
 
-      expect(counters.recomputeReactions).toHaveBeenCalledWith({ titleId: "title-1" }, prisma);
+      expect(counters.recomputeReactions).toHaveBeenCalledWith({ titleId: "title-1" });
     });
 
     it("reads each type into its own counter rather than summing them", async () => {
@@ -233,7 +233,7 @@ describe("ReactionReconciler", () => {
 
       await reconciler.reconcile();
 
-      expect(counters.recomputeReactions).toHaveBeenCalledWith({ titleId: onSecondPage }, prisma);
+      expect(counters.recomputeReactions).toHaveBeenCalledWith({ titleId: onSecondPage });
       expect(redis.set).toHaveBeenCalledWith("reactions:drift:title", 2);
     });
   });

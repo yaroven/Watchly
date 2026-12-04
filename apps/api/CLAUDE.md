@@ -8,7 +8,7 @@ Dockerfile: `src/main.ts` (HTTP, port 3000) and
 
 One directory per domain under `src/`, each with `*.module.ts`, `*.controller.ts`,
 `*.service.ts` and `dto/request` + `dto/response`, and in most cases a
-`*.service.spec.ts` (`artist` and `external-ratings` predate that and have none;
+`*.service.spec.ts` (`external-ratings` predates that and has none;
 `external-ratings` has no `dto/request` either):
 
 `artist` `comment` `episode` `external-ratings` `genre` `season` `title` `title-cast`
@@ -20,12 +20,46 @@ Infrastructure: `auth`, `prisma`, `redis`, `s3`, `image`, `video`,
 to no domain because it composes all of them),
 `config` (typed `registerAs` factories), `common` (pagination, shared DTOs, `utils/`).
 
-Anything in a domain that is not a module, controller, service or DTO goes in that domain's `utils/` — Prisma query
+Anything in a domain that is not a module, controller, service, repository or DTO goes in that domain's `utils/` — Prisma query
 shapes (`*.query.ts`), existence guards (`assert-*.util.ts`) and the pipes over them (`*-exists.pipe.ts`).
 `src/common/utils/` holds the cross-domain versions. Files carry their kind as a suffix: `.util.ts`, `.query.ts`,
 `.pipe.ts`, `.decorator.ts`, `.const.ts`, `.enum.ts`,
 `.error.ts`,
-`.types.ts`.
+`.types.ts`, `.model.ts`.
+
+A `.model.ts` is a class over a **database table**, and every one lives in `src/models/` with its spec beside it:
+`Title`, `Season`, `Episode`, `Genre`, `Artist`, `CastCredit`, `User`, `Comment`, `ExternalRating`,
+`VideoTranscodingProgress`. It replaces the `toXView` mapper the domain had: the constructor takes the row the read
+already loaded (with its relations, and the locale where the entity is translated), names the columns it lets out, and
+is the place for behaviour that table's rows need in more than one caller. The allow-list is the point — `User` is
+built from the full row and still never carries `password`, and a column added to a table reaches no response until
+its model names it.
+
+- A model may take more than its row when the response is assembled from several tables: `Title<V>` takes the
+  engagement block (computed in `title-engagement.mapper.ts`, which stays a function because it spans three tables and
+  the viewer), and `V` is what the viewer sees — `ViewerTitleEngagementView` on a title page, the vote-less
+  `CardViewerTitleEngagementView` on a card. `Title.withoutEngagement(row)` is the create / delete answer.
+- `Comment` takes its row and its already-built replies. Its author is a `CommentAuthor`, not a `User`: a public
+  projection of the narrow `AUTHOR_SELECT` slice (`id`, a name from `displayName` or the email before the `@`, the
+  avatar, the author's own score for the title). `User` would put every author's email and role on a public thread.
+- A model named like its Prisma type needs the row imported as `Season as PrismaSeason` in every file that holds both
+  (the `*WithTranslations` types, `user.service.ts`). `prettier-plugin-organize-imports` drops one of two same-named
+  imports without a word, so a missing alias shows up as a type used as a value.
+- A model that holds an image key `implements PresentsPublicUrls<PublicX>`: its `withPublicUrls(toUrl)` takes the
+  `ToPublicUrl` the endpoint service passes in and answers the response without the key. `PublicX` is a type, not a
+  class — `WithPublicUrl<X, "poster">` drops `posterKey` and the methods and adds `posterUrl`, and the method body is
+  `withPublicUrl<X, "poster">(this, "poster", toUrl)`; all three live in `common/utils/with-public-url.util.ts`.
+  `PublicUser`, `PublicArtist`, `PublicSeason`, `PublicTitle<V>` (keeping the viewer shape, so a watchlist card stays
+  vote-less), `PublicFilmographyCredit` (an artist's credit with its title's poster) and `PublicCommentAuthor` are
+  built that way. `PublicComment` spells its own type over `Fields<Comment>`, because it converts the author and the
+  replies rather than a key of its own. The answer is a plain object; the DTO `implements` the type, so a response that
+  still carries the key, or a DTO missing a field the model has, does not compile. Don't write a response class by hand.
+- Getters and methods never reach a JSON response; only own fields do.
+
+A class that is not a table lives beside the code that owns its format. `RawKey` (`s3/raw-key.ts`) parses and prints
+the raw-bucket key and answers `belongsTo(kind, ownerId)`, over the kinds in `s3/enums/raw-object-kind.enum.ts`;
+`VideoLocation` (`s3/video-location.ts`) is built only through `movie` / `episode` and answers its `prefix` and
+`manifestKey`.
 
 A route whose only domain-specific work is "does this id exist" takes an existence pipe on the param — one per domain in
 its `utils/`, for titles, episodes, seasons, artists, genres and users — instead of a service method that wraps the
@@ -42,17 +76,53 @@ title, `EPISODE` for an episode), so no controller names one. Where two names wo
 `<Group>EndpointService`, beside the existing `<Group>EndpointModule`: `TitleCastEndpointService`,
 `AuthEndpointService`.
 
-**A domain service under `src/services/` is persistence only.** `TitleService`, `SeasonService`, `EpisodeService`,
-`ArtistService`, `UserService`, `CommentService` and `TitleCastService` read and write the database and nothing else:
-they depend on neither `ImageService` nor `VideoService`. Two things follow.
+**Every domain service splits database access from its rules** (ADR-0021, superseding ADR-0020). Each has an
+`XRepository` and an `XService`: `title`, `title-engagement`, `season`, `episode`, `artist`, `genre`, `title-cast`,
+`user`, `comment`, `reaction`, `report`, `watchlist`, `external-ratings`, `image`, `video`, plus
+`engagement-counters`. The repositories live together in `src/repositories/`, their specs in
+`src/repositories/__tests__/`; the service stays in its domain directory under `src/services/`:
 
-- Their views carry the **stored key** (`posterKey`, `photoKey`, `avatarKey`), and the endpoint service turns it into a
-  public URL with `withPublicUrl` (`common/utils/public-url.util.ts`) before it leaves the api. The response type is
-  `PublicUrl<View, "posterKey", "posterUrl">`, which the DTO `implements`, so the compiler refuses a response that
-  still carries the key.
-- A domain `delete` returns `{ view, stored }` — the view to answer and what the row pointed at in storage, read before
-  the row went — and the endpoint service removes those files once the row is gone. **Any new caller of a domain
-  `delete` takes over that job**: calling it alone deletes the row and leaves the files behind.
+- The repository is everything that talks to Prisma — reads, writes, transactions, translations, the existence and
+  uniqueness checks a write needs. It answers rows, models or `null`; the only statuses it throws are the ones only the
+  query knows (`P2002` and `assertReferenced` as 400, and the 404 that rolls back `TitleEngagementRepository`'s
+  transaction when the title is gone). A file owner's repository reads what its row points at in storage
+  (`findAssets` on titles and seasons, `findOneDetailed` on episodes) and deletes the row with a plain `delete` that
+  answers the deleted model; it neither checks that the row is there nor knows which files follow it.
+- The service is the rule: which status a `null` answers, hashing a password, the one-level thread, the vote delta and
+  the inline recount when Redis is down, S3 and the scheduler. A file owner's `delete` reads what the row owns, answers
+  404 when there is no row, deletes it, and only then removes the files through `ImageService` / `VideoService`; plain
+  reads and writes forward.
+- **The domain module provides the repository and exports only the service.** The file sits in `src/repositories/`, but
+  the provider belongs to `TitleModule`, and there is no repositories module to import. No endpoint service can inject `TitleRepository`
+  and call its `delete` past the file cleanup: Nest refuses the graph with `UnknownDependenciesException` at boot.
+  Forwarding methods on the service are the price of that, and they are paid on purpose.
+- **Repository methods follow one naming convention, not a shared interface.** There is no `Repository<T>` base:
+  only six of the sixteen are CRUD-shaped, their `findOne` takes `id`, `id, locale` or `id, locale, viewerId`, and
+  nothing consumes a repository generically — a common type would only loosen the signatures that make the compiler
+  find a forgotten `locale`. The names:
+  - `findOne(id, …)` answers the model or `null`, never throws for a missing row.
+  - `findAll(…)` answers a page `{ items, totalCount }` where the route paginates, a plain list where it does not
+    (seasons, episodes). `findManyByIds(ids, …)` answers whatever of those ids still exists, in no particular
+    order — the caller restores its own.
+  - `create` / `update` / `delete` answer the model they wrote. `CommentRepository.delete` answers nothing, because
+    nothing answers a deleted comment.
+  - A narrower read is `find<What>` and says what it reads: `findAssets`, `findEpisodeOwner`, `findVote`,
+    `findWithPasswordHash`. A yes/no is `exists` or `<thing>Exists` and answers a `boolean`.
+  - The comment thread reads (`findManyByIds`, `findReplyPreviews`, `findReplies`) answer rows rather than models:
+    `CommentService` builds a root's `Comment` only once its replies are built.
+
+`EngagementCountersRepository` is the exception to "export only the service": `EngagementModule` exports it, because
+it has no rule to wrap and `CommentRepository`, `ReactionService` and the recount processors all write through it. Its
+methods take a transaction client that defaults to the base one — pass `tx` only from inside a transaction. The
+existence pipes and `assert*Exists` utils, `ReactionReconciler`'s bulk comparison and the processors stay outside the
+split; the video processor asks `VideoService.locate` where an episode's files live rather than reading Prisma. A spec
+for a service composes the real repository over the Prisma mock, so it pins the query and the rule together.
+
+Models carry the **stored key** (`posterKey`, `photoKey`, `avatarKey`), never a URL. The endpoint service turns it into
+a public URL before it leaves the api, by calling the model's `with…Url` method with `ImageService.toPublicUrl`: the
+domain services never depend on `ImageService` for it, because a URL is how a response presents a file, not a rule of
+the entity. The response class has no key field, and the DTO `implements` it, so the compiler refuses a response that
+still carries the key.
 
 Invariants that are about the database stay in the domain service even when only one route calls them: filing a report
 checks the comment exists inside `ReportService.submit`. A controller without an endpoint service still injects the
@@ -87,9 +157,9 @@ Neither domain service touches a queue for an upload. The endpoint service that 
 `ImagesService.completeUpload` after `ImageService.assertUploaded`, `TitlesService` and `EpisodesService` after
 `VideoService.completeUpload` hands back the raw key it completed. `VideoService` holds `VideoTranscodeScheduler` for one
 thing only: cancelling a transcode that has not started when the video is removed, because that job would otherwise
-spend worker minutes on a file that is gone. Removing an owner's files is its endpoint service's job: `TitlesService`,
-`SeasonsService`, `EpisodesService` and `ArtistsService` call `VideoService.remove*Videos` / `removeEpisodeVideo` and
-`ImageService.deleteStoredImage` with the keys the domain `delete` handed back, after the row is gone.
+spend worker minutes on a file that is gone. Removing an owner's files is its domain service's job: `TitleService`,
+`SeasonService`, `EpisodeService` and `ArtistService` call `VideoService.remove*Videos` / `removeEpisodeVideo` and
+`ImageService.deleteStoredImage` with what they read before deleting the row, after the row is gone.
 
 **Each side is split the same four ways**, and the names line up on purpose:
 
@@ -110,7 +180,7 @@ pipeline testable with no database mock at all.
 and `worker-runner` Docker targets only, so a module graph that pulls `fluent-ffmpeg`
 into the api is importing a library whose binary is absent — it fails on use, not on load, which is the worst way to
 find out. The api injects `VideoTranscodeScheduler`
-(a `Queue`) and `VideoService` (S3 and Prisma); neither imports ffmpeg. `VideoService` lives in its own `VideoModule`
+(a `Queue`) and `VideoService` (S3, over `VideoRepository`); neither imports ffmpeg. `VideoService` lives in its own `VideoModule`
 rather than in `VideoTranscoderModule`, which carries nothing but the queue and its producer.
 
 `fluent-ffmpeg` is imported in exactly one file, `services/ffmpeg/ffmpeg.runner.ts`, and none of its types leave it:
@@ -244,7 +314,7 @@ still processing is client work that has not been done.
   stored counters moved by `withVoteDelta(previous, vote)`, so the voter sees their own change at once while other
   viewers see it after the recount. Asking for the recount only after the write is what guarantees the job sees the row.
 - **Likes, dislikes and comment counts are read as a relation, never aggregated.**
-  `EngagementCountersService` is the only writer. For reactions it runs in that `recount-subject` job, deduplicated per
+  `EngagementCountersRepository` is the only writer. For reactions it runs in that `recount-subject` job, deduplicated per
   subject with `keepLastIfActive`, so the reaction counters trail the rows by a delay window instead of committing with
   them, and fifty voters in one window cost one recount (ADR-0017). When the job cannot be queued because Redis is
   unreachable (`RedisUnavailableError`), `ReactionService` recounts on the spot instead and answers those exact counts;
@@ -269,14 +339,14 @@ still processing is client work that has not been done.
   assembly. `TitleEngagementService` owns the score and the title-only counters and is the only thing that writes
   them. Every write a viewer makes to a title is one of its methods — `rate`/`removeRating` and
   `addToWatchlist`/`removeFromWatchlist` — and each has the same shape: write the viewer's row, recount, and read the
-  block back on the same `tx`. The recount and the read are private, so no caller can hand it a transaction or recount
-  on its own. `WatchlistService` depends on Prisma alone and answers one page of the viewer's title ids with the
+  block back on the same `tx`. That transaction lives in `TitleEngagementRepository`, whose recount and read are
+  private, so no caller can hand it a transaction or recount on its own. `WatchlistService` depends on its repository alone and answers one page of the viewer's title ids with the
   total; `WatchlistsService` (`app/endpoints/watchlists/`) turns that page into cards through
   `TitleService.findManyByIds` and forwards the two toggles to `TitleEngagementService`. Don't bring `title-engagement/` back as a module of its own — the two import each other's
   shapes, which is what made the directory split a cycle.
-- **A card shows no vote.** `TitleService` answers `TitleView`, whose viewer carries the `reaction` the relation
+- **A card shows no vote.** `TitleService` answers `Title`, whose viewer carries the `reaction` the relation
   holds, and `TitlesService` forwards that vote unchanged. `TitleService.findManyByIds` — the watchlist's read — answers
-  `CardTitleView`, with the vote dropped by `withoutVote`: `GET /watchlist` has its own `WatchlistTitleResponseDto`
+  `CardTitleView` (`Title<CardViewerTitleEngagementView>`), built with the vote dropped by `withoutVote`: `GET /watchlist` has its own `WatchlistTitleResponseDto`
   without `reaction`, and the client's `CardTitle` matches it. Comments take `myReaction` from the relation the
   same way, in `CommentService`. `create` settles to no vote — a comment nobody has seen yet cannot hold one.
 
@@ -351,8 +421,10 @@ still processing is client work that has not been done.
 
 ### Viewer identity
 
-- Behind `@Auth()` / `@AdminOnly()`, take the viewer with `@CurrentUserId(): string`. Behind `@OptionalAuth()`, use
-  `@OptionalUserId(): string | undefined`. Never `userId!`.
+- Behind `@Auth()` / `@AdminOnly()`, take the viewer with `@CurrentUserId(): string`, or with `@CurrentActor(): Actor`
+  when the route decides something by role — never `@Req() { role }` beside the id. Behind `@OptionalAuth()`, use
+  `@OptionalUserId(): string | undefined`. Never `userId!`. `auth/viewer-pairing.spec.ts` counts `@CurrentActor()` as
+  needing a viewer, exactly like `@CurrentUserId()`.
 - The reason is not style: **Prisma reads `undefined` in a `where` as "no filter"**, so
   `deleteMany({ where: { titleId, userId: undefined } })` deletes every user's row and answers 200. The decorator is
   what keeps `undefined` out of that position.

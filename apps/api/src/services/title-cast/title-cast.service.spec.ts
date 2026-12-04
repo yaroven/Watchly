@@ -1,6 +1,7 @@
 import { BadRequestException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Prisma } from "@prisma/client";
+import { TitleCastRepository } from "../../repositories/title-cast.repository";
 import { PrismaService } from "../prisma/prisma.service";
 import { TitleCastService } from "./title-cast.service";
 
@@ -52,7 +53,11 @@ describe("TitleCastService", () => {
     };
 
     const module: TestingModule = await Test.createTestingModule({
-      providers: [TitleCastService, { provide: PrismaService, useValue: prismaMock }],
+      providers: [
+        TitleCastService,
+        TitleCastRepository,
+        { provide: PrismaService, useValue: prismaMock },
+      ],
     }).compile();
 
     service = module.get(TitleCastService);

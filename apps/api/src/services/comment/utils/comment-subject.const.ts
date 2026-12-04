@@ -1,5 +1,5 @@
 import { Prisma } from "@prisma/client";
-import { CountersSubject } from "../../engagement/engagement-counters.service";
+import { CountersSubject } from "../../engagement/engagement.types";
 
 export type CommentSubject = { titleId: string } | { parentId: string };
 

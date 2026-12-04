@@ -1,11 +1,11 @@
 import { ExecutionContext, Injectable } from "@nestjs/common";
 import { AuthGuard } from "@nestjs/passport";
 import type { Request } from "express";
-import { UserView } from "../services/user/user.types";
+import { User } from "../models/user.model";
 
 @Injectable()
 export class JwtAuthGuard extends AuthGuard("jwt") {
-  handleRequest<TUser = UserView>(
+  handleRequest<TUser = User>(
     err: unknown,
     user: TUser,
     info: unknown,
@@ -17,8 +17,8 @@ export class JwtAuthGuard extends AuthGuard("jwt") {
 
     const request = context.switchToHttp().getRequest<Request>();
     request.viewerScope = "required";
-    request.userId = (validatedUser as unknown as UserView).id;
-    request.role = (validatedUser as UserView).role;
+    request.userId = (validatedUser as unknown as User).id;
+    request.role = (validatedUser as User).role;
 
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return validatedUser;

@@ -1,22 +1,15 @@
 import { Injectable } from "@nestjs/common";
 import { Filter, PageQuery, Sorting } from "../../../common/pagination/pagination.types";
-import { PublicUrl, withPublicUrl } from "../../../common/utils/public-url.util";
 import { Logged } from "../../../decorators/logged.decorator";
+import { Artist, PublicArtist } from "../../../models/artist.model";
+import { PublicFilmographyCredit } from "../../../models/filmography-credit.model";
 import { ArtistService } from "../../../services/artist/artist.service";
-import {
-  ArtistFilmographyItemView,
-  ArtistInput,
-  ArtistView,
-} from "../../../services/artist/artist.types";
+import { ArtistInput } from "../../../services/artist/artist.types";
 import { ImageService } from "../../../services/image/image.service";
 
-export type ArtistResponseView = PublicUrl<ArtistView, "photoKey", "photoUrl">;
+export type ArtistResponseView = PublicArtist;
 
-export type ArtistFilmographyItemResponseView = PublicUrl<
-  ArtistFilmographyItemView,
-  "posterKey",
-  "posterUrl"
->;
+export type ArtistFilmographyItemResponseView = PublicFilmographyCredit;
 
 @Injectable()
 export class ArtistsService {
@@ -25,10 +18,8 @@ export class ArtistsService {
     private readonly imageService: ImageService,
   ) {}
 
-  private toResponse(artist: ArtistView): ArtistResponseView {
-    return withPublicUrl(artist, "photoKey", "photoUrl", (key) =>
-      this.imageService.toPublicUrl(key),
-    );
+  private toResponse(artist: Artist): ArtistResponseView {
+    return artist.withPublicUrls((key) => this.imageService.toPublicUrl(key));
   }
 
   @Logged()
@@ -56,7 +47,7 @@ export class ArtistsService {
   async getFilmography(id: string): Promise<ArtistFilmographyItemResponseView[]> {
     const credits = await this.artistService.getFilmography(id);
     return credits.map((credit) =>
-      withPublicUrl(credit, "posterKey", "posterUrl", (key) => this.imageService.toPublicUrl(key)),
+      credit.withPublicUrls((key) => this.imageService.toPublicUrl(key)),
     );
   }
 
@@ -67,10 +58,6 @@ export class ArtistsService {
 
   @Logged()
   async delete(id: string): Promise<ArtistResponseView> {
-    const { view, stored } = await this.artistService.delete(id);
-
-    await this.imageService.deleteStoredImage(stored.photoKey);
-
-    return this.toResponse(view);
+    return this.toResponse(await this.artistService.delete(id));
   }
 }

@@ -2,42 +2,25 @@ import { Injectable, NotFoundException } from "@nestjs/common";
 import { TranscodingStatus } from "@prisma/client";
 import { settleAll } from "../../common/utils/settle-all-or-throw.util";
 import { Logged } from "../../decorators/logged.decorator";
-import { PrismaService } from "../prisma/prisma.service";
+import { VideoTranscodingProgress } from "../../models/video-transcoding-progress.model";
+import { VideoRepository } from "../../repositories/video.repository";
 import { VideoType } from "../queues/video-transcoder/enums/video-type.enum";
 import { TranscodeAbortedError } from "../queues/video-transcoder/utils/transcode-aborted.error";
 import { VideoTranscodeScheduler } from "../queues/video-transcoder/video-transcode-scheduler.service";
 import BucketType from "../s3/enums/bucket-type.enum";
 import { MultipartUploadPart } from "../s3/multipart.constants";
-import {
-  buildSeasonVideoPrefix,
-  buildVideoManifestKey,
-  buildVideoPrefix,
-  VideoLocation,
-} from "../s3/processed-key";
 import { S3Service } from "../s3/s3.service";
+import { VideoLocation } from "../s3/video-location";
 import { rawVideoKey } from "./utils/raw-video-key.util";
-import { toVideoTranscodingProgressView } from "./video.mapper";
-import {
-  EpisodeVideoOwner,
-  SeasonVideoOwner,
-  TitleVideoOwner,
-  VideoTranscodingProgressView,
-} from "./video.types";
+import { EpisodeVideoOwner, SeasonVideoOwner, TitleVideoOwner } from "./video.types";
 
 @Injectable()
 export class VideoService {
   constructor(
     private readonly s3Service: S3Service,
     private readonly scheduler: VideoTranscodeScheduler,
-    private readonly prisma: PrismaService,
+    private readonly videos: VideoRepository,
   ) {}
-
-  private readonly existsCheckers: Record<VideoType, (id: string) => Promise<boolean>> = {
-    [VideoType.EPISODE]: async (id) =>
-      !!(await this.prisma.episode.findUnique({ where: { id }, select: { id: true } })),
-    [VideoType.MOVIE]: async (id) =>
-      !!(await this.prisma.title.findUnique({ where: { id }, select: { id: true } })),
-  };
 
   @Logged()
   async startUpload(id: string, fileSize: number, type: VideoType) {
@@ -73,7 +56,7 @@ export class VideoService {
 
   @Logged()
   async getPlaybackUrl(location: VideoLocation): Promise<{ url: string }> {
-    const key = buildVideoManifestKey(location);
+    const key = location.manifestKey;
 
     if (!(await this.s3Service.objectExists(key, BucketType.PROCESSED))) {
       throw new NotFoundException("This title has no playable media yet");
@@ -88,10 +71,7 @@ export class VideoService {
       [
         () => this.removeRaw(title.id, VideoType.MOVIE),
         () =>
-          this.s3Service.deleteFolder(
-            buildVideoPrefix({ type: VideoType.MOVIE, titleId: title.id }),
-            BucketType.PROCESSED,
-          ),
+          this.s3Service.deleteFolder(VideoLocation.movie(title.id).prefix, BucketType.PROCESSED),
         ...title.seasons.flatMap((season) =>
           season.episodes.map((episode) => () => this.removeRaw(episode.id, VideoType.EPISODE)),
         ),
@@ -106,7 +86,7 @@ export class VideoService {
       [
         () =>
           this.s3Service.deleteFolder(
-            buildSeasonVideoPrefix(season.titleId, season.id),
+            VideoLocation.seasonPrefix(season.titleId, season.id),
             BucketType.PROCESSED,
           ),
         ...season.episodes.map((episode) => () => this.removeRaw(episode.id, VideoType.EPISODE)),
@@ -116,13 +96,13 @@ export class VideoService {
   }
 
   @Logged()
-  async removeEpisodeVideo({ id, seasonId, titleId }: EpisodeVideoOwner): Promise<void> {
+  async removeEpisodeVideo(episode: EpisodeVideoOwner): Promise<void> {
     await settleAll(
       [
-        () => this.removeRaw(id, VideoType.EPISODE),
+        () => this.removeRaw(episode.id, VideoType.EPISODE),
         () =>
           this.s3Service.deleteFolder(
-            buildVideoPrefix({ type: VideoType.EPISODE, titleId, seasonId, episodeId: id }),
+            VideoLocation.ofEpisode(episode).prefix,
             BucketType.PROCESSED,
           ),
       ],
@@ -132,7 +112,7 @@ export class VideoService {
 
   @Logged({ completedLevel: "debug" })
   async exists(id: string, type: VideoType): Promise<boolean> {
-    return this.existsCheckers[type](id);
+    return this.videos.exists(id, type);
   }
 
   @Logged({ completedLevel: "debug", failedLevel: "warn" })
@@ -143,44 +123,29 @@ export class VideoService {
 
   @Logged()
   async updateStatus(id: string, type: VideoType, status: TranscodingStatus): Promise<void> {
-    const data = { transcodingStatus: status };
-
-    if (type === VideoType.EPISODE) {
-      const episode = await this.prisma.episode.findUnique({
-        where: { id },
-        select: { season: { select: { titleId: true } } },
-      });
-
-      if (!episode) return;
-
-      await this.prisma.$transaction([
-        this.prisma.episode.updateMany({ where: { id }, data }),
-        this.prisma.title.updateMany({ where: { id: episode.season.titleId }, data }),
-      ]);
-    } else {
-      await this.prisma.title.updateMany({ where: { id }, data });
-    }
+    await this.videos.updateStatus(id, type, status);
   }
 
   @Logged({ completedLevel: "debug" })
   async updateProgress(id: string, type: VideoType, progress: number): Promise<void> {
-    if (!(await this.exists(id, type))) return;
+    if (!(await this.videos.exists(id, type))) return;
 
-    const where = type === VideoType.EPISODE ? { episodeId: id } : { titleId: id };
-
-    await this.prisma.videoTranscodingProgress.upsert({
-      where,
-      update: { progressPercentage: progress },
-      create: { ...where, progressPercentage: progress },
-    });
+    await this.videos.upsertProgress(id, type, progress);
   }
 
   @Logged()
-  async getProgress(id: string, type: VideoType): Promise<VideoTranscodingProgressView | null> {
-    const where = type === VideoType.EPISODE ? { episodeId: id } : { titleId: id };
-    const progress = await this.prisma.videoTranscodingProgress.findUnique({ where });
+  async getProgress(id: string, type: VideoType): Promise<VideoTranscodingProgress | null> {
+    return this.videos.findProgress(id, type);
+  }
 
-    return progress ? toVideoTranscodingProgressView(progress) : null;
+  @Logged()
+  async locate(id: string, type: VideoType): Promise<VideoLocation> {
+    if (type !== VideoType.EPISODE) return VideoLocation.movie(id);
+
+    const episode = await this.videos.findEpisodeOwner(id);
+    if (!episode) throw new NotFoundException(`Episode with id ${id} not found`);
+
+    return VideoLocation.ofEpisode(episode);
   }
 
   @Logged()

@@ -14,6 +14,7 @@ import redisConfig, {
   redisConnectionOptions,
 } from "../config/redis.config";
 import s3Config from "../config/s3.config";
+import { VideoRepository } from "../repositories/video.repository";
 import { EngagementModule } from "../services/engagement/engagement.module";
 import { FfmpegModule } from "../services/ffmpeg/ffmpeg.module";
 import { ImageModule } from "../services/image/image.module";
@@ -70,6 +71,7 @@ import { VideoService } from "../services/video/video.service";
 
     HlsTranscoder,
     VideoTranscodeScheduler,
+    VideoRepository,
     VideoService,
     VideoTranscoderProcessor,
     ImageTranscoderService,

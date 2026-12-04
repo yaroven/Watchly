@@ -1,7 +1,19 @@
 import { Test } from "@nestjs/testing";
+import { Role } from "@prisma/client";
+import { User } from "../../../models/user.model";
 import { ImageService } from "../../../services/image/image.service";
 import { UserService } from "../../../services/user/user.service";
 import { UsersService } from "./users.service";
+
+const userRow = (id: string, avatarKey: string | null) =>
+  new User({
+    id,
+    email: `${id}@example.com`,
+    role: Role.USER,
+    createdAt: new Date(0),
+    displayName: null,
+    avatarKey,
+  });
 
 describe("UsersService", () => {
   let service: UsersService;
@@ -10,10 +22,7 @@ describe("UsersService", () => {
   beforeEach(async () => {
     users = {
       findAll: jest.fn().mockResolvedValue({
-        items: [
-          { id: "u-1", avatarKey: "avatars/u-1/v1.webp" },
-          { id: "u-2", avatarKey: null },
-        ],
+        items: [userRow("u-1", "avatars/u-1/v1.webp"), userRow("u-2", null)],
         totalCount: 2,
       }),
       findOne: jest.fn().mockResolvedValue(null),

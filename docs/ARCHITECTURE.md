@@ -27,7 +27,8 @@ confirms it: `completeUpload` for a multipart video, `POST …/upload-url/comple
 **worker process** — not a thread in the API — picks it up, runs ffmpeg and writes its
 output to the processed bucket. Nothing listens to the bucket itself (ADR-0018).
 
-Every raw object carries a kind prefix. `src/services/s3/raw-key/` owns the scheme:
+Every raw object carries a kind prefix. `RawKey` (`src/services/s3/raw-key.ts`) owns the scheme, and the kinds are
+`RawObjectKind` (`src/services/s3/enums/raw-object-kind.enum.ts`):
 
 | Prefix | Queue | Output |
 | --- | --- | --- |

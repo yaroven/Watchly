@@ -7,12 +7,3 @@ export interface UserInput {
 }
 
 export type UserUpdate = Partial<UserInput>;
-
-export interface UserView {
-  id: string;
-  email: string;
-  role: Role;
-  createdAt: Date;
-  displayName: string | null;
-  avatarKey: string | null;
-}

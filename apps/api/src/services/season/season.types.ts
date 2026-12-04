@@ -1,5 +1,4 @@
-import { Season, SeasonTranslation } from "@prisma/client";
-import { ContentLocaleView } from "../../common/utils/localize.util";
+import { Season as PrismaSeason, SeasonTranslation } from "@prisma/client";
 
 export interface SeasonInput {
   number: number;
@@ -8,21 +7,11 @@ export interface SeasonInput {
   titleId: string;
 }
 
-export interface SeasonView {
+export type SeasonWithTranslations = PrismaSeason & { translations?: SeasonTranslation[] };
+
+export interface SeasonAssets {
   id: string;
-  createdAt: Date;
-  updatedAt: Date;
-  number: number;
-  name: string;
-  description: string;
-  posterKey: string | null;
   titleId: string;
-  content: ContentLocaleView;
-}
-
-export type SeasonWithTranslations = Season & { translations?: SeasonTranslation[] };
-
-export interface DeletedSeason {
-  view: SeasonView;
-  stored: { id: string; titleId: string; posterKey: string | null; episodes: { id: string }[] };
+  posterKey: string | null;
+  episodes: { id: string }[];
 }

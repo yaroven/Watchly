@@ -1,18 +1,19 @@
 import { Test } from "@nestjs/testing";
 import { ReactionType } from "@prisma/client";
+import { Title } from "../../../models/title.model";
 import { ImageService } from "../../../services/image/image.service";
 import { VideoType } from "../../../services/queues/video-transcoder/enums/video-type.enum";
 import { VideoTranscodeScheduler } from "../../../services/queues/video-transcoder/video-transcode-scheduler.service";
 import { TitleEngagementService } from "../../../services/title/title-engagement.service";
 import { TitleService } from "../../../services/title/title.service";
-import { TitleView } from "../../../services/title/title.types";
+import { TitleWithCatalogueRelations } from "../../../services/title/title.types";
 import { VideoService } from "../../../services/video/video.service";
 import { TitlesService } from "./titles.service";
 
-const view = (id: string, reaction: ReactionType | null): TitleView =>
-  ({
-    id,
-    engagement: {
+const view = (id: string, reaction: ReactionType | null, posterKey: string | null = null): Title =>
+  new Title(
+    { id, posterKey, genres: [] } as unknown as TitleWithCatalogueRelations,
+    {
       averageScore: null,
       ratingCount: 0,
       likes: 0,
@@ -21,7 +22,8 @@ const view = (id: string, reaction: ReactionType | null): TitleView =>
       commentCount: 0,
       viewer: { score: 7, reaction, inWatchlist: true },
     },
-  }) as TitleView;
+    "en",
+  );
 
 describe("TitlesService", () => {
   let service: TitlesService;
@@ -158,10 +160,7 @@ describe("TitlesService", () => {
   });
 
   it("should answer the poster as a url, never the stored key", async () => {
-    titleService.findOne.mockResolvedValue({
-      ...view("t-1", null),
-      posterKey: "posters/t-1/v1.webp",
-    });
+    titleService.findOne.mockResolvedValue(view("t-1", null, "posters/t-1/v1.webp"));
 
     const result = await service.findOne("t-1", "en");
 
@@ -169,32 +168,14 @@ describe("TitlesService", () => {
     expect(result).not.toHaveProperty("posterKey");
   });
 
-  it("should remove the title's videos and every poster once its row is gone", async () => {
-    const stored = {
-      id: "t-1",
-      posterKey: "posters/titles/t-1/v1.webp",
-      seasons: [
-        { id: "s-1", posterKey: "posters/seasons/s-1/v1.webp", episodes: [{ id: "e-1" }] },
-        { id: "s-2", posterKey: null, episodes: [] },
-      ],
-    };
-    titleService.delete.mockResolvedValue({ view: view("t-1", null), stored });
+  it("should leave a title's stored files to TitleService and answer its poster as a url", async () => {
+    titleService.delete.mockResolvedValue(view("t-1", null, "posters/t-1/v1.webp"));
 
-    await service.delete("t-1");
+    const result = await service.delete("t-1");
 
-    expect(videos.removeTitleVideos).toHaveBeenCalledWith(stored);
-    expect(images.deleteStoredImage.mock.calls.map(([key]) => key).sort()).toEqual([
-      null,
-      "posters/seasons/s-1/v1.webp",
-      "posters/titles/t-1/v1.webp",
-    ]);
-  });
-
-  it("should remove nothing when the row could not be deleted", async () => {
-    titleService.delete.mockRejectedValue(new Error("not found"));
-
-    await expect(service.delete("t-1")).rejects.toThrow("not found");
+    expect(titleService.delete).toHaveBeenCalledWith("t-1");
     expect(videos.removeTitleVideos).not.toHaveBeenCalled();
     expect(images.deleteStoredImage).not.toHaveBeenCalled();
+    expect(result.posterUrl).toBe("https://cdn.test/posters/t-1/v1.webp");
   });
 });

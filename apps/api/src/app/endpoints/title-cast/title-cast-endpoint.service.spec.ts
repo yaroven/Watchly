@@ -1,4 +1,5 @@
 import { Test } from "@nestjs/testing";
+import { Artist } from "../../../models/artist.model";
 import { ImageService } from "../../../services/image/image.service";
 import { TitleCastService } from "../../../services/title-cast/title-cast.service";
 import { TitleCastEndpointService } from "./title-cast-endpoint.service";
@@ -11,11 +12,18 @@ describe("TitleCastEndpointService", () => {
         {
           provide: TitleCastService,
           useValue: {
-            findForTitle: jest
-              .fn()
-              .mockResolvedValue([
-                { id: "c-1", artist: { id: "a-1", name: "Keanu", photoKey: "photos/a-1.webp" } },
-              ]),
+            findForTitle: jest.fn().mockResolvedValue([
+              {
+                id: "c-1",
+                artist: new Artist({
+                  id: "a-1",
+                  createdAt: new Date(0),
+                  updatedAt: new Date(0),
+                  name: "Keanu",
+                  photoKey: "photos/a-1.webp",
+                }),
+              },
+            ]),
           },
         },
         {

@@ -2,27 +2,23 @@ import { Injectable } from "@nestjs/common";
 import { Locale, TranslationLocale } from "../../../common/locale.const";
 import { Filter, PageQuery, Sorting } from "../../../common/pagination/pagination.types";
 import { NameDescriptionTranslation, TranslationView } from "../../../common/translation.types";
-import { PublicUrl, withPublicUrl } from "../../../common/utils/public-url.util";
-import { settleAll } from "../../../common/utils/settle-all-or-throw.util";
 import { Logged } from "../../../decorators/logged.decorator";
+import { PublicTitle, Title } from "../../../models/title.model";
 import { ImageService } from "../../../services/image/image.service";
 import { VideoType } from "../../../services/queues/video-transcoder/enums/video-type.enum";
 import { VideoTranscodeScheduler } from "../../../services/queues/video-transcoder/video-transcode-scheduler.service";
 import { MultipartUploadPart } from "../../../services/s3/multipart.constants";
+import { VideoLocation } from "../../../services/s3/video-location";
 import { TitleEngagementService } from "../../../services/title/title-engagement.service";
 import {
   TitleEngagementView,
   ViewerTitleEngagementView,
 } from "../../../services/title/title-engagement.types";
 import { TitleService } from "../../../services/title/title.service";
-import { TitleInput, TitleView } from "../../../services/title/title.types";
+import { TitleInput } from "../../../services/title/title.types";
 import { VideoService } from "../../../services/video/video.service";
 
-export type TitleResponseView<V = ViewerTitleEngagementView> = PublicUrl<
-  TitleView<V>,
-  "posterKey",
-  "posterUrl"
->;
+export type TitleResponseView<V = ViewerTitleEngagementView> = PublicTitle<V>;
 
 @Injectable()
 export class TitlesService {
@@ -34,10 +30,8 @@ export class TitlesService {
     private readonly imageService: ImageService,
   ) {}
 
-  private toResponse(title: TitleView): TitleResponseView {
-    return withPublicUrl(title, "posterKey", "posterUrl", (key) =>
-      this.imageService.toPublicUrl(key),
-    );
+  private toResponse(title: Title): TitleResponseView {
+    return title.withPublicUrls((key) => this.imageService.toPublicUrl(key));
   }
 
   @Logged()
@@ -47,20 +41,7 @@ export class TitlesService {
 
   @Logged()
   async delete(id: string): Promise<TitleResponseView> {
-    const { view, stored } = await this.titleService.delete(id);
-
-    await settleAll(
-      [
-        () => this.videoService.removeTitleVideos(stored),
-        () => this.imageService.deleteStoredImage(stored.posterKey),
-        ...stored.seasons.map(
-          (season) => () => this.imageService.deleteStoredImage(season.posterKey),
-        ),
-      ],
-      (run) => run(),
-    );
-
-    return this.toResponse(view);
+    return this.toResponse(await this.titleService.delete(id));
   }
 
   @Logged()
@@ -102,7 +83,7 @@ export class TitlesService {
 
   @Logged()
   async getPlaybackUrl(id: string): Promise<{ url: string }> {
-    return this.videoService.getPlaybackUrl({ type: VideoType.MOVIE, titleId: id });
+    return this.videoService.getPlaybackUrl(VideoLocation.movie(id));
   }
 
   @Logged()

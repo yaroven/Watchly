@@ -1,116 +1,58 @@
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
-import { Prisma, Role, User } from "@prisma/client";
-import { paginate } from "../../common/pagination/paginate.util";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { Filter, PageQuery, Sorting } from "../../common/pagination/pagination.types";
-import { buildOrderBy, buildWhere } from "../../common/pagination/prisma-query.util";
-import { isPrismaError } from "../../common/utils/prisma-error.util";
 import { Logged } from "../../decorators/logged.decorator";
-import { PrismaService } from "../prisma/prisma.service";
-import { toUserView } from "./user.mapper";
-import { UserInput, UserUpdate, UserView } from "./user.types";
+import { User } from "../../models/user.model";
+import { UserRepository } from "../../repositories/user.repository";
+import { UserInput, UserUpdate } from "./user.types";
 import { hashPassword, verifyPassword } from "./utils/password.util";
-
-const USER_SAFE_SELECT = {
-  id: true,
-  email: true,
-  role: true,
-  createdAt: true,
-  displayName: true,
-  avatarKey: true,
-} satisfies Prisma.UserSelect;
 
 @Injectable()
 export class UserService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly users: UserRepository) {}
 
   @Logged()
-  async create(data: UserInput): Promise<UserView> {
-    const password = await hashPassword(data.password);
-
-    try {
-      const user = await this.prisma.user.create({
-        data: { ...data, password, role: data.role ?? Role.USER },
-        select: USER_SAFE_SELECT,
-      });
-      return toUserView(user);
-    } catch (error) {
-      if (isPrismaError(error, "P2002")) {
-        throw new BadRequestException(`User with email ${data.email} already exists`);
-      }
-      throw error;
-    }
+  async create(data: UserInput): Promise<User> {
+    return this.users.create({ ...data, password: await hashPassword(data.password) });
   }
 
   @Logged()
   async findAll(
-    { page = 1, limit = 10 }: PageQuery,
+    query: PageQuery,
     sort?: Sorting,
-    filters: Filter[] = [],
-  ): Promise<{ items: UserView[]; totalCount: number }> {
-    const where = buildWhere(filters) as Prisma.UserWhereInput;
-    const orderBy = (buildOrderBy(sort) ?? {
-      createdAt: "desc",
-    }) as Prisma.UserOrderByWithRelationInput;
-
-    const { items, totalCount } = await paginate<Omit<User, "password">>(this.prisma.user, {
-      where,
-      orderBy,
-      page,
-      limit,
-      extra: { select: USER_SAFE_SELECT },
-    });
-
-    return { items: items.map(toUserView), totalCount };
+    filters?: Filter[],
+  ): Promise<{ items: User[]; totalCount: number }> {
+    return this.users.findAll(query, sort, filters);
   }
 
   @Logged()
-  async findOne(id: string): Promise<UserView | null> {
-    const user = await this.prisma.user.findUnique({ where: { id }, select: USER_SAFE_SELECT });
-    return user ? toUserView(user) : null;
+  async findOne(id: string): Promise<User | null> {
+    return this.users.findOne(id);
   }
 
   @Logged()
-  async findByEmail(email: string): Promise<UserView | null> {
-    const user = await this.prisma.user.findUnique({ where: { email }, select: USER_SAFE_SELECT });
-    return user ? toUserView(user) : null;
+  async findByEmail(email: string): Promise<User | null> {
+    return this.users.findByEmail(email);
   }
 
   @Logged()
-  async update(id: string, data: UserUpdate): Promise<UserView> {
+  async update(id: string, data: UserUpdate): Promise<User> {
     const password = data.password ? await hashPassword(data.password) : undefined;
-
-    try {
-      const updated = await this.prisma.user.update({
-        where: { id },
-        data: { ...data, password },
-        select: USER_SAFE_SELECT,
-      });
-      return toUserView(updated);
-    } catch (error) {
-      if (isPrismaError(error, "P2002")) {
-        throw new BadRequestException(`User with email ${data.email} already exists`);
-      }
-      throw error;
-    }
+    return this.users.update(id, { ...data, password });
   }
 
   @Logged()
-  async delete(id: string): Promise<UserView> {
-    const user = await this.findOne(id);
+  async delete(id: string): Promise<User> {
+    const user = await this.users.findOne(id);
     if (!user) throw new NotFoundException(`User with id ${id} not found`);
 
-    const deleted = await this.prisma.user.delete({ where: { id }, select: USER_SAFE_SELECT });
-    return toUserView(deleted);
+    return this.users.delete(id);
   }
 
   @Logged({ data: (email: string) => ({ email }) })
-  async validateUser(email: string, password: string): Promise<UserView | null> {
-    const user = await this.prisma.user.findUnique({ where: { email } });
-    if (!user) return null;
+  async validateUser(email: string, password: string): Promise<User | null> {
+    const found = await this.users.findWithPasswordHash(email);
+    if (!found) return null;
 
-    const isValid = await verifyPassword(password, user.password);
-    if (!isValid) return null;
-
-    return toUserView(user);
+    return (await verifyPassword(password, found.passwordHash)) ? found.user : null;
   }
 }

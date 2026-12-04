@@ -1,13 +1,13 @@
 import { Injectable } from "@nestjs/common";
 import { Locale } from "../../../common/locale.const";
-import { withPublicUrl } from "../../../common/utils/public-url.util";
 import { Logged } from "../../../decorators/logged.decorator";
+import { CastCredit } from "../../../models/cast-credit.model";
 import { ImageService } from "../../../services/image/image.service";
 import { TitleCastService } from "../../../services/title-cast/title-cast.service";
-import { CastCreditInput, CastCreditView } from "../../../services/title-cast/title-cast.types";
+import { CastCreditInput } from "../../../services/title-cast/title-cast.types";
 import { ArtistResponseView } from "../artists/artists.service";
 
-export type CastCreditResponseView = Omit<CastCreditView, "artist"> & {
+export type CastCreditResponseView = Omit<CastCredit, "artist"> & {
   artist: ArtistResponseView;
 };
 
@@ -18,12 +18,10 @@ export class TitleCastEndpointService {
     private readonly imageService: ImageService,
   ) {}
 
-  private toResponse(credit: CastCreditView): CastCreditResponseView {
+  private toResponse(credit: CastCredit): CastCreditResponseView {
     return {
       ...credit,
-      artist: withPublicUrl(credit.artist, "photoKey", "photoUrl", (key) =>
-        this.imageService.toPublicUrl(key),
-      ),
+      artist: credit.artist.withPublicUrls((key) => this.imageService.toPublicUrl(key)),
     };
   }
 

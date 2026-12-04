@@ -1,7 +1,8 @@
 import { Test } from "@nestjs/testing";
 import { ReactionType } from "@prisma/client";
+import { Comment } from "../../../models/comment.model";
 import { CommentService } from "../../../services/comment/comment.service";
-import { CommentView } from "../../../services/comment/comment.types";
+import { CommentWithAuthor } from "../../../services/comment/comment.types";
 import { titleSubject } from "../../../services/comment/utils/comment-subject.const";
 import { ImageService } from "../../../services/image/image.service";
 import { ReportService } from "../../../services/report/report.service";
@@ -12,19 +13,21 @@ const { LIKE } = ReactionType;
 const view = (
   id: string,
   myReaction: ReactionType | null,
-  replies: CommentView[] = [],
-): CommentView => ({
-  id,
-  author: { id: "author", name: "author", avatarKey: null, score: null },
-  text: id,
-  hasSpoiler: false,
-  createdAt: new Date(0),
-  likes: 0,
-  dislikes: 0,
-  replyCount: replies.length,
-  myReaction,
-  replies,
-});
+  replies: Comment[] = [],
+  avatarKey: string | null = null,
+): Comment =>
+  new Comment(
+    {
+      id,
+      text: id,
+      hasSpoiler: false,
+      createdAt: new Date(0),
+      user: { id: "author", email: "author@example.com", displayName: "author", avatarKey },
+      counters: { likes: 0, dislikes: 0, commentCount: replies.length },
+      reactions: myReaction ? [{ type: myReaction }] : [],
+    } as unknown as CommentWithAuthor,
+    replies,
+  );
 
 describe("CommentsService", () => {
   let service: CommentsService;
@@ -81,17 +84,8 @@ describe("CommentsService", () => {
   });
 
   it("should answer each author's avatar as a url, down into the replies, and never the key", async () => {
-    const withAvatar = (comment: CommentView, avatarKey: string | null): CommentView => ({
-      ...comment,
-      author: { ...comment.author, avatarKey },
-    });
     commentService.findForSubject.mockResolvedValue({
-      items: [
-        withAvatar(
-          view("root", null, [withAvatar(view("reply", null), "avatars/r/v1.webp")]),
-          null,
-        ),
-      ],
+      items: [view("root", null, [view("reply", null, [], "avatars/r/v1.webp")])],
       totalCount: 1,
     });
 

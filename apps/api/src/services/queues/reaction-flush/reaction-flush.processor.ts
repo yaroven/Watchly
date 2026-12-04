@@ -2,8 +2,7 @@ import { Processor, WorkerHost } from "@nestjs/bullmq";
 import { Job } from "bullmq";
 import { JobContext } from "../../../decorators/job-context.decorator";
 import { Logged } from "../../../decorators/logged.decorator";
-import { EngagementCountersService } from "../../engagement/engagement-counters.service";
-import { PrismaService } from "../../prisma/prisma.service";
+import { EngagementCountersRepository } from "../../../repositories/engagement-counters.repository";
 import { targetOf } from "../../reaction/utils/reaction-target.const";
 import {
   REACTION_FLUSH_QUEUE_NAME,
@@ -15,10 +14,7 @@ import {
   concurrency: Number(process.env.REACTION_FLUSH_CONCURRENCY) || 8,
 })
 export class ReactionFlushProcessor extends WorkerHost {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly counters: EngagementCountersService,
-  ) {
+  constructor(private readonly counters: EngagementCountersRepository) {
     super();
   }
 
@@ -30,6 +26,6 @@ export class ReactionFlushProcessor extends WorkerHost {
     }
 
     const { arc, subjectId } = job.data;
-    await this.counters.recomputeReactions(targetOf(arc, subjectId), this.prisma);
+    await this.counters.recomputeReactions(targetOf(arc, subjectId));
   }
 }

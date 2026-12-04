@@ -1,52 +1,35 @@
 import { Test } from "@nestjs/testing";
+import { Season } from "../../../models/season.model";
 import { ImageService } from "../../../services/image/image.service";
 import { SeasonService } from "../../../services/season/season.service";
-import { VideoService } from "../../../services/video/video.service";
+import { SeasonWithTranslations } from "../../../services/season/season.types";
 import { SeasonsService } from "./seasons.service";
 
 describe("SeasonsService", () => {
-  const view = {
-    id: "s-1",
-    titleId: "t-1",
-    posterKey: "posters/seasons/s-1/v1.webp",
-    content: { locale: "en", fallback: false },
-  };
+  const view = new Season(
+    {
+      id: "s-1",
+      titleId: "t-1",
+      number: 1,
+      name: "Season 1",
+      description: "",
+      posterKey: "posters/seasons/s-1/v1.webp",
+    } as unknown as SeasonWithTranslations,
+    "en",
+  );
 
   let service: SeasonsService;
   let seasons: { findOne: jest.Mock; delete: jest.Mock };
   let images: { toPublicUrl: jest.Mock; deleteStoredImage: jest.Mock };
-  let videos: { removeSeasonVideos: jest.Mock };
-  let calls: string[];
 
   beforeEach(async () => {
-    calls = [];
     seasons = {
       findOne: jest.fn().mockResolvedValue(view),
-      delete: jest.fn().mockImplementation(() => {
-        calls.push("row");
-        return Promise.resolve({
-          view,
-          stored: {
-            id: "s-1",
-            titleId: "t-1",
-            posterKey: view.posterKey,
-            episodes: [{ id: "e-1" }],
-          },
-        });
-      }),
+      delete: jest.fn().mockResolvedValue(view),
     };
     images = {
       toPublicUrl: jest.fn((key: string | null) => (key ? `https://cdn.test/${key}` : null)),
-      deleteStoredImage: jest.fn().mockImplementation(() => {
-        calls.push("poster");
-        return Promise.resolve();
-      }),
-    };
-    videos = {
-      removeSeasonVideos: jest.fn().mockImplementation(() => {
-        calls.push("videos");
-        return Promise.resolve();
-      }),
+      deleteStoredImage: jest.fn(),
     };
 
     const moduleRef = await Test.createTestingModule({
@@ -54,7 +37,6 @@ describe("SeasonsService", () => {
         SeasonsService,
         { provide: SeasonService, useValue: seasons },
         { provide: ImageService, useValue: images },
-        { provide: VideoService, useValue: videos },
       ],
     }).compile();
 
@@ -74,22 +56,11 @@ describe("SeasonsService", () => {
     await expect(service.findOne("gone", "en")).resolves.toBeNull();
   });
 
-  it("should remove the season's videos and poster once its row is gone", async () => {
-    await service.delete("s-1");
+  it("should leave the season's stored files to SeasonService and answer its poster as a url", async () => {
+    const result = await service.delete("s-1");
 
-    expect(videos.removeSeasonVideos).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "s-1", titleId: "t-1", episodes: [{ id: "e-1" }] }),
-    );
-    expect(images.deleteStoredImage).toHaveBeenCalledWith(view.posterKey);
-    expect(calls[0]).toBe("row");
-    expect(calls.slice(1).sort()).toEqual(["poster", "videos"]);
-  });
-
-  it("should remove nothing when the row could not be deleted", async () => {
-    seasons.delete.mockRejectedValue(new Error("not found"));
-
-    await expect(service.delete("s-1")).rejects.toThrow("not found");
-    expect(videos.removeSeasonVideos).not.toHaveBeenCalled();
+    expect(seasons.delete).toHaveBeenCalledWith("s-1");
     expect(images.deleteStoredImage).not.toHaveBeenCalled();
+    expect(result.posterUrl).toBe("https://cdn.test/posters/seasons/s-1/v1.webp");
   });
 });

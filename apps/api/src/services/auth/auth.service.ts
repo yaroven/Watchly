@@ -10,8 +10,8 @@ import { JwtService, JwtSignOptions } from "@nestjs/jwt";
 import { Role } from "@prisma/client";
 import { JwtConfig, JwtConfigName } from "../../config/jwt.config";
 import { Logged } from "../../decorators/logged.decorator";
+import { User } from "../../models/user.model";
 import { UserService } from "../user/user.service";
-import { UserView } from "../user/user.types";
 import { AuthCredentials } from "./auth.types";
 import { JwtPayload } from "./interfaces/jwt-payload.interface";
 
@@ -48,7 +48,7 @@ export class AuthService {
   }
 
   @Logged()
-  async getMe(userId: string): Promise<UserView> {
+  async getMe(userId: string): Promise<User> {
     const user = await this.userService.findOne(userId);
     if (!user) throw new NotFoundException("User not found");
     return user;

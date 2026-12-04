@@ -1,11 +1,13 @@
 import { NotFoundException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
+import { VideoRepository } from "../../repositories/video.repository";
 import { PrismaService } from "../prisma/prisma.service";
 import { VideoType } from "../queues/video-transcoder/enums/video-type.enum";
 import { TranscodeAbortedError } from "../queues/video-transcoder/utils/transcode-aborted.error";
 import { VideoTranscodeScheduler } from "../queues/video-transcoder/video-transcode-scheduler.service";
 import BucketType from "../s3/enums/bucket-type.enum";
 import { S3Service } from "../s3/s3.service";
+import { VideoLocation } from "../s3/video-location";
 import { VideoService } from "./video.service";
 
 describe("VideoService", () => {
@@ -18,6 +20,7 @@ describe("VideoService", () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         VideoService,
+        VideoRepository,
         {
           provide: S3Service,
           useValue: {
@@ -127,13 +130,8 @@ describe("VideoService", () => {
   });
 
   describe("getPlaybackUrl", () => {
-    const MOVIE = { type: VideoType.MOVIE, titleId: "title-1" } as const;
-    const EPISODE = {
-      type: VideoType.EPISODE,
-      titleId: "title-1",
-      seasonId: "season-1",
-      episodeId: "episode-1",
-    } as const;
+    const MOVIE = VideoLocation.movie("title-1");
+    const EPISODE = VideoLocation.episode("title-1", "season-1", "episode-1");
 
     it("returns a presigned url for the movie's manifest", async () => {
       s3ServiceMock.objectExists.mockResolvedValue(true);
@@ -261,7 +259,7 @@ describe("VideoService", () => {
     });
 
     it("should leave no video of an episode and keep the rest of its season", async () => {
-      await service.removeEpisodeVideo({ id: "ep-1", seasonId: "s-1", titleId: "t-1" });
+      await service.removeEpisodeVideo({ id: "ep-1", seasonId: "s-1", season: { titleId: "t-1" } });
 
       expect(keysIn(BucketType.RAW)).not.toContain("episode-video/ep-1");
       expect(keysIn(BucketType.PROCESSED)).toEqual([
@@ -276,7 +274,7 @@ describe("VideoService", () => {
       s3ServiceMock.deleteObject.mockRejectedValue(new Error("boom"));
 
       await expect(
-        service.removeEpisodeVideo({ id: "ep-1", seasonId: "s-1", titleId: "t-1" }),
+        service.removeEpisodeVideo({ id: "ep-1", seasonId: "s-1", season: { titleId: "t-1" } }),
       ).resolves.toBeUndefined();
       expect(keysIn(BucketType.PROCESSED)).not.toContain("videos/t-1/s-1/ep-1/master.m3u8");
     });

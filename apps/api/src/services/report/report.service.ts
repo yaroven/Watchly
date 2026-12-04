@@ -1,23 +1,17 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { Logged } from "../../decorators/logged.decorator";
-import { PrismaService } from "../prisma/prisma.service";
+import { ReportRepository } from "../../repositories/report.repository";
 
 @Injectable()
 export class ReportService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly reports: ReportRepository) {}
 
   @Logged()
   async submit(commentId: string, userId: string, reason?: string): Promise<void> {
-    const comment = await this.prisma.comment.findUnique({
-      where: { id: commentId },
-      select: { id: true },
-    });
-    if (!comment) throw new NotFoundException(`Comment with id ${commentId} not found`);
+    if (!(await this.reports.commentExists(commentId))) {
+      throw new NotFoundException(`Comment with id ${commentId} not found`);
+    }
 
-    await this.prisma.report.upsert({
-      where: { commentId_userId: { commentId, userId } },
-      create: { commentId, userId, reason },
-      update: { reason },
-    });
+    await this.reports.upsert(commentId, userId, reason);
   }
 }

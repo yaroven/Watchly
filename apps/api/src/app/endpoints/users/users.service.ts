@@ -1,12 +1,12 @@
 import { Injectable } from "@nestjs/common";
 import { Filter, PageQuery, Sorting } from "../../../common/pagination/pagination.types";
-import { PublicUrl, withPublicUrl } from "../../../common/utils/public-url.util";
 import { Logged } from "../../../decorators/logged.decorator";
+import { PublicUser, User } from "../../../models/user.model";
 import { ImageService } from "../../../services/image/image.service";
 import { UserService } from "../../../services/user/user.service";
-import { UserUpdate, UserView } from "../../../services/user/user.types";
+import { UserUpdate } from "../../../services/user/user.types";
 
-export type UserResponseView = PublicUrl<UserView, "avatarKey", "avatarUrl">;
+export type UserResponseView = PublicUser;
 
 @Injectable()
 export class UsersService {
@@ -15,10 +15,8 @@ export class UsersService {
     private readonly imageService: ImageService,
   ) {}
 
-  toResponse(user: UserView): UserResponseView {
-    return withPublicUrl(user, "avatarKey", "avatarUrl", (key) =>
-      this.imageService.toPublicUrl(key),
-    );
+  toResponse(user: User): UserResponseView {
+    return user.withPublicUrls((key) => this.imageService.toPublicUrl(key));
   }
 
   @Logged()

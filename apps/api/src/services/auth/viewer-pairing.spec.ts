@@ -3,6 +3,7 @@ import { GUARDS_METADATA, PATH_METADATA, ROUTE_ARGS_METADATA } from "@nestjs/com
 import { readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import {
+  currentActorFactory,
   currentUserIdFactory,
   optionalUserIdFactory,
 } from "../../decorators/current-user-id.decorator";
@@ -74,7 +75,8 @@ function collectRoutes(): RouteUnderTest[] {
         return {
           label: `${controller.name}.${method}`,
           scope: scopeOf(guardsOf(controller, method)),
-          usesCurrentUserId: factories.includes(currentUserIdFactory),
+          usesCurrentUserId:
+            factories.includes(currentUserIdFactory) || factories.includes(currentActorFactory),
           usesOptionalUserId: factories.includes(optionalUserIdFactory),
         };
       });

@@ -9,7 +9,6 @@ import {
   ParseUUIDPipe,
   Post,
   Query,
-  Req,
 } from "@nestjs/common";
 import {
   ApiCreatedResponse,
@@ -21,10 +20,14 @@ import {
   ApiParam,
   ApiTags,
 } from "@nestjs/swagger";
-import type { Request } from "express";
 import { Auth } from "../../../decorators/auth.decorator";
-import { CurrentUserId, OptionalUserId } from "../../../decorators/current-user-id.decorator";
+import {
+  CurrentActor,
+  CurrentUserId,
+  OptionalUserId,
+} from "../../../decorators/current-user-id.decorator";
 import { OptionalAuth } from "../../../decorators/optional-auth.decorator";
+import { Actor } from "../../../models/actor.model";
 import { titleSubject } from "../../../services/comment/utils/comment-subject.const";
 import { Paginated, PaginatedResponseOf } from "../../dto/paginated-response-of.util";
 import { CommentsService } from "./comments.service";
@@ -110,12 +113,8 @@ class CommentsController {
   @Auth()
   @Delete("comments/:id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  remove(
-    @Param("id", ParseUUIDPipe) id: string,
-    @CurrentUserId() userId: string,
-    @Req() { role }: Request,
-  ) {
-    return this.commentsService.remove(id, userId, role);
+  remove(@Param("id", ParseUUIDPipe) id: string, @CurrentActor() actor: Actor) {
+    return this.commentsService.remove(id, actor);
   }
 }
 

@@ -1,7 +1,18 @@
 import { Test } from "@nestjs/testing";
+import { Artist } from "../../../models/artist.model";
+import { FilmographyCredit } from "../../../models/filmography-credit.model";
 import { ArtistService } from "../../../services/artist/artist.service";
 import { ImageService } from "../../../services/image/image.service";
 import { ArtistsService } from "./artists.service";
+
+const artist = (photoKey: string | null) =>
+  new Artist({
+    id: "a-1",
+    createdAt: new Date(0),
+    updatedAt: new Date(0),
+    name: "Keanu",
+    photoKey,
+  });
 
 describe("ArtistsService", () => {
   let service: ArtistsService;
@@ -10,16 +21,14 @@ describe("ArtistsService", () => {
 
   beforeEach(async () => {
     artists = {
-      findOne: jest
-        .fn()
-        .mockResolvedValue({ id: "a-1", name: "Keanu", photoKey: "photos/a-1.webp" }),
-      getFilmography: jest
-        .fn()
-        .mockResolvedValue([{ titleId: "t-1", name: "Matrix", posterKey: null, character: "Neo" }]),
-      delete: jest.fn().mockResolvedValue({
-        view: { id: "a-1", name: "Keanu", photoKey: null },
-        stored: { photoKey: "photos/a-1.webp" },
-      }),
+      findOne: jest.fn().mockResolvedValue(artist("photos/a-1.webp")),
+      getFilmography: jest.fn().mockResolvedValue([
+        new FilmographyCredit({
+          character: "Neo",
+          title: { id: "t-1", name: "Matrix", posterKey: null },
+        } as unknown as ConstructorParameters<typeof FilmographyCredit>[0]),
+      ]),
+      delete: jest.fn().mockResolvedValue(artist(null)),
     };
     images = {
       toPublicUrl: jest.fn((key: string | null) => (key ? `https://cdn.test/${key}` : null)),
@@ -50,17 +59,11 @@ describe("ArtistsService", () => {
     expect(credit).toEqual({ titleId: "t-1", name: "Matrix", posterUrl: null, character: "Neo" });
   });
 
-  it("should delete the stored photo, not one derived from the id", async () => {
+  it("should leave the stored photo to ArtistService", async () => {
     const result = await service.delete("a-1");
 
-    expect(images.deleteStoredImage).toHaveBeenCalledWith("photos/a-1.webp");
-    expect(result.photoUrl).toBeNull();
-  });
-
-  it("should delete no photo when the row could not be deleted", async () => {
-    artists.delete.mockRejectedValue(new Error("not found"));
-
-    await expect(service.delete("a-1")).rejects.toThrow("not found");
+    expect(artists.delete).toHaveBeenCalledWith("a-1");
     expect(images.deleteStoredImage).not.toHaveBeenCalled();
+    expect(result.photoUrl).toBeNull();
   });
 });

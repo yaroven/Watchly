@@ -1,98 +1,64 @@
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
-import { Prisma } from "@prisma/client";
-import { BASE_LOCALE, Locale, TranslationLocale } from "../../common/locale.const";
+import { Injectable, NotFoundException } from "@nestjs/common";
+import { Locale, TranslationLocale } from "../../common/locale.const";
 import { Filter, Sorting } from "../../common/pagination/pagination.types";
-import { buildOrderBy, buildWhere } from "../../common/pagination/prisma-query.util";
 import { NameDescriptionTranslation, TranslationView } from "../../common/translation.types";
-import { translationsQuery } from "../../common/utils/localize.util";
-import { isPrismaError } from "../../common/utils/prisma-error.util";
+import { settleAll } from "../../common/utils/settle-all-or-throw.util";
 import { Logged } from "../../decorators/logged.decorator";
-import { PrismaService } from "../prisma/prisma.service";
-import assertTitleExists from "../title/utils/assert-title-exists.util";
-import { toSeasonView } from "./season.mapper";
-import { DeletedSeason, SeasonInput, SeasonView } from "./season.types";
-
-const duplicateNumber = ({ number }: SeasonInput): BadRequestException =>
-  new BadRequestException(`Season with number ${number} already exists for this title`);
+import { Season } from "../../models/season.model";
+import { SeasonRepository } from "../../repositories/season.repository";
+import { ImageService } from "../image/image.service";
+import { VideoService } from "../video/video.service";
+import { SeasonInput } from "./season.types";
 
 @Injectable()
 export class SeasonService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly seasons: SeasonRepository,
+    private readonly imageService: ImageService,
+    private readonly videoService: VideoService,
+  ) {}
 
   @Logged()
-  async create(data: SeasonInput): Promise<SeasonView> {
-    await assertTitleExists(this.prisma, data.titleId);
-
-    try {
-      const season = await this.prisma.season.create({ data });
-      return toSeasonView(season, BASE_LOCALE);
-    } catch (error) {
-      if (isPrismaError(error, "P2002")) throw duplicateNumber(data);
-      throw error;
-    }
+  async create(data: SeasonInput): Promise<Season> {
+    return this.seasons.create(data);
   }
 
   @Logged()
-  async findAll(locale: Locale, filters: Filter[] = [], sort?: Sorting): Promise<SeasonView[]> {
-    const where = buildWhere(filters) as Prisma.SeasonWhereInput;
-    const orderBy = (buildOrderBy(sort) ?? {
-      number: "asc",
-    }) as Prisma.SeasonOrderByWithRelationInput;
-
-    const seasons = await this.prisma.season.findMany({
-      where,
-      orderBy,
-      ...translationsQuery(locale),
-    });
-    return seasons.map((season) => toSeasonView(season, locale));
+  async findAll(locale: Locale, filters?: Filter[], sort?: Sorting): Promise<Season[]> {
+    return this.seasons.findAll(locale, filters, sort);
   }
 
   @Logged()
-  async findOne(id: string, locale: Locale): Promise<SeasonView | null> {
-    const season = await this.prisma.season.findUnique({
-      where: { id },
-      ...translationsQuery(locale),
-    });
-    return season ? toSeasonView(season, locale) : null;
+  async findOne(id: string, locale: Locale): Promise<Season | null> {
+    return this.seasons.findOne(id, locale);
   }
 
   @Logged()
-  async update(id: string, data: SeasonInput): Promise<SeasonView> {
-    await assertTitleExists(this.prisma, data.titleId);
-
-    try {
-      const updated = await this.prisma.season.update({ where: { id }, data });
-      return toSeasonView(updated, BASE_LOCALE);
-    } catch (error) {
-      if (isPrismaError(error, "P2002")) throw duplicateNumber(data);
-      throw error;
-    }
+  async update(id: string, data: SeasonInput): Promise<Season> {
+    return this.seasons.update(id, data);
   }
 
   @Logged()
-  async delete(id: string): Promise<DeletedSeason> {
-    const season = await this.prisma.season.findUnique({
-      where: { id },
-      include: { episodes: true },
-    });
+  async delete(id: string): Promise<Season> {
+    const stored = await this.seasons.findAssets(id);
+    if (!stored) throw new NotFoundException(`Season with id ${id} not found`);
 
-    if (!season) {
-      throw new NotFoundException(`Season with id ${id} not found`);
-    }
+    const deleted = await this.seasons.delete(id);
 
-    const deleted = await this.prisma.season.delete({ where: { id } });
+    await settleAll(
+      [
+        () => this.videoService.removeSeasonVideos(stored),
+        () => this.imageService.deleteStoredImage(stored.posterKey),
+      ],
+      (run) => run(),
+    );
 
-    return { view: toSeasonView(deleted, BASE_LOCALE), stored: season };
+    return deleted;
   }
 
   @Logged()
   async listTranslations(seasonId: string): Promise<TranslationView<NameDescriptionTranslation>[]> {
-    const rows = await this.prisma.seasonTranslation.findMany({
-      where: { seasonId },
-      orderBy: { locale: "asc" },
-      select: { locale: true, name: true, description: true },
-    });
-    return rows as TranslationView<NameDescriptionTranslation>[];
+    return this.seasons.listTranslations(seasonId);
   }
 
   @Logged()
@@ -101,17 +67,11 @@ export class SeasonService {
     locale: TranslationLocale,
     data: NameDescriptionTranslation,
   ): Promise<TranslationView<NameDescriptionTranslation>> {
-    const row = await this.prisma.seasonTranslation.upsert({
-      where: { seasonId_locale: { seasonId, locale } },
-      create: { seasonId, locale, name: data.name, description: data.description },
-      update: { name: data.name, description: data.description },
-      select: { locale: true, name: true, description: true },
-    });
-    return row as TranslationView<NameDescriptionTranslation>;
+    return this.seasons.upsertTranslation(seasonId, locale, data);
   }
 
   @Logged()
   async removeTranslation(seasonId: string, locale: TranslationLocale): Promise<void> {
-    await this.prisma.seasonTranslation.deleteMany({ where: { seasonId, locale } });
+    return this.seasons.removeTranslation(seasonId, locale);
   }
 }

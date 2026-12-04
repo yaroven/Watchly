@@ -1,4 +1,4 @@
-import { Comment, ReactionType, User } from "@prisma/client";
+import { Comment as PrismaComment, User as PrismaUser, ReactionType } from "@prisma/client";
 import { PageQuery } from "../../common/pagination/pagination.types";
 import { CommentSortMode } from "./utils/comment-sort.const";
 
@@ -12,37 +12,12 @@ export interface CommentInput {
   parentId?: string;
 }
 
-export type CommentWithAuthor = Comment & {
-  user: Pick<User, "id" | "email" | "displayName" | "avatarKey"> & {
-    ratings?: { score: number }[];
-  };
+export type CommentAuthorRow = Pick<PrismaUser, "id" | "email" | "displayName" | "avatarKey"> & {
+  ratings?: { score: number }[];
+};
+
+export type CommentWithAuthor = PrismaComment & {
+  user: CommentAuthorRow;
   counters?: { likes: number; dislikes: number; commentCount: number } | null;
   reactions?: { type: ReactionType }[];
 };
-
-export interface CommentAuthorView {
-  id: string;
-  name: string;
-  avatarKey: string | null;
-  score: number | null;
-}
-
-interface CommentViewBase {
-  id: string;
-  author: CommentAuthorView;
-  text: string;
-  hasSpoiler: boolean;
-  createdAt: Date;
-  likes: number;
-  dislikes: number;
-  replyCount: number;
-}
-
-export interface CommentView extends CommentViewBase {
-  myReaction: ReactionType | null;
-  replies: CommentView[];
-}
-
-export interface CommentViewOptions {
-  replies?: CommentView[];
-}

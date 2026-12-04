@@ -1,7 +1,9 @@
 import { Test, TestingModule } from "@nestjs/testing";
+import { Title } from "../../../models/title.model";
 import { ImageService } from "../../../services/image/image.service";
 import { TitleEngagementService } from "../../../services/title/title-engagement.service";
 import { TitleService } from "../../../services/title/title.service";
+import { TitleWithCatalogueRelations } from "../../../services/title/title.types";
 import { WatchlistService } from "../../../services/watchlist/watchlist.service";
 import { WatchlistsService } from "./watchlists.service";
 
@@ -45,10 +47,20 @@ describe("WatchlistsService", () => {
 
   afterEach(() => jest.clearAllMocks());
 
-  const card = (id: string) => ({
-    id,
-    engagement: { likes: 0, viewer: { score: 6, inWatchlist: true } },
-  });
+  const card = (id: string) =>
+    new Title(
+      { id, posterKey: null, genres: [] } as unknown as TitleWithCatalogueRelations,
+      {
+        averageScore: null,
+        ratingCount: 0,
+        likes: 0,
+        dislikes: 0,
+        watchlistCount: 1,
+        commentCount: 0,
+        viewer: { score: 6, inWatchlist: true },
+      },
+      "en",
+    );
 
   const watchlistPage = (titleIds: string[], totalCount: number) => {
     watchlistServiceMock.findTitleIds.mockResolvedValue({ titleIds, totalCount });

@@ -2,6 +2,7 @@ import { BadRequestException, NotFoundException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Prisma, Role } from "@prisma/client";
 import { FilterRule } from "../../common/pagination/filter-rule.enum";
+import { UserRepository } from "../../repositories/user.repository";
 import { PrismaService } from "../prisma/prisma.service";
 import { UserService } from "./user.service";
 import { hashPassword, verifyPassword } from "./utils/password.util";
@@ -37,6 +38,7 @@ describe("UserService", () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         UserService,
+        UserRepository,
         {
           provide: PrismaService,
           useValue: {

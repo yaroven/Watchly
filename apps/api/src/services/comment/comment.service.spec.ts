@@ -1,7 +1,9 @@
 import { ForbiddenException, NotFoundException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Role } from "@prisma/client";
-import { EngagementCountersService } from "../engagement/engagement-counters.service";
+import { Actor } from "../../models/actor.model";
+import { CommentRepository } from "../../repositories/comment.repository";
+import { EngagementCountersRepository } from "../../repositories/engagement-counters.repository";
 import { PrismaService } from "../prisma/prisma.service";
 import { CommentService } from "./comment.service";
 import { titleSubject } from "./utils/comment-subject.const";
@@ -38,6 +40,15 @@ describe("CommentService", () => {
     createdAt: new Date("2026-01-01"),
     user: author,
   };
+  const storedComment = (fields: {
+    userId?: string;
+    titleId?: string | null;
+    parentId?: string | null;
+  }) => ({
+    ...rootComment,
+    ...fields,
+    user: { ...author, id: fields.userId ?? userId },
+  });
 
   beforeEach(async () => {
     txMock = {
@@ -61,7 +72,8 @@ describe("CommentService", () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         CommentService,
-        EngagementCountersService,
+        CommentRepository,
+        EngagementCountersRepository,
         {
           provide: PrismaService,
           useValue: {
@@ -183,10 +195,12 @@ describe("CommentService", () => {
       });
 
       it("and not asking at all for a thread that is not a title's", async () => {
-        (prismaMock.comment.findUnique as jest.Mock).mockResolvedValue({
-          titleId: null,
-          parentId: "root-1",
-        });
+        (prismaMock.comment.findUnique as jest.Mock).mockResolvedValue(
+          storedComment({
+            titleId: null,
+            parentId: "root-1",
+          }),
+        );
         (prismaMock.comment.findMany as jest.Mock).mockReset().mockResolvedValue([]);
 
         await service.findReplies(commentId, { page: 1, limit: 10 });
@@ -264,7 +278,9 @@ describe("CommentService", () => {
     });
 
     it("should hang a comment with a parent off that parent", async () => {
-      (prismaMock.comment.findUnique as jest.Mock).mockResolvedValue({ titleId, parentId: null });
+      (prismaMock.comment.findUnique as jest.Mock).mockResolvedValue(
+        storedComment({ titleId, parentId: null }),
+      );
 
       await service.create(titleId, userId, { text: "hi", parentId: commentId });
 
@@ -274,10 +290,12 @@ describe("CommentService", () => {
     });
 
     it("should refuse a reply to a reply, since threads are one level deep", async () => {
-      (prismaMock.comment.findUnique as jest.Mock).mockResolvedValue({
-        titleId: null,
-        parentId: "some-other-comment",
-      });
+      (prismaMock.comment.findUnique as jest.Mock).mockResolvedValue(
+        storedComment({
+          titleId: null,
+          parentId: "some-other-comment",
+        }),
+      );
 
       const action = service.create(titleId, userId, { text: "hi", parentId: commentId });
 
@@ -286,10 +304,12 @@ describe("CommentService", () => {
     });
 
     it("should refuse a reply whose parent belongs to another title", async () => {
-      (prismaMock.comment.findUnique as jest.Mock).mockResolvedValue({
-        titleId: otherTitleId,
-        parentId: null,
-      });
+      (prismaMock.comment.findUnique as jest.Mock).mockResolvedValue(
+        storedComment({
+          titleId: otherTitleId,
+          parentId: null,
+        }),
+      );
 
       const action = service.create(titleId, userId, { text: "hi", parentId: commentId });
 
@@ -333,11 +353,13 @@ describe("CommentService", () => {
   describe("remove", () => {
     describe("should throw ForbiddenException", () => {
       it("if the comment belongs to someone else and the caller is not an admin", async () => {
-        (prismaMock.comment.findUnique as jest.Mock).mockResolvedValue({
-          userId: "someone-else",
-        });
+        (prismaMock.comment.findUnique as jest.Mock).mockResolvedValue(
+          storedComment({
+            userId: "someone-else",
+          }),
+        );
 
-        const action = service.remove(commentId, userId, Role.USER);
+        const action = service.remove(commentId, new Actor(userId, Role.USER));
 
         await expect(action).rejects.toThrow(ForbiddenException);
         expect(txMock.comment.deleteMany).not.toHaveBeenCalled();
@@ -346,11 +368,13 @@ describe("CommentService", () => {
 
     describe("should delete it anyway", () => {
       it("if the caller is an admin", async () => {
-        (prismaMock.comment.findUnique as jest.Mock).mockResolvedValue({
-          userId: "someone-else",
-        });
+        (prismaMock.comment.findUnique as jest.Mock).mockResolvedValue(
+          storedComment({
+            userId: "someone-else",
+          }),
+        );
 
-        await service.remove(commentId, userId, Role.ADMIN);
+        await service.remove(commentId, new Actor(userId, Role.ADMIN));
 
         expect(txMock.comment.delete).toHaveBeenCalledWith({ where: { id: commentId } });
       });
@@ -358,13 +382,15 @@ describe("CommentService", () => {
 
     describe("should let the database take the rest", () => {
       it("deleting the row and recomputing the parent's count", async () => {
-        (prismaMock.comment.findUnique as jest.Mock).mockResolvedValue({
-          userId,
-          titleId,
-          parentId: null,
-        });
+        (prismaMock.comment.findUnique as jest.Mock).mockResolvedValue(
+          storedComment({
+            userId,
+            titleId,
+            parentId: null,
+          }),
+        );
 
-        await service.remove(commentId, userId, Role.USER);
+        await service.remove(commentId, new Actor(userId, Role.USER));
 
         expect(txMock.comment.delete).toHaveBeenCalledWith({ where: { id: commentId } });
         expect(txMock.engagementCounters.upsert).toHaveBeenCalledWith(
@@ -373,13 +399,15 @@ describe("CommentService", () => {
       });
 
       it("in one transaction, not on the base client", async () => {
-        (prismaMock.comment.findUnique as jest.Mock).mockResolvedValue({
-          userId,
-          titleId,
-          parentId: null,
-        });
+        (prismaMock.comment.findUnique as jest.Mock).mockResolvedValue(
+          storedComment({
+            userId,
+            titleId,
+            parentId: null,
+          }),
+        );
 
-        await service.remove(commentId, userId, Role.USER);
+        await service.remove(commentId, new Actor(userId, Role.USER));
 
         expect(prismaMock.comment.delete).not.toHaveBeenCalled();
       });

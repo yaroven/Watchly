@@ -1,24 +1,14 @@
 import { Injectable } from "@nestjs/common";
-import { Role } from "@prisma/client";
-import { PublicUrl, withPublicUrl } from "../../../common/utils/public-url.util";
 import { Logged } from "../../../decorators/logged.decorator";
+import { Actor } from "../../../models/actor.model";
+import { Comment, PublicComment } from "../../../models/comment.model";
 import { CommentService } from "../../../services/comment/comment.service";
-import {
-  CommentAuthorView,
-  CommentInput,
-  CommentPageQuery,
-  CommentView,
-} from "../../../services/comment/comment.types";
+import { CommentInput, CommentPageQuery } from "../../../services/comment/comment.types";
 import { CommentSubject } from "../../../services/comment/utils/comment-subject.const";
 import { ImageService } from "../../../services/image/image.service";
 import { ReportService } from "../../../services/report/report.service";
 
-export type CommentAuthorResponseView = PublicUrl<CommentAuthorView, "avatarKey", "avatarUrl">;
-
-export type CommentResponseView = Omit<CommentView, "author" | "replies"> & {
-  author: CommentAuthorResponseView;
-  replies: CommentResponseView[];
-};
+export type CommentResponseView = PublicComment;
 
 @Injectable()
 export class CommentsService {
@@ -28,17 +18,11 @@ export class CommentsService {
     private readonly imageService: ImageService,
   ) {}
 
-  private toResponse(comment: CommentView): CommentResponseView {
-    return {
-      ...comment,
-      author: withPublicUrl(comment.author, "avatarKey", "avatarUrl", (key) =>
-        this.imageService.toPublicUrl(key),
-      ),
-      replies: comment.replies.map((reply) => this.toResponse(reply)),
-    };
+  private toResponse(comment: Comment): CommentResponseView {
+    return comment.withPublicUrls((key) => this.imageService.toPublicUrl(key));
   }
 
-  private toPage({ items, totalCount }: { items: CommentView[]; totalCount: number }): {
+  private toPage({ items, totalCount }: { items: Comment[]; totalCount: number }): {
     items: CommentResponseView[];
     totalCount: number;
   } {
@@ -56,8 +40,8 @@ export class CommentsService {
   }
 
   @Logged()
-  async remove(commentId: string, userId: string, role?: Role): Promise<void> {
-    await this.commentService.remove(commentId, userId, role);
+  async remove(commentId: string, actor: Actor): Promise<void> {
+    await this.commentService.remove(commentId, actor);
   }
 
   @Logged()
