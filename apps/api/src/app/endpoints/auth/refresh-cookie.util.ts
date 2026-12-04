@@ -1,5 +1,5 @@
+import { parseDurationMs } from "@common/utils/duration.util";
 import type { Response } from "express";
-import { parseDurationMs } from "../../../common/utils/duration.util";
 
 export const REFRESH_COOKIE_NAME = "refreshToken";
 export const REFRESH_COOKIE_PATH = "/";

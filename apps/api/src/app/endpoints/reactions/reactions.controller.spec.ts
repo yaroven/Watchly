@@ -1,10 +1,10 @@
+import { JwtAuthGuard } from "@guards/jwt-auth.guard";
 import { ExecutionContext, INestApplication, NotFoundException } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { OpenFeature, TypedInMemoryProvider } from "@openfeature/server-sdk";
 import { ReactionType } from "@prisma/client";
+import { ReactionService } from "@services/reaction/reaction.service";
 import request from "supertest";
-import { JwtAuthGuard } from "../../../guards/jwt-auth.guard";
-import { REACTIONS } from "../../../services/reaction/reaction.types";
 import { ReactionsController } from "./reactions.controller";
 
 const reactionsFlag = (on: boolean) =>
@@ -43,7 +43,7 @@ describe("ReactionsController", () => {
 
     const moduleRef = await Test.createTestingModule({
       controllers: [ReactionsController],
-      providers: [{ provide: REACTIONS, useValue: reactionService }],
+      providers: [{ provide: ReactionService, useValue: reactionService }],
     })
       .overrideGuard(JwtAuthGuard)
       .useValue({
@@ -158,7 +158,7 @@ describe("ReactionsController with reactions off", () => {
 
     const moduleRef = await Test.createTestingModule({
       controllers: [ReactionsController],
-      providers: [{ provide: REACTIONS, useValue: reactionService }],
+      providers: [{ provide: ReactionService, useValue: reactionService }],
     })
       .overrideGuard(JwtAuthGuard)
       .useValue({ canActivate: () => true })

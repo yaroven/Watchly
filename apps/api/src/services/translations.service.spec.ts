@@ -1,12 +1,10 @@
-import { BadRequestException, NotFoundException } from "@nestjs/common";
+import { BadRequestException } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
-import { EpisodeService } from "./episode/episode.service";
-import { GenreService } from "./genre/genre.service";
-import { ImageService } from "./image/image.service";
-import { MediaAssetService } from "./media-asset/media-asset.service";
+import { EpisodeRepository } from "@repositories/episode.repository";
+import { GenreRepository } from "@repositories/genre.repository";
+import { SeasonRepository } from "@repositories/season.repository";
+import { TitleRepository } from "@repositories/title.repository";
 import { PrismaService } from "./prisma/prisma.service";
-import { SeasonService } from "./season/season.service";
-import { TitleService } from "./title/title.service";
 
 type Row = Record<string, unknown> & { locale: string };
 
@@ -57,9 +55,6 @@ type Entity = {
   };
 };
 
-const imageService = { toPublicUrl: () => null } as unknown as ImageService;
-const mediaAssetService = {} as MediaAssetService;
-
 const entities: Entity[] = [
   {
     name: "title",
@@ -68,7 +63,7 @@ const entities: Entity[] = [
     table: "titleTranslation",
     english: { id: "e-1", name: "Spirited Away", description: "A girl.", genres: [] },
     ukrainian: { name: "Віднесені привидами", description: "Дівчинка." },
-    build: (prisma) => new TitleService(prisma, imageService, mediaAssetService) as never,
+    build: (prisma) => new TitleRepository(prisma) as never,
   },
   {
     name: "season",
@@ -77,7 +72,7 @@ const entities: Entity[] = [
     table: "seasonTranslation",
     english: { id: "e-1", name: "Season one", description: "It starts." },
     ukrainian: { name: "Сезон перший", description: "Початок." },
-    build: (prisma) => new SeasonService(prisma, imageService, mediaAssetService) as never,
+    build: (prisma) => new SeasonRepository(prisma) as never,
   },
   {
     name: "episode",
@@ -86,7 +81,7 @@ const entities: Entity[] = [
     table: "episodeTranslation",
     english: { id: "e-1", name: "Pilot", description: "It starts." },
     ukrainian: { name: "Пілот", description: "Початок." },
-    build: (prisma) => new EpisodeService(prisma, mediaAssetService) as never,
+    build: (prisma) => new EpisodeRepository(prisma) as never,
   },
   {
     name: "genre",
@@ -95,7 +90,7 @@ const entities: Entity[] = [
     table: "genreTranslation",
     english: { id: "e-1", name: "Drama" },
     ukrainian: { name: "Драма" },
-    build: (prisma) => new GenreService(prisma) as never,
+    build: (prisma) => new GenreRepository(prisma) as never,
   },
 ];
 
@@ -156,13 +151,15 @@ describe.each(entities)("$name translations", (entity) => {
     await expect(service.removeTranslation("e-1", "uk")).resolves.toBeUndefined();
   });
 
-  it("should answer 404 when the entity disappears before the write lands", async () => {
-    table.upsert.mockRejectedValueOnce(
-      new Prisma.PrismaClientKnownRequestError("FK", { code: "P2003", clientVersion: "test" }),
-    );
+  it("should leave the owner's existence to the route's pipe and pass a failed write on as it is", async () => {
+    const vanished = new Prisma.PrismaClientKnownRequestError("FK", {
+      code: "P2003",
+      clientVersion: "test",
+    });
+    table.upsert.mockRejectedValueOnce(vanished);
 
-    await expect(service.upsertTranslation("e-1", "uk", entity.ukrainian as never)).rejects.toThrow(
-      NotFoundException,
+    await expect(service.upsertTranslation("e-1", "uk", entity.ukrainian as never)).rejects.toBe(
+      vanished,
     );
   });
 });
@@ -173,7 +170,7 @@ describe("genre translations", () => {
     table.upsert.mockRejectedValueOnce(
       new Prisma.PrismaClientKnownRequestError("Unique", { code: "P2002", clientVersion: "test" }),
     );
-    const service = new GenreService({ genreTranslation: table } as unknown as PrismaService);
+    const service = new GenreRepository({ genreTranslation: table } as unknown as PrismaService);
 
     await expect(service.upsertTranslation("genre-2", "uk", { name: "Драма" })).rejects.toThrow(
       BadRequestException,

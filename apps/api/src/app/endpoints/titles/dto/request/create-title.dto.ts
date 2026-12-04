@@ -1,5 +1,7 @@
+import { IsIsoDate } from "@common/utils/iso-date.decorator";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { AgeRating, TitleType } from "@prisma/client";
+import { TitleInput } from "@services/title/title.types";
 import {
   IsArray,
   IsBoolean,
@@ -11,8 +13,6 @@ import {
   MaxLength,
   Min,
 } from "class-validator";
-import { IsIsoDate } from "../../../../../common/utils/iso-date.decorator";
-import { TitleInput } from "../../../../../services/title/title.types";
 
 export class CreateTitleDto implements TitleInput {
   @ApiProperty({ maxLength: 255 })

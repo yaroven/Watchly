@@ -1,9 +1,8 @@
 import { NotFoundException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ReactionType } from "@prisma/client";
+import { TitleEngagementRepository } from "@repositories/title-engagement.repository";
 import { PrismaService } from "../prisma/prisma.service";
-import { RedisService } from "../redis/redis.service";
-import { VoteStateService } from "../vote-cache/vote-state.service";
 import { TitleEngagementService } from "./title-engagement.service";
 
 function createClientMocks() {
@@ -76,12 +75,8 @@ describe("TitleEngagementService", () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         TitleEngagementService,
+        TitleEngagementRepository,
         { provide: PrismaService, useValue: prismaMock },
-        VoteStateService,
-        {
-          provide: RedisService,
-          useValue: { mget: jest.fn((keys: string[]) => Promise.resolve(keys.map(() => null))) },
-        },
       ],
     }).compile();
 
@@ -138,6 +133,78 @@ describe("TitleEngagementService", () => {
       txMock.title.findUnique.mockResolvedValue(null);
 
       await expect(service.removeRating(titleId, userId)).rejects.toThrow(
+        `Title with id ${titleId} not found`,
+      );
+    });
+  });
+
+  describe("addToWatchlist", () => {
+    it("should be idempotent when the title is already on the list", async () => {
+      await service.addToWatchlist(titleId, userId);
+
+      expect(txMock.watchlistItem.upsert).toHaveBeenCalledWith({
+        where: { userId_titleId: { userId, titleId } },
+        create: { userId, titleId },
+        update: {},
+      });
+    });
+
+    it("should write inside the transaction, never on the base client", async () => {
+      await service.addToWatchlist(titleId, userId);
+
+      expect(prismaMock.watchlistItem.upsert).not.toHaveBeenCalled();
+      expect(prismaMock.titleEngagement.upsert).not.toHaveBeenCalled();
+      expect(prismaMock.title.findUnique).not.toHaveBeenCalled();
+    });
+
+    it("should answer with the viewer's block, showing the title as saved", async () => {
+      engagementRows(txMock, {
+        id: titleId,
+        engagement: counterRow({ watchlistCount: 1 }),
+        watchlistEntries: [{ id: "w1" }],
+      });
+
+      const result = await service.addToWatchlist(titleId, userId);
+
+      expect(result.watchlistCount).toBe(1);
+      expect(result.viewer).toEqual(expect.objectContaining({ inWatchlist: true }));
+    });
+
+    it("should refuse rather than commit against a title that vanished", async () => {
+      txMock.title.findUnique.mockResolvedValue(null);
+
+      await expect(service.addToWatchlist(titleId, userId)).rejects.toThrow(
+        `Title with id ${titleId} not found`,
+      );
+    });
+  });
+
+  describe("removeFromWatchlist", () => {
+    it("should delete only the viewer's own row", async () => {
+      await service.removeFromWatchlist(titleId, userId);
+
+      expect(txMock.watchlistItem.deleteMany).toHaveBeenCalledWith({
+        where: { userId, titleId },
+      });
+    });
+
+    it("should write inside the transaction, never on the base client", async () => {
+      await service.removeFromWatchlist(titleId, userId);
+
+      expect(prismaMock.watchlistItem.deleteMany).not.toHaveBeenCalled();
+      expect(prismaMock.titleEngagement.upsert).not.toHaveBeenCalled();
+    });
+
+    it("should succeed when the title was not on the list, since a withdrawal is absolute", async () => {
+      txMock.watchlistItem.deleteMany.mockResolvedValue({ count: 0 });
+
+      await expect(service.removeFromWatchlist(titleId, userId)).resolves.toBeDefined();
+    });
+
+    it("should refuse rather than commit against a title that vanished", async () => {
+      txMock.title.findUnique.mockResolvedValue(null);
+
+      await expect(service.removeFromWatchlist(titleId, userId)).rejects.toThrow(
         `Title with id ${titleId} not found`,
       );
     });
@@ -246,7 +313,7 @@ describe("TitleEngagementService", () => {
     it("should count the whole watchlist for the title, not just the viewer's row", async () => {
       txMock.watchlistItem.count.mockResolvedValue(12);
 
-      await service.recomputeWatchlistCounts(txMock as never, titleId);
+      await service.addToWatchlist(titleId, userId);
 
       expect(txMock.watchlistItem.count).toHaveBeenCalledWith({ where: { titleId } });
       expect(txMock.titleEngagement.upsert).toHaveBeenCalledWith({
@@ -254,6 +321,25 @@ describe("TitleEngagementService", () => {
         create: { titleId, watchlistCount: 12 },
         update: { watchlistCount: 12 },
       });
+    });
+
+    it("should recount the watchlist after the delete, not before it", async () => {
+      const calls: string[] = [];
+      txMock.watchlistItem.deleteMany.mockImplementation(() => {
+        calls.push("delete");
+        return Promise.resolve({ count: 1 });
+      });
+      txMock.watchlistItem.count.mockImplementation(() => {
+        calls.push("count");
+        return Promise.resolve(0);
+      });
+
+      await service.removeFromWatchlist(titleId, userId);
+
+      expect(calls).toEqual(["delete", "count"]);
+      expect(txMock.titleEngagement.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({ update: { watchlistCount: 0 } }),
+      );
     });
 
     it("should recompute before reading the summary back", async () => {

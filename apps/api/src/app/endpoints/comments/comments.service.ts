@@ -1,29 +1,36 @@
+import { Logged } from "@decorators/logged.decorator";
+import { Actor } from "@models/actor.model";
+import { Comment, PublicComment } from "@models/comment.model";
 import { Injectable } from "@nestjs/common";
-import { Role } from "@prisma/client";
-import { Logged } from "../../../decorators/logged.decorator";
-import { votedSubjectsOf, withVotes } from "../../../services/comment/comment.mapper";
-import { CommentService } from "../../../services/comment/comment.service";
-import {
-  CommentInput,
-  CommentPageQuery,
-  CommentView,
-  StoredCommentView,
-} from "../../../services/comment/comment.types";
-import { CommentSubject } from "../../../services/comment/utils/comment-subject.const";
-import { ReportService } from "../../../services/report/report.service";
-import { VoteStateService } from "../../../services/vote-cache/vote-state.service";
+import { CommentService } from "@services/comment/comment.service";
+import { CommentInput, CommentPageQuery, CommentSubject } from "@services/comment/comment.types";
+import { ImageService } from "@services/image/image.service";
+import { ReportService } from "@services/report/report.service";
+
+export type CommentResponseView = PublicComment;
 
 @Injectable()
 export class CommentsService {
   constructor(
     private readonly commentService: CommentService,
     private readonly reportService: ReportService,
-    private readonly voteState: VoteStateService,
+    private readonly imageService: ImageService,
   ) {}
 
+  private toResponse(comment: Comment): CommentResponseView {
+    return comment.withPublicUrls((key) => this.imageService.toPublicUrl(key));
+  }
+
+  private toPage({ items, totalCount }: { items: Comment[]; totalCount: number }): {
+    items: CommentResponseView[];
+    totalCount: number;
+  } {
+    return { items: items.map((comment) => this.toResponse(comment)), totalCount };
+  }
+
   @Logged()
-  async create(titleId: string, userId: string, data: CommentInput): Promise<CommentView> {
-    return this.commentService.create(titleId, userId, data);
+  async create(titleId: string, userId: string, data: CommentInput): Promise<CommentResponseView> {
+    return this.toResponse(await this.commentService.create(titleId, userId, data));
   }
 
   @Logged()
@@ -32,8 +39,8 @@ export class CommentsService {
   }
 
   @Logged()
-  async remove(commentId: string, userId: string, role?: Role): Promise<void> {
-    await this.commentService.remove(commentId, userId, role);
+  async remove(commentId: string, actor: Actor): Promise<void> {
+    await this.commentService.remove(commentId, actor);
   }
 
   @Logged()
@@ -41,14 +48,8 @@ export class CommentsService {
     subject: CommentSubject,
     query: CommentPageQuery,
     viewerId?: string,
-  ): Promise<{ items: CommentView[]; totalCount: number }> {
-    const { items, totalCount } = await this.commentService.findForSubject(
-      subject,
-      query,
-      viewerId,
-    );
-
-    return { items: await this.withVotes(items, viewerId), totalCount };
+  ): Promise<{ items: CommentResponseView[]; totalCount: number }> {
+    return this.toPage(await this.commentService.findForSubject(subject, query, viewerId));
   }
 
   @Logged()
@@ -56,19 +57,7 @@ export class CommentsService {
     commentId: string,
     query: { page?: number; limit?: number },
     viewerId?: string,
-  ): Promise<{ items: CommentView[]; totalCount: number }> {
-    const { items, totalCount } = await this.commentService.findReplies(commentId, query, viewerId);
-
-    return { items: await this.withVotes(items, viewerId), totalCount };
-  }
-
-  @Logged({ completedLevel: "debug" })
-  private async withVotes(
-    comments: StoredCommentView[],
-    viewerId?: string,
-  ): Promise<CommentView[]> {
-    const votes = await this.voteState.forComments(votedSubjectsOf(comments), viewerId);
-
-    return comments.map((comment) => withVotes(comment, votes));
+  ): Promise<{ items: CommentResponseView[]; totalCount: number }> {
+    return this.toPage(await this.commentService.findReplies(commentId, query, viewerId));
   }
 }

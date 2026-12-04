@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
+import { EpisodeInput } from "@services/episode/episode.types";
 import { IsInt, IsString, IsUUID, MaxLength, Min } from "class-validator";
-import { EpisodeInput } from "../../../../../services/episode/episode.types";
 
 export class CreateEpisodeDto implements EpisodeInput {
   @ApiProperty({ minimum: 1 })

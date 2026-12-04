@@ -1,20 +1,20 @@
 import { NotFoundException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
 import { TranscodingStatus } from "@prisma/client";
+import { VideoRepository } from "@repositories/video.repository";
+import BucketType from "@services/s3/enums/bucket-type.enum";
+import { S3Service } from "@services/s3/s3.service";
+import { rawVideoKey } from "@services/video/utils/raw-video-key.util";
+import { VideoService } from "@services/video/video.service";
 import { Job } from "bullmq";
 import * as fs from "fs-extra";
 import { mkdtemp, rm } from "node:fs/promises";
 import * as path from "path";
 import { register } from "prom-client";
 import { Readable } from "stream";
-import { rawVideoKey } from "../../media-asset/utils/video-location.util";
-import { PrismaService } from "../../prisma/prisma.service";
-import BucketType from "../../s3/enums/bucket-type.enum";
-import { S3Service } from "../../s3/s3.service";
 import { VideoType } from "./enums/video-type.enum";
 import { HlsTranscoder } from "./hls-transcoder.service";
 import { TranscodeAbortedError } from "./utils/transcode-aborted.error";
-import { VideoTranscodeStateService } from "./video-transcode-state.service";
 import { VideoTranscoderProcessor } from "./video-transcoder-processor";
 import { TranscodeVideoJob } from "./video-transcoder.types";
 
@@ -45,6 +45,7 @@ describe("VideoTranscoderProcessor", () => {
     ensureExists: jest.Mock;
     updateStatus: jest.Mock;
     updateProgress: jest.Mock;
+    locate?: jest.Mock;
   };
   let s3Mock: { get: jest.Mock; uploadStream: jest.Mock };
   let prismaMock: { episode: { findUnique: jest.Mock } };
@@ -92,13 +93,19 @@ describe("VideoTranscoderProcessor", () => {
       },
     };
 
+    const videoService = new VideoService(
+      s3Mock as never,
+      {} as never,
+      new VideoRepository(prismaMock as never),
+    );
+    stateMock.locate = jest.fn((id: string, type: VideoType) => videoService.locate(id, type));
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         VideoTranscoderProcessor,
         { provide: HlsTranscoder, useValue: hlsMock },
-        { provide: VideoTranscodeStateService, useValue: stateMock },
+        { provide: VideoService, useValue: stateMock },
         { provide: S3Service, useValue: s3Mock },
-        { provide: PrismaService, useValue: prismaMock },
       ],
     }).compile();
 
@@ -250,7 +257,7 @@ describe("VideoTranscoderProcessor", () => {
 
       expect(prismaMock.episode.findUnique).toHaveBeenCalledWith({
         where: { id: "ep-1" },
-        include: { season: true },
+        select: { id: true, seasonId: true, season: { select: { titleId: true } } },
       });
       expect(s3Mock.uploadStream).toHaveBeenCalledTimes(2);
     });

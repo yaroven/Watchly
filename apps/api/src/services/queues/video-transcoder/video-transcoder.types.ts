@@ -5,12 +5,3 @@ export interface TranscodeVideoJob {
   type: VideoType;
   rawKey: string;
 }
-
-export interface VideoTranscodingProgressView {
-  id: string;
-  createdAt: Date;
-  updatedAt: Date;
-  progressPercentage: number;
-  titleId: string | null;
-  episodeId: string | null;
-}

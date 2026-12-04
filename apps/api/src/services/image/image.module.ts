@@ -1,11 +1,12 @@
 import { Module } from "@nestjs/common";
+import { ImageRepository } from "@repositories/image.repository";
 import { PrismaModule } from "../prisma/prisma.module";
 import { S3Module } from "../s3/s3.module";
 import { ImageService } from "./image.service";
 
 @Module({
   imports: [S3Module, PrismaModule],
-  providers: [ImageService],
+  providers: [ImageRepository, ImageService],
   exports: [ImageService],
 })
 export class ImageModule {}

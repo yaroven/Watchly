@@ -1,7 +1,7 @@
+import { FeatureFlagConfig, FeatureFlagConfigName } from "@config/feature-flag.config";
 import { Module, OnModuleInit } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { OpenFeature, OpenFeatureModule, TypedInMemoryProvider } from "@openfeature/nestjs-sdk";
-import { FeatureFlagConfig, FeatureFlagConfigName } from "../../config/feature-flag.config";
 import { FEATURE_FLAGS } from "./feature-flag.const";
 import { FeatureFlagService } from "./feature-flag.service";
 

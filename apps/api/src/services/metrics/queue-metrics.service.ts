@@ -1,7 +1,7 @@
+import { Logged } from "@decorators/logged.decorator";
 import { Inject, Injectable } from "@nestjs/common";
 import { Queue } from "bullmq";
 import { Gauge } from "prom-client";
-import { Logged } from "../../decorators/logged.decorator";
 
 export const METRICS_QUEUES = Symbol("METRICS_QUEUES");
 

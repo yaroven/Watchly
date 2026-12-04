@@ -1,14 +1,16 @@
 import { Module } from "@nestjs/common";
+import { TitleEngagementRepository } from "@repositories/title-engagement.repository";
+import { TitleRepository } from "@repositories/title.repository";
+import { GenreModule } from "../genre/genre.module";
 import { ImageModule } from "../image/image.module";
-import { MediaAssetModule } from "../media-asset/media-asset.module";
 import { PrismaModule } from "../prisma/prisma.module";
-import { VoteCacheModule } from "../vote-cache/vote-cache.module";
+import { VideoModule } from "../video/video.module";
 import { TitleEngagementService } from "./title-engagement.service";
 import { TitleService } from "./title.service";
 
 @Module({
-  imports: [PrismaModule, ImageModule, MediaAssetModule, VoteCacheModule],
-  providers: [TitleService, TitleEngagementService],
+  imports: [PrismaModule, GenreModule, ImageModule, VideoModule],
+  providers: [TitleRepository, TitleEngagementRepository, TitleService, TitleEngagementService],
   exports: [TitleService, TitleEngagementService],
 })
 export class TitleModule {}

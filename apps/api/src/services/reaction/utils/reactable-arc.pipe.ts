@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, PipeTransform } from "@nestjs/common";
 import { ReactionArc } from "../enums/reaction-arc.enum";
-import { arcOfSegment, REACTABLE_SEGMENTS } from "./reaction-target.const";
+import { arcOfSegment, REACTABLE_SEGMENTS } from "./reaction-target.util";
 
 @Injectable()
 export class ReactableArcPipe implements PipeTransform<string, ReactionArc> {

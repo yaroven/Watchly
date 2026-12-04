@@ -1,13 +1,10 @@
-import { countsOf, NO_COUNTS } from "../engagement/engagement-counters.service";
-import { Vote } from "../reaction/utils/vote.util";
+import { countsOf, NO_COUNTS } from "../engagement/utils/engagement-counts.util";
 import {
   CardTitleEngagementView,
-  StoredTitleEngagementView,
   TitleEngagementCounts,
   TitleEngagementView,
-  ViewerTitleEngagementView,
 } from "./title-engagement.types";
-import { EngagementRelations } from "./utils/title.query";
+import { EngagementRelations } from "./title.types";
 
 const NO_ENGAGEMENT: TitleEngagementCounts = {
   ...NO_COUNTS,
@@ -29,14 +26,10 @@ export const toTitleEngagementView = <V>(
   viewer,
 });
 
-export const emptyTitleEngagementView = (
-  viewer: ViewerTitleEngagementView | null,
-): TitleEngagementView => toTitleEngagementView(NO_ENGAGEMENT, viewer);
-
 export const titleEngagementViewFromRelations = (
-  rows: EngagementRelations,
+  rows: Partial<EngagementRelations>,
   viewerId: string | null,
-): StoredTitleEngagementView => {
+): TitleEngagementView => {
   const counts: TitleEngagementCounts = {
     ...NO_ENGAGEMENT,
     ...countsOf(rows.counters),
@@ -54,23 +47,14 @@ export const titleEngagementViewFromRelations = (
     viewerId
       ? {
           score: rows.ratings?.[0]?.score ?? null,
-          storedReaction: rows.reactions?.[0]?.type ?? null,
+          reaction: rows.reactions?.[0]?.type ?? null,
           inWatchlist: (rows.watchlistEntries?.length ?? 0) > 0,
         }
       : null,
   );
 };
 
-export const withVote = (view: StoredTitleEngagementView, vote: Vote): TitleEngagementView => ({
-  ...view,
-  viewer: view.viewer && {
-    score: view.viewer.score,
-    reaction: vote,
-    inWatchlist: view.viewer.inWatchlist,
-  },
-});
-
-export const withoutVote = (view: StoredTitleEngagementView): CardTitleEngagementView => ({
+export const withoutVote = (view: TitleEngagementView): CardTitleEngagementView => ({
   ...view,
   viewer: view.viewer && { score: view.viewer.score, inWatchlist: view.viewer.inWatchlist },
 });

@@ -1,7 +1,7 @@
+import { Locale } from "@common/locale.const";
 import { Controller, Get, INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import request from "supertest";
-import { Locale } from "../common/locale.const";
 import { RequestLocale } from "./request-locale.decorator";
 
 @Controller("probe")

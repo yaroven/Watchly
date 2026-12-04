@@ -1,9 +1,7 @@
 # ADR-0016 — Reactions are absolute, Redis holds them, Postgres counts them
 
-**Status:** accepted. Supersedes the toggle half of ADR-0014: the route pair and the
-response shape survive, but reacting is no longer a toggle and no longer resolved in
-the transaction that writes it. The cache sits in front of the old synchronous path as
-a decorator rather than replacing it.
+**Status:** superseded by ADR-0019, except the decision that a reaction is absolute
+rather than a toggle — the per-viewer cache is gone and the vote is a row again.
 
 ## Context
 

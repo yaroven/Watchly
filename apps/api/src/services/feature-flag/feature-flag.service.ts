@@ -1,6 +1,6 @@
+import { Logged } from "@decorators/logged.decorator";
 import { Injectable } from "@nestjs/common";
 import { Client, EvaluationContext, OpenFeatureClient } from "@openfeature/nestjs-sdk";
-import { Logged } from "../../decorators/logged.decorator";
 import { FEATURE_FLAGS, FeatureFlag, FeatureFlagSnapshot } from "./feature-flag.const";
 
 @Injectable()

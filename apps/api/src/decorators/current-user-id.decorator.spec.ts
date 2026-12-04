@@ -1,5 +1,11 @@
+import { Actor } from "@models/actor.model";
 import { ExecutionContext, InternalServerErrorException, Logger } from "@nestjs/common";
-import { readCurrentUserId, readOptionalUserId } from "./current-user-id.decorator";
+import { Role } from "@prisma/client";
+import {
+  currentActorFactory,
+  readCurrentUserId,
+  readOptionalUserId,
+} from "./current-user-id.decorator";
 
 function contextFor(request: Record<string, unknown>): ExecutionContext {
   return { switchToHttp: () => ({ getRequest: () => request }) } as unknown as ExecutionContext;
@@ -48,5 +54,39 @@ describe("OptionalUserId", () => {
 
   it("should return undefined for an anonymous caller rather than throwing", () => {
     expect(readOptionalUserId(contextFor({}))).toBeUndefined();
+  });
+});
+
+describe("CurrentActor", () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it("should build the actor from the viewer and role the guard attached", () => {
+    const actor = currentActorFactory(
+      undefined,
+      contextFor({ userId: "user-1", role: Role.ADMIN }),
+    );
+
+    expect(actor).toBeInstanceOf(Actor);
+    expect(actor).toMatchObject({ id: "user-1", role: Role.ADMIN });
+  });
+
+  it("should refuse a route with no viewer, the same way @CurrentUserId() does", () => {
+    jest.spyOn(Logger.prototype, "error").mockImplementation(() => undefined);
+
+    expect(() =>
+      currentActorFactory(undefined, contextFor({ method: "DELETE", url: "/comments/x" })),
+    ).toThrow(InternalServerErrorException);
+  });
+
+  it("should refuse a viewer without a role rather than guess one", () => {
+    const error = jest.spyOn(Logger.prototype, "error").mockImplementation(() => undefined);
+
+    expect(() =>
+      currentActorFactory(
+        undefined,
+        contextFor({ userId: "user-1", method: "DELETE", url: "/comments/x" }),
+      ),
+    ).toThrow(InternalServerErrorException);
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("without a role"));
   });
 });

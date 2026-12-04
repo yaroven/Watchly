@@ -1,7 +1,9 @@
+import findMissingIds from "@common/utils/find-missing-ids.util";
 import { BadRequestException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Prisma } from "@prisma/client";
-import { ImageService } from "../image/image.service";
+import { TitleCastRepository } from "@repositories/title-cast.repository";
+import { ArtistService } from "../artist/artist.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { TitleCastService } from "./title-cast.service";
 
@@ -10,6 +12,7 @@ describe("TitleCastService", () => {
   let prismaMock: {
     castCredit: { findMany: jest.Mock; deleteMany: jest.Mock; createMany: jest.Mock };
     $transaction: jest.Mock;
+    artist: { findMany: jest.Mock };
   };
 
   const titleId = "title-1";
@@ -18,7 +21,11 @@ describe("TitleCastService", () => {
       id: "credit-1",
       character: "Neo",
       order: 0,
-      artist: { id: "artist-1", name: "Keanu Reeves" },
+      artist: {
+        id: "artist-1",
+        name: "Keanu Reeves",
+        photoKey: "posters/artists/artist-1/v1.webp",
+      },
     },
   ];
   const expected = [
@@ -27,7 +34,7 @@ describe("TitleCastService", () => {
       character: "Neo",
       characterTranslations: {},
       order: 0,
-      artist: { ...credits[0].artist, photoUrl: null },
+      artist: { ...credits[0].artist },
       content: { locale: "en", fallback: false },
     },
   ];
@@ -40,13 +47,24 @@ describe("TitleCastService", () => {
         createMany: jest.fn(),
       },
       $transaction: jest.fn().mockResolvedValue([{ count: 0 }, { count: 1 }]),
+      artist: {
+        findMany: jest.fn(({ where }: { where: { id: { in: string[] } } }) =>
+          Promise.resolve(where.id.in.filter((id) => id !== "non-existent").map((id) => ({ id }))),
+        ),
+      },
     };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         TitleCastService,
+        TitleCastRepository,
         { provide: PrismaService, useValue: prismaMock },
-        { provide: ImageService, useValue: { toPublicUrl: jest.fn().mockReturnValue(null) } },
+        {
+          provide: ArtistService,
+          useValue: {
+            findMissing: (ids: string[]) => findMissingIds(prismaMock.artist as never, ids),
+          },
+        },
       ],
     }).compile();
 
@@ -71,17 +89,27 @@ describe("TitleCastService", () => {
   });
 
   describe("replaceForTitle", () => {
-    it("should translate a foreign key failure instead of leaking the Prisma error", async () => {
-      prismaMock.$transaction.mockRejectedValue(
-        new Prisma.PrismaClientKnownRequestError("Foreign key constraint failed", {
-          code: "P2003",
-          clientVersion: "test",
-        }),
-      );
+    it("should refuse an artist credited twice before replacing anything", async () => {
+      const action = service.replaceForTitle(titleId, [
+        { artistId: "artist-1", character: "Neo" },
+        { artistId: "artist-2" },
+        { artistId: "artist-1", character: "Thomas Anderson" },
+      ]);
 
-      await expect(
-        service.replaceForTitle(titleId, [{ artistId: "non-existent" }]),
-      ).rejects.toThrow(BadRequestException);
+      await expect(action).rejects.toThrow(BadRequestException);
+      await expect(action).rejects.toThrow("Each artist can be credited once per title: artist-1");
+      expect(prismaMock.$transaction).not.toHaveBeenCalled();
+    });
+
+    it("should refuse unknown artists by id before replacing anything", async () => {
+      const action = service.replaceForTitle(titleId, [
+        { artistId: "artist-1" },
+        { artistId: "non-existent" },
+      ]);
+
+      await expect(action).rejects.toThrow(BadRequestException);
+      await expect(action).rejects.toThrow("Artists not found: non-existent");
+      expect(prismaMock.$transaction).not.toHaveBeenCalled();
     });
 
     it("should replace the cast and return the fresh list", async () => {

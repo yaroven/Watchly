@@ -1,8 +1,8 @@
+import { ExternalRating } from "@models/external-rating.model";
 import { ApiProperty } from "@nestjs/swagger";
 import { ExternalRatingSource } from "@prisma/client";
-import { ExternalRatingView } from "../../../../../services/external-ratings/external-ratings.types";
 
-export class ExternalRatingResponseDto implements ExternalRatingView {
+export class ExternalRatingResponseDto implements ExternalRating {
   @ApiProperty({ enum: ExternalRatingSource })
   source: ExternalRatingSource;
 

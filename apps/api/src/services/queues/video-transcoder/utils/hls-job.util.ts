@@ -1,5 +1,5 @@
+import { FfmpegJob } from "@services/ffmpeg/ffmpeg.types";
 import * as path from "path";
-import { FfmpegJob } from "../../../ffmpeg/ffmpeg.types";
 import { HLS_SEGMENT_SECONDS, VIDEO_VARIANTS, VideoVariant } from "../video-profile.const";
 
 export const variantsFor = (sourceWidth: number): readonly VideoVariant[] => {

@@ -140,6 +140,16 @@
       "**/*.(t|j)s"
     ],
     "coverageDirectory": "../coverage",
-    "testEnvironment": "node"
+    "testEnvironment": "node",
+    "moduleNameMapper": {
+      "^@app/(.*)$": "<rootDir>/app/$1",
+      "^@common/(.*)$": "<rootDir>/common/$1",
+      "^@config/(.*)$": "<rootDir>/config/$1",
+      "^@decorators/(.*)$": "<rootDir>/decorators/$1",
+      "^@guards/(.*)$": "<rootDir>/guards/$1",
+      "^@models/(.*)$": "<rootDir>/models/$1",
+      "^@repositories/(.*)$": "<rootDir>/repositories/$1",
+      "^@services/(.*)$": "<rootDir>/services/$1"
+    }
   }
 }

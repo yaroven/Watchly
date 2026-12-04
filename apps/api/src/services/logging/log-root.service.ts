@@ -1,6 +1,6 @@
+import { setLogRoot } from "@common/utils/log-root.util";
 import { Injectable } from "@nestjs/common";
 import { PinoLogger } from "nestjs-pino";
-import { setLogRoot } from "../../common/utils/log-root.util";
 
 @Injectable()
 export class LogRootService {

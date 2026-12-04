@@ -1,3 +1,8 @@
+import { Paginated, PaginatedResponseOf } from "@app/dto/paginated-response-of.util";
+import { Auth } from "@decorators/auth.decorator";
+import { CurrentActor, CurrentUserId, OptionalUserId } from "@decorators/current-user-id.decorator";
+import { OptionalAuth } from "@decorators/optional-auth.decorator";
+import { Actor } from "@models/actor.model";
 import {
   Body,
   Controller,
@@ -9,9 +14,9 @@ import {
   ParseUUIDPipe,
   Post,
   Query,
-  Req,
 } from "@nestjs/common";
 import {
+  ApiBadRequestResponse,
   ApiCreatedResponse,
   ApiForbiddenResponse,
   ApiNoContentResponse,
@@ -21,12 +26,9 @@ import {
   ApiParam,
   ApiTags,
 } from "@nestjs/swagger";
-import type { Request } from "express";
-import { Auth } from "../../../decorators/auth.decorator";
-import { CurrentUserId, OptionalUserId } from "../../../decorators/current-user-id.decorator";
-import { OptionalAuth } from "../../../decorators/optional-auth.decorator";
-import { titleSubject } from "../../../services/comment/utils/comment-subject.const";
-import { Paginated, PaginatedResponseOf } from "../../dto/paginated-response-of.util";
+import { CommentExistsPipe } from "@services/comment/utils/comment-exists.pipe";
+import { titleSubject } from "@services/comment/utils/comment-subject.util";
+import { TitleExistsPipe } from "@services/title/utils/title-exists.pipe";
 import { CommentsService } from "./comments.service";
 import { CreateCommentDto } from "./dto/request/create-comment.dto";
 import { GetCommentsDto } from "./dto/request/get-comments.dto";
@@ -75,10 +77,12 @@ class CommentsController {
   @ApiOperation({ summary: "Comment on a title, or reply to a comment" })
   @ApiParam({ name: "id", format: "uuid" })
   @ApiCreatedResponse({ type: CommentResponseDto })
+  @ApiNotFoundResponse({ description: "Title or parent comment not found" })
+  @ApiBadRequestResponse({ description: "The parent is a reply, or belongs to another title" })
   @Auth()
   @Post("titles/:id/comments")
   create(
-    @Param("id", ParseUUIDPipe) id: string,
+    @Param("id", ParseUUIDPipe, TitleExistsPipe) id: string,
     @Body() data: CreateCommentDto,
     @CurrentUserId() userId: string,
   ): Promise<CommentResponseDto> {
@@ -93,7 +97,7 @@ class CommentsController {
   @Post("comments/:id/report")
   @HttpCode(HttpStatus.NO_CONTENT)
   report(
-    @Param("id", ParseUUIDPipe) id: string,
+    @Param("id", ParseUUIDPipe, CommentExistsPipe) id: string,
     @Body() data: ReportCommentDto,
     @CurrentUserId() userId: string,
   ) {
@@ -110,12 +114,8 @@ class CommentsController {
   @Auth()
   @Delete("comments/:id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  remove(
-    @Param("id", ParseUUIDPipe) id: string,
-    @CurrentUserId() userId: string,
-    @Req() { role }: Request,
-  ) {
-    return this.commentsService.remove(id, userId, role);
+  remove(@Param("id", ParseUUIDPipe) id: string, @CurrentActor() actor: Actor) {
+    return this.commentsService.remove(id, actor);
   }
 }
 

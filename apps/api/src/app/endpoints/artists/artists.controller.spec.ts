@@ -1,12 +1,12 @@
+import { JwtAuthGuard } from "@guards/jwt-auth.guard";
+import { RolesGuard } from "@guards/roles.guard";
 import { ExecutionContext, INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
+import { ArtistExistsPipe } from "@services/artist/utils/artist-exists.pipe";
+import { PrismaService } from "@services/prisma/prisma.service";
 import request from "supertest";
-import { JwtAuthGuard } from "../../../guards/jwt-auth.guard";
-import { RolesGuard } from "../../../guards/roles.guard";
-import { ArtistService } from "../../../services/artist/artist.service";
-import { ArtistExistsPipe } from "../../../services/artist/utils/artist-exists.pipe";
-import { PrismaService } from "../../../services/prisma/prisma.service";
 import { ArtistsController } from "./artists.controller";
+import { ArtistsService } from "./artists.service";
 
 describe("ArtistsController (existence pipe)", () => {
   const ID = "11111111-1111-4111-8111-111111111111";
@@ -26,7 +26,7 @@ describe("ArtistsController (existence pipe)", () => {
       controllers: [ArtistsController],
       providers: [
         ArtistExistsPipe,
-        { provide: ArtistService, useValue: service },
+        { provide: ArtistsService, useValue: service },
         {
           provide: PrismaService,
           useValue: {

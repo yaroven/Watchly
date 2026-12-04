@@ -3,7 +3,7 @@ import {
   FEATURE_FLAGS,
   FeatureFlag,
   FeatureFlagSnapshot,
-} from "../services/feature-flag/feature-flag.const";
+} from "@services/feature-flag/feature-flag.const";
 
 export const FeatureFlagConfigName = "featureFlags";
 

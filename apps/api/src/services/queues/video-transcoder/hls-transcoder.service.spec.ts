@@ -1,5 +1,5 @@
-import { FfmpegRunner } from "../../ffmpeg/ffmpeg.runner";
-import { FfmpegHooks, FfmpegJob, MediaStream } from "../../ffmpeg/ffmpeg.types";
+import { FfmpegRunner } from "@services/ffmpeg/ffmpeg.runner";
+import { FfmpegHooks, FfmpegJob, MediaStream } from "@services/ffmpeg/ffmpeg.types";
 import { HlsTranscoder, HlsTranscodeRequest } from "./hls-transcoder.service";
 import { TranscodeAbortedError } from "./utils/transcode-aborted.error";
 import { PROGRESS_INTERVAL_MS } from "./video-profile.const";

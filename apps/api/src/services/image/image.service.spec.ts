@@ -1,5 +1,6 @@
 import { BadRequestException, NotFoundException } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
+import { ImageRepository } from "@repositories/image.repository";
 import { PrismaService } from "../prisma/prisma.service";
 import BucketType from "../s3/enums/bucket-type.enum";
 import { S3Service } from "../s3/s3.service";
@@ -37,6 +38,7 @@ describe("ImageService", () => {
       providers: [
         ImageService,
         { provide: S3Service, useValue: s3 },
+        ImageRepository,
         { provide: PrismaService, useValue: prisma },
       ],
     }).compile();

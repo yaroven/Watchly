@@ -1,5 +1,5 @@
 import { Injectable, PipeTransform } from "@nestjs/common";
-import { PrismaService } from "../../prisma/prisma.service";
+import { PrismaService } from "@services/prisma/prisma.service";
 import assertUserExists from "./assert-user-exists.util";
 
 @Injectable()

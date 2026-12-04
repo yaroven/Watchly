@@ -1,9 +1,6 @@
 import { ReactionType } from "@prisma/client";
-import {
-  counterOf,
-  ReactionCounter,
-  zeroCounters,
-} from "../../engagement/engagement-counters.service";
+import { EngagementCounts, ReactionCounter } from "@services/engagement/engagement.types";
+import { counterOf, zeroCounters } from "@services/engagement/utils/engagement-counts.util";
 
 export type Vote = ReactionType | null;
 
@@ -18,5 +15,16 @@ export const voteDelta = (previous: Vote, next: Vote): VoteDelta => {
   return delta;
 };
 
-export const resolveVote = (cached: Vote | undefined, fromRow: Vote): Vote =>
-  cached === undefined ? fromRow : cached;
+export const withVoteDelta = (
+  stored: EngagementCounts,
+  previous: Vote,
+  next: Vote,
+): EngagementCounts => {
+  const delta = voteDelta(previous, next);
+
+  return {
+    ...stored,
+    likes: Math.max(0, stored.likes + delta.likes),
+    dislikes: Math.max(0, stored.dislikes + delta.dislikes),
+  };
+};

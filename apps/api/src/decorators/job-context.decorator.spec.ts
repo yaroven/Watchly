@@ -1,7 +1,7 @@
+import { setLogRoot } from "@common/utils/log-root.util";
 import { SetMetadata } from "@nestjs/common";
 import { Job } from "bullmq";
 import { storage, Store } from "nestjs-pino/storage";
-import { setLogRoot } from "../common/utils/log-root.util";
 import { JobContext } from "./job-context.decorator";
 
 const DUMMY_KEY = "dummy:metadata";

@@ -1,9 +1,9 @@
+import { JwtConfigName } from "@config/jwt.config";
 import { BadRequestException, ConflictException, UnauthorizedException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Role } from "@prisma/client";
-import { JwtConfigName } from "../../config/jwt.config";
 import { UserService } from "../user/user.service";
 import { AuthService } from "./auth.service";
 

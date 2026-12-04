@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
+import { GenreInput } from "@services/genre/genre.types";
 import { IsString, MaxLength } from "class-validator";
-import { GenreInput } from "../../../../../services/genre/genre.types";
 
 export class CreateGenreDto implements GenreInput {
   @ApiProperty({ maxLength: 100 })

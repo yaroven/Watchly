@@ -1,5 +1,5 @@
 import { ReactionType } from "@prisma/client";
-import { resolveVote, voteDelta } from "./vote.util";
+import { voteDelta, withVoteDelta } from "./vote.util";
 
 const { LIKE, DISLIKE } = ReactionType;
 
@@ -25,17 +25,23 @@ describe("voteDelta", () => {
   });
 });
 
-describe("resolveVote", () => {
-  it("takes the cache's answer over the row", () => {
-    expect(resolveVote(DISLIKE, LIKE)).toBe(DISLIKE);
+describe("withVoteDelta", () => {
+  const stored = { likes: 4, dislikes: 2, commentCount: 7 };
+
+  it("adds this call's change to the stored counts", () => {
+    expect(withVoteDelta(stored, null, LIKE)).toEqual({ likes: 5, dislikes: 2, commentCount: 7 });
+    expect(withVoteDelta(stored, LIKE, DISLIKE)).toEqual({
+      likes: 3,
+      dislikes: 3,
+      commentCount: 7,
+    });
   });
 
-  it("takes a cached withdrawal over the row", () => {
-    expect(resolveVote(null, LIKE)).toBeNull();
-  });
-
-  it("falls back to the row when the cache has no answer", () => {
-    expect(resolveVote(undefined, LIKE)).toBe(LIKE);
-    expect(resolveVote(undefined, null)).toBeNull();
+  it("never answers a negative count when the stored one had not caught up yet", () => {
+    expect(withVoteDelta({ likes: 0, dislikes: 0, commentCount: 0 }, LIKE, null)).toEqual({
+      likes: 0,
+      dislikes: 0,
+      commentCount: 0,
+    });
   });
 });

@@ -1,8 +1,8 @@
+import { Logged } from "@decorators/logged.decorator";
 import { Injectable } from "@nestjs/common";
-import { Logged } from "../../../decorators/logged.decorator";
-import { ReactionArc } from "../../reaction/enums/reaction-arc.enum";
-import { REACTION_ARCS } from "../../reaction/utils/reaction-target.const";
-import { RedisService } from "../../redis/redis.service";
+import { ReactionArc } from "@services/reaction/enums/reaction-arc.enum";
+import { REACTION_ARCS } from "@services/reaction/utils/reaction-target.util";
+import { RedisService } from "@services/redis/redis.service";
 
 export type ReactionDrift = Partial<Record<ReactionArc, number>>;
 

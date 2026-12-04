@@ -1,19 +1,19 @@
 import { NotFoundException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
-import { VideoType } from "../../../services/queues/video-transcoder/enums/video-type.enum";
-import { VideoTranscodeStateService } from "../../../services/queues/video-transcoder/video-transcode-state.service";
+import { VideoType } from "@services/queues/video-transcoder/enums/video-type.enum";
+import { VideoService } from "@services/video/video.service";
 import { VideoTranscoderController } from "./video-transcoder.controller";
 
 describe("VideoTranscoderController", () => {
   let controller: VideoTranscoderController;
-  let stateMock: jest.Mocked<VideoTranscodeStateService>;
+  let stateMock: jest.Mocked<VideoService>;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [VideoTranscoderController],
       providers: [
         {
-          provide: VideoTranscodeStateService,
+          provide: VideoService,
           useValue: {
             getProgress: jest.fn(),
           },
@@ -22,7 +22,7 @@ describe("VideoTranscoderController", () => {
     }).compile();
 
     controller = module.get<VideoTranscoderController>(VideoTranscoderController);
-    stateMock = module.get(VideoTranscodeStateService) as jest.Mocked<VideoTranscodeStateService>;
+    stateMock = module.get(VideoService) as jest.Mocked<VideoService>;
   });
 
   afterEach(() => {

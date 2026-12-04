@@ -1,6 +1,4 @@
-import { TranslationLocale } from "../../common/locale.const";
-import { ContentLocaleView } from "../../common/utils/localize.util";
-import { ArtistView } from "../artist/artist.types";
+import { TranslationLocale } from "@common/locale.const";
 
 export type CharacterTranslations = Partial<Record<TranslationLocale, string>>;
 
@@ -11,11 +9,4 @@ export interface CastCreditInput {
   order?: number;
 }
 
-export interface CastCreditView {
-  id: string;
-  character: string | null;
-  characterTranslations: CharacterTranslations;
-  order: number;
-  artist: ArtistView;
-  content: ContentLocaleView;
-}
+export type OrderedCastCredit = CastCreditInput & { order: number };

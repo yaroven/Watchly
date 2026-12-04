@@ -1,9 +1,9 @@
+import { ContentLocaleDto } from "@app/dto/response/content-locale.dto";
+import { Episode } from "@models/episode.model";
 import { ApiProperty } from "@nestjs/swagger";
 import { TranscodingStatus } from "@prisma/client";
-import { EpisodeView } from "../../../../../services/episode/episode.types";
-import { ContentLocaleDto } from "../../../../dto/response/content-locale.dto";
 
-export class EpisodeResponseDto implements EpisodeView {
+export class EpisodeResponseDto implements Episode {
   @ApiProperty({ format: "uuid" })
   id: string;
 

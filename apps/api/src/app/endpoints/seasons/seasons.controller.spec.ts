@@ -1,14 +1,14 @@
+import { FilterRule } from "@common/pagination/filter-rule.enum";
 import { NotFoundException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
-import { FilterRule } from "../../../common/pagination/filter-rule.enum";
-import { PrismaService } from "../../../services/prisma/prisma.service";
-import { SeasonService } from "../../../services/season/season.service";
-import { SeasonExistsPipe } from "../../../services/season/utils/season-exists.pipe";
+import { PrismaService } from "@services/prisma/prisma.service";
+import { SeasonExistsPipe } from "@services/season/utils/season-exists.pipe";
 import { SeasonsController } from "./seasons.controller";
+import { SeasonsService } from "./seasons.service";
 
 describe("SeasonsController", () => {
   let controller: SeasonsController;
-  let seasonServiceMock: jest.Mocked<SeasonService>;
+  let seasonServiceMock: jest.Mocked<SeasonsService>;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -20,7 +20,7 @@ describe("SeasonsController", () => {
           useValue: { season: { findUnique: jest.fn().mockResolvedValue({ id: "season-1" }) } },
         },
         {
-          provide: SeasonService,
+          provide: SeasonsService,
           useValue: {
             create: jest.fn(),
             findAll: jest.fn(),
@@ -34,7 +34,7 @@ describe("SeasonsController", () => {
     }).compile();
 
     controller = module.get<SeasonsController>(SeasonsController);
-    seasonServiceMock = module.get(SeasonService) as jest.Mocked<SeasonService>;
+    seasonServiceMock = module.get(SeasonsService) as jest.Mocked<SeasonsService>;
   });
 
   afterEach(() => {

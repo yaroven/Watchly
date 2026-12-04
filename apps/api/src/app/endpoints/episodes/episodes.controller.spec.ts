@@ -1,25 +1,25 @@
+import { FilterRule } from "@common/pagination/filter-rule.enum";
 import { NotFoundException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
-import { FilterRule } from "../../../common/pagination/filter-rule.enum";
-import { EpisodeService } from "../../../services/episode/episode.service";
-import { EpisodeExistsPipe } from "../../../services/episode/utils/episode-exists.pipe";
-import { MediaAssetService } from "../../../services/media-asset/media-asset.service";
-import { PrismaService } from "../../../services/prisma/prisma.service";
-import { VideoType } from "../../../services/queues/video-transcoder/enums/video-type.enum";
+import { EpisodeService } from "@services/episode/episode.service";
+import { EpisodeExistsPipe } from "@services/episode/utils/episode-exists.pipe";
+import { PrismaService } from "@services/prisma/prisma.service";
+import { VideoType } from "@services/queues/video-transcoder/enums/video-type.enum";
+import { VideoTranscodeScheduler } from "@services/queues/video-transcoder/video-transcode-scheduler.service";
+import { VideoService } from "@services/video/video.service";
 import { EpisodesController } from "./episodes.controller";
 import { EpisodesService } from "./episodes.service";
 
 describe("EpisodeController", () => {
   let controller: EpisodesController;
   let episodeServiceMock: jest.Mocked<EpisodeService>;
-  let mediaAssetServiceMock: jest.Mocked<MediaAssetService>;
+  let videoServiceMock: { getPlaybackUrl: jest.Mock; removeEpisodeVideo: jest.Mock };
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [EpisodesController],
       providers: [
         EpisodeExistsPipe,
-        { provide: MediaAssetService, useValue: {} },
         { provide: PrismaService, useValue: {} },
         {
           provide: EpisodeService,
@@ -37,13 +37,17 @@ describe("EpisodeController", () => {
           },
         },
         EpisodesService,
-        { provide: MediaAssetService, useValue: { getPlaybackUrl: jest.fn() } },
+        {
+          provide: VideoService,
+          useValue: { getPlaybackUrl: jest.fn(), removeEpisodeVideo: jest.fn() },
+        },
+        { provide: VideoTranscodeScheduler, useValue: {} },
       ],
     }).compile();
 
     controller = module.get<EpisodesController>(EpisodesController);
     episodeServiceMock = module.get(EpisodeService) as jest.Mocked<EpisodeService>;
-    mediaAssetServiceMock = module.get(MediaAssetService) as jest.Mocked<MediaAssetService>;
+    videoServiceMock = module.get(VideoService);
   });
 
   afterEach(() => {
@@ -157,12 +161,12 @@ describe("EpisodeController", () => {
         episodeId: "episode-1",
       };
       (episodeServiceMock.locate as jest.Mock).mockResolvedValue(location);
-      (mediaAssetServiceMock.getPlaybackUrl as jest.Mock).mockResolvedValue({ url: "stream-url" });
+      videoServiceMock.getPlaybackUrl.mockResolvedValue({ url: "stream-url" });
 
       const result = await controller.getStreamUrl("episode-1");
 
       expect(episodeServiceMock.locate).toHaveBeenCalledWith("episode-1");
-      expect(mediaAssetServiceMock.getPlaybackUrl).toHaveBeenCalledWith(location);
+      expect(videoServiceMock.getPlaybackUrl).toHaveBeenCalledWith(location);
       expect(result).toEqual({ url: "stream-url" });
     });
   });

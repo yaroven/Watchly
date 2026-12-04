@@ -1,11 +1,11 @@
 import { Test, TestingModule } from "@nestjs/testing";
+import { ImageKind } from "@services/image/enums/image-kind.enum";
+import { ImageService } from "@services/image/image.service";
+import BucketType from "@services/s3/enums/bucket-type.enum";
+import { S3Service } from "@services/s3/s3.service";
 import { Job } from "bullmq";
 import { writeFile } from "node:fs/promises";
 import { Readable } from "node:stream";
-import { ImageKind } from "../../image/enums/image-kind.enum";
-import { ImageService } from "../../image/image.service";
-import BucketType from "../../s3/enums/bucket-type.enum";
-import { S3Service } from "../../s3/s3.service";
 import { TranscodeImageJob } from "./image-transcode-queue.options";
 import { ImageTranscoderProcessor } from "./image-transcoder.processor";
 import { ImageTranscoderService } from "./image-transcoder.service";

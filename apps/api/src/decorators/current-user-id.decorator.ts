@@ -1,3 +1,4 @@
+import { Actor } from "@models/actor.model";
 import {
   createParamDecorator,
   ExecutionContext,
@@ -33,6 +34,22 @@ export const optionalUserIdFactory = (
   context: ExecutionContext,
 ): string | undefined => readOptionalUserId(context);
 
+export const currentActorFactory = (_data: unknown, context: ExecutionContext): Actor => {
+  const id = readCurrentUserId(context);
+  const { role, method, url } = context.switchToHttp().getRequest<Request>();
+
+  if (!role) {
+    logger.error(
+      `A viewer without a role on the request at ${method} ${url} — the guard sets both`,
+    );
+    throw new InternalServerErrorException();
+  }
+
+  return new Actor(id, role);
+};
+
 export const CurrentUserId = createParamDecorator(currentUserIdFactory);
+
+export const CurrentActor = createParamDecorator(currentActorFactory);
 
 export const OptionalUserId = createParamDecorator(optionalUserIdFactory);

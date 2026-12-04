@@ -1,8 +1,8 @@
+import { Logged } from "@decorators/logged.decorator";
 import { InjectQueue } from "@nestjs/bullmq";
 import { Injectable } from "@nestjs/common";
+import { ImageKind } from "@services/image/enums/image-kind.enum";
 import { Queue } from "bullmq";
-import { Logged } from "../../../decorators/logged.decorator";
-import { ImageKind } from "../../image/enums/image-kind.enum";
 import {
   IMAGE_TRANSCODE_JOB_NAME,
   IMAGE_TRANSCODE_QUEUE_NAME,

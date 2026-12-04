@@ -1,8 +1,8 @@
 import { NotFoundException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
-import { GenreService } from "../../../services/genre/genre.service";
-import { GenreExistsPipe } from "../../../services/genre/utils/genre-exists.pipe";
-import { PrismaService } from "../../../services/prisma/prisma.service";
+import { GenreService } from "@services/genre/genre.service";
+import { GenreExistsPipe } from "@services/genre/utils/genre-exists.pipe";
+import { PrismaService } from "@services/prisma/prisma.service";
 import { GenresController } from "./genres.controller";
 
 describe("GenresController", () => {

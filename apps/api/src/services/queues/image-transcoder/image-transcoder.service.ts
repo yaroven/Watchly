@@ -1,9 +1,9 @@
+import { Logged } from "@decorators/logged.decorator";
 import { Injectable } from "@nestjs/common";
+import { FfmpegRunner } from "@services/ffmpeg/ffmpeg.runner";
+import { FfmpegJob } from "@services/ffmpeg/ffmpeg.types";
+import { ImageProfile } from "@services/image/image.types";
 import { stat } from "node:fs/promises";
-import { Logged } from "../../../decorators/logged.decorator";
-import { FfmpegRunner } from "../../ffmpeg/ffmpeg.runner";
-import { FfmpegJob } from "../../ffmpeg/ffmpeg.types";
-import { ImageProfile } from "../../image/image.types";
 
 @Injectable()
 export class ImageTranscoderService {

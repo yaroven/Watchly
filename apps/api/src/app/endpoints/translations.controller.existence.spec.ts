@@ -1,19 +1,19 @@
+import { JwtAuthGuard } from "@guards/jwt-auth.guard";
+import { RolesGuard } from "@guards/roles.guard";
 import { ExecutionContext, INestApplication, Type, ValidationPipe } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
+import { EpisodeExistsPipe } from "@services/episode/utils/episode-exists.pipe";
+import { GenreService } from "@services/genre/genre.service";
+import { GenreExistsPipe } from "@services/genre/utils/genre-exists.pipe";
+import { PrismaService } from "@services/prisma/prisma.service";
+import { SeasonExistsPipe } from "@services/season/utils/season-exists.pipe";
+import { TitleExistsPipe } from "@services/title/utils/title-exists.pipe";
 import request from "supertest";
-import { JwtAuthGuard } from "../../guards/jwt-auth.guard";
-import { RolesGuard } from "../../guards/roles.guard";
-import { EpisodeExistsPipe } from "../../services/episode/utils/episode-exists.pipe";
-import { GenreService } from "../../services/genre/genre.service";
-import { GenreExistsPipe } from "../../services/genre/utils/genre-exists.pipe";
-import { PrismaService } from "../../services/prisma/prisma.service";
-import { SeasonService } from "../../services/season/season.service";
-import { SeasonExistsPipe } from "../../services/season/utils/season-exists.pipe";
-import { TitleExistsPipe } from "../../services/title/utils/title-exists.pipe";
 import { EpisodesController } from "./episodes/episodes.controller";
 import { EpisodesService } from "./episodes/episodes.service";
 import { GenresController } from "./genres/genres.controller";
 import { SeasonsController } from "./seasons/seasons.controller";
+import { SeasonsService } from "./seasons/seasons.service";
 import { TitlesController } from "./titles/titles.controller";
 import { TitlesService } from "./titles/titles.service";
 
@@ -47,7 +47,7 @@ const cases: Case[] = [
     name: "seasons",
     path: "seasons",
     controller: SeasonsController,
-    service: SeasonService,
+    service: SeasonsService,
     pipe: SeasonExistsPipe,
     delegate: "season",
     body: nameDescription,
