@@ -1,10 +1,10 @@
+import { JwtAuthGuard } from "@guards/jwt-auth.guard";
+import { RolesGuard } from "@guards/roles.guard";
 import { ExecutionContext, INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
+import { PrismaService } from "@services/prisma/prisma.service";
+import { SeasonExistsPipe } from "@services/season/utils/season-exists.pipe";
 import request from "supertest";
-import { JwtAuthGuard } from "../../../guards/jwt-auth.guard";
-import { RolesGuard } from "../../../guards/roles.guard";
-import { PrismaService } from "../../../services/prisma/prisma.service";
-import { SeasonExistsPipe } from "../../../services/season/utils/season-exists.pipe";
 import { SeasonsController } from "./seasons.controller";
 import { SeasonsService } from "./seasons.service";
 

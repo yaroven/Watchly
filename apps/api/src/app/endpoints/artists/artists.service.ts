@@ -1,11 +1,11 @@
+import { Filter, PageQuery, Sorting } from "@common/pagination/pagination.types";
+import { Logged } from "@decorators/logged.decorator";
+import { Artist, PublicArtist } from "@models/artist.model";
+import { PublicFilmographyCredit } from "@models/filmography-credit.model";
 import { Injectable } from "@nestjs/common";
-import { Filter, PageQuery, Sorting } from "../../../common/pagination/pagination.types";
-import { Logged } from "../../../decorators/logged.decorator";
-import { Artist, PublicArtist } from "../../../models/artist.model";
-import { PublicFilmographyCredit } from "../../../models/filmography-credit.model";
-import { ArtistService } from "../../../services/artist/artist.service";
-import { ArtistInput } from "../../../services/artist/artist.types";
-import { ImageService } from "../../../services/image/image.service";
+import { ArtistService } from "@services/artist/artist.service";
+import { ArtistInput } from "@services/artist/artist.types";
+import { ImageService } from "@services/image/image.service";
 
 export type ArtistResponseView = PublicArtist;
 

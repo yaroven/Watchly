@@ -1,8 +1,8 @@
+import { JwtConfigName } from "@config/jwt.config";
 import { UnauthorizedException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Test, TestingModule } from "@nestjs/testing";
 import type { Request, Response } from "express";
-import { JwtConfigName } from "../../../config/jwt.config";
 import { AuthEndpointService } from "./auth-endpoint.service";
 import { AuthController } from "./auth.controller";
 

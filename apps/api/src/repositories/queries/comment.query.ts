@@ -1,10 +1,7 @@
 import { Prisma } from "@prisma/client";
-import { CommentSortMode } from "./comment-sort.const";
-import { CommentSubject } from "./comment-subject.const";
+import { CommentSubject } from "@services/comment/comment.types";
 
-export const REPLY_PREVIEW_SIZE = 3;
-
-export const AUTHOR_SELECT = {
+const AUTHOR_SELECT = {
   id: true,
   email: true,
   displayName: true,
@@ -24,12 +21,12 @@ const commentQuery = {
       ...(viewerId ? { reactions: { where: { userId: viewerId }, select: { type: true } } } : {}),
     }) satisfies Prisma.CommentInclude,
 
-  rootOrder: (sort: CommentSortMode) =>
-    ({
-      createdAt: sort === "oldest" ? "asc" : "desc",
-    }) satisfies Prisma.CommentOrderByWithRelationInput,
+  forSubject: (subject: CommentSubject) => subject satisfies Prisma.CommentWhereInput,
 
-  replyPreviewIds: (rootIds: string[], perRoot: number = REPLY_PREVIEW_SIZE): Prisma.Sql =>
+  byDate: (order: Prisma.SortOrder) =>
+    ({ createdAt: order }) satisfies Prisma.CommentOrderByWithRelationInput,
+
+  replyPreviewIds: (rootIds: string[], perRoot: number): Prisma.Sql =>
     Prisma.sql`
       SELECT id FROM (
         SELECT c."id", ROW_NUMBER() OVER (PARTITION BY c."parentId" ORDER BY c."createdAt" ASC) AS rn

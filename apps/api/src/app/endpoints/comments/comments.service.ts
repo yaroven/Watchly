@@ -1,12 +1,11 @@
+import { Logged } from "@decorators/logged.decorator";
+import { Actor } from "@models/actor.model";
+import { Comment, PublicComment } from "@models/comment.model";
 import { Injectable } from "@nestjs/common";
-import { Logged } from "../../../decorators/logged.decorator";
-import { Actor } from "../../../models/actor.model";
-import { Comment, PublicComment } from "../../../models/comment.model";
-import { CommentService } from "../../../services/comment/comment.service";
-import { CommentInput, CommentPageQuery } from "../../../services/comment/comment.types";
-import { CommentSubject } from "../../../services/comment/utils/comment-subject.const";
-import { ImageService } from "../../../services/image/image.service";
-import { ReportService } from "../../../services/report/report.service";
+import { CommentService } from "@services/comment/comment.service";
+import { CommentInput, CommentPageQuery, CommentSubject } from "@services/comment/comment.types";
+import { ImageService } from "@services/image/image.service";
+import { ReportService } from "@services/report/report.service";
 
 export type CommentResponseView = PublicComment;
 

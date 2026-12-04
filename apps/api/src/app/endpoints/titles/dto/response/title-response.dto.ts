@@ -1,8 +1,8 @@
+import { ContentLocaleDto } from "@app/dto/response/content-locale.dto";
+import { GenreResponseDto } from "@app/endpoints/genres/dto/response/genre-response.dto";
+import type { TitleResponseView } from "@app/endpoints/titles/titles.service";
 import { ApiProperty } from "@nestjs/swagger";
 import { AgeRating, TitleType, TranscodingStatus } from "@prisma/client";
-import { ContentLocaleDto } from "../../../../dto/response/content-locale.dto";
-import { GenreResponseDto } from "../../../genres/dto/response/genre-response.dto";
-import type { TitleResponseView } from "../../titles.service";
 import { ExternalRatingResponseDto } from "./external-rating-response.dto";
 import { TitleEngagementDto } from "./title-engagement.dto";
 

@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
+import { AuthCredentials } from "@services/auth/auth.types";
 import { IsEmail, IsString, MaxLength, MinLength } from "class-validator";
-import { AuthCredentials } from "../../../../../services/auth/auth.types";
 
 export class RegistrationRequestDto implements AuthCredentials {
   @ApiProperty({ maxLength: 255 })

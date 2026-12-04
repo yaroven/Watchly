@@ -1,5 +1,6 @@
-import { replySubject, titleSubject } from "./comment-subject.const";
-import commentQuery, { REPLY_PREVIEW_SIZE } from "./comment.query";
+import { CommentAuthorRow } from "@services/comment/comment.types";
+import { replySubject, titleSubject } from "@services/comment/utils/comment-subject.util";
+import commentQuery from "../queries/comment.query";
 
 describe("commentQuery", () => {
   const titleId = "11111111-1111-4111-8111-111111111111";
@@ -22,12 +23,29 @@ describe("commentQuery", () => {
     });
   });
 
+  describe("withViewer's author", () => {
+    it("selects exactly the columns CommentAuthorRow declares, plus the author's score for a title", () => {
+      const { ratings, ...columns } = commentQuery.withViewer(undefined, titleId).user.select;
+      type Selected = keyof typeof columns;
+      type Declared = Exclude<keyof CommentAuthorRow, "ratings">;
+      const same: [Selected] extends [Declared]
+        ? [Declared] extends [Selected]
+          ? true
+          : false
+        : false = true;
+
+      expect(same).toBe(true);
+      expect(Object.keys(columns).sort()).toEqual(["avatarKey", "displayName", "email", "id"]);
+      expect(ratings).toEqual({ where: { titleId }, select: { score: true } });
+    });
+  });
+
   describe("replyPreviewIds", () => {
     it("ranks replies per root so one query serves the whole page", () => {
-      const query = commentQuery.replyPreviewIds([commentId]);
+      const query = commentQuery.replyPreviewIds([commentId], 3);
 
       expect(query.sql).toContain('ROW_NUMBER() OVER (PARTITION BY c."parentId"');
-      expect(query.values).toEqual([commentId, REPLY_PREVIEW_SIZE]);
+      expect(query.values).toEqual([commentId, 3]);
     });
 
     it("takes the cap as a parameter rather than baking it in", () => {

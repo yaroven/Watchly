@@ -1,3 +1,10 @@
+import { PaginatedQueryDto } from "@app/dto/paginated-query.dto";
+import { Paginated, PaginatedResponseOf } from "@app/dto/paginated-response-of.util";
+import { type Locale } from "@common/locale.const";
+import { VaryAcceptLanguageInterceptor } from "@common/utils/vary-accept-language.interceptor";
+import { Auth } from "@decorators/auth.decorator";
+import { CurrentUserId } from "@decorators/current-user-id.decorator";
+import { RequestLocale } from "@decorators/request-locale.decorator";
 import {
   Controller,
   Delete,
@@ -19,14 +26,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
-import { type Locale } from "../../../common/locale.const";
-import { VaryAcceptLanguageInterceptor } from "../../../common/utils/vary-accept-language.interceptor";
-import { Auth } from "../../../decorators/auth.decorator";
-import { CurrentUserId } from "../../../decorators/current-user-id.decorator";
-import { RequestLocale } from "../../../decorators/request-locale.decorator";
-import { TitleExistsPipe } from "../../../services/title/utils/title-exists.pipe";
-import { PaginatedQueryDto } from "../../dto/paginated-query.dto";
-import { Paginated, PaginatedResponseOf } from "../../dto/paginated-response-of.util";
+import { TitleExistsPipe } from "@services/title/utils/title-exists.pipe";
 import { TitleEngagementDto } from "../titles/dto/response/title-engagement.dto";
 import { WatchlistTitleResponseDto } from "./dto/response/watchlist-title-response.dto";
 import { WatchlistsService } from "./watchlists.service";

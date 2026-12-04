@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { RedisModule } from "../../redis/redis.module";
+import { RedisModule } from "@services/redis/redis.module";
 import { ReactionDriftService } from "./reaction-drift.service";
 
 @Module({

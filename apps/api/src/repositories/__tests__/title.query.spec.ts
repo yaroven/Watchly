@@ -1,4 +1,4 @@
-import titleQuery from "./title.query";
+import titleQuery from "../queries/title.query";
 
 describe("titleQuery", () => {
   it("should include no translations anywhere for English", () => {

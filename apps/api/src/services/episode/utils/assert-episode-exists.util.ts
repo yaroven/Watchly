@@ -1,5 +1,5 @@
-import assertExistsUtil from "../../../common/utils/assert-exists.util";
-import { PrismaService } from "../../prisma/prisma.service";
+import assertExistsUtil from "@common/utils/assert-exists.util";
+import { PrismaService } from "@services/prisma/prisma.service";
 
 export type EpisodeExistenceClient = Pick<PrismaService, "episode">;
 

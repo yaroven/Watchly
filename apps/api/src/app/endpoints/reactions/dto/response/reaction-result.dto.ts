@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { ReactionType } from "@prisma/client";
-import type { ReactionResult } from "../../../../../services/reaction/reaction.service";
+import type { ReactionResult } from "@services/reaction/reaction.service";
 
 export class ReactionResultDto implements ReactionResult {
   @ApiProperty()

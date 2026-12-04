@@ -1,16 +1,16 @@
+import { BASE_LOCALE, Locale, TranslationLocale } from "@common/locale.const";
+import { Filter, Sorting } from "@common/pagination/pagination.types";
+import { buildOrderBy, buildWhere } from "@common/pagination/prisma-query.util";
+import { NameDescriptionTranslation, TranslationView } from "@common/translation.types";
+import findMissingIds from "@common/utils/find-missing-ids.util";
+import { translationsQuery } from "@common/utils/localize.util";
+import { isPrismaError } from "@common/utils/prisma-error.util";
+import { Logged } from "@decorators/logged.decorator";
+import { Season } from "@models/season.model";
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
-import { BASE_LOCALE, Locale, TranslationLocale } from "../common/locale.const";
-import { Filter, Sorting } from "../common/pagination/pagination.types";
-import { buildOrderBy, buildWhere } from "../common/pagination/prisma-query.util";
-import { NameDescriptionTranslation, TranslationView } from "../common/translation.types";
-import { translationsQuery } from "../common/utils/localize.util";
-import { isPrismaError } from "../common/utils/prisma-error.util";
-import { Logged } from "../decorators/logged.decorator";
-import { Season } from "../models/season.model";
-import { PrismaService } from "../services/prisma/prisma.service";
-import { SeasonAssets, SeasonInput } from "../services/season/season.types";
-import assertTitleExists from "../services/title/utils/assert-title-exists.util";
+import { PrismaService } from "@services/prisma/prisma.service";
+import { SeasonAssets, SeasonInput } from "@services/season/season.types";
 
 const duplicateNumber = ({ number }: SeasonInput): BadRequestException =>
   new BadRequestException(`Season with number ${number} already exists for this title`);
@@ -20,9 +20,12 @@ export class SeasonRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   @Logged()
-  async create(data: SeasonInput): Promise<Season> {
-    await assertTitleExists(this.prisma, data.titleId);
+  async findMissing(ids: string[] | undefined): Promise<string[]> {
+    return findMissingIds(this.prisma.season, ids);
+  }
 
+  @Logged()
+  async create(data: SeasonInput): Promise<Season> {
     try {
       const season = await this.prisma.season.create({ data });
       return new Season(season, BASE_LOCALE);
@@ -58,8 +61,6 @@ export class SeasonRepository {
 
   @Logged()
   async update(id: string, data: SeasonInput): Promise<Season> {
-    await assertTitleExists(this.prisma, data.titleId);
-
     try {
       const updated = await this.prisma.season.update({ where: { id }, data });
       return new Season(updated, BASE_LOCALE);

@@ -1,13 +1,13 @@
+import { paginate } from "@common/pagination/paginate.util";
+import { Filter, PageQuery, Sorting } from "@common/pagination/pagination.types";
+import { buildOrderBy, buildWhere } from "@common/pagination/prisma-query.util";
+import { isPrismaError } from "@common/utils/prisma-error.util";
+import { Logged } from "@decorators/logged.decorator";
+import { User } from "@models/user.model";
 import { BadRequestException, Injectable } from "@nestjs/common";
-import { Prisma, User as PrismaUser, Role } from "@prisma/client";
-import { paginate } from "../common/pagination/paginate.util";
-import { Filter, PageQuery, Sorting } from "../common/pagination/pagination.types";
-import { buildOrderBy, buildWhere } from "../common/pagination/prisma-query.util";
-import { isPrismaError } from "../common/utils/prisma-error.util";
-import { Logged } from "../decorators/logged.decorator";
-import { User } from "../models/user.model";
-import { PrismaService } from "../services/prisma/prisma.service";
-import { UserInput, UserUpdate } from "../services/user/user.types";
+import { Prisma, User as PrismaUser } from "@prisma/client";
+import { PrismaService } from "@services/prisma/prisma.service";
+import { UserInput, UserUpdate } from "@services/user/user.types";
 
 const USER_SAFE_SELECT = {
   id: true,
@@ -26,7 +26,7 @@ export class UserRepository {
   async create(data: UserInput & { password: string }): Promise<User> {
     try {
       const user = await this.prisma.user.create({
-        data: { ...data, role: data.role ?? Role.USER },
+        data,
         select: USER_SAFE_SELECT,
       });
       return new User(user);

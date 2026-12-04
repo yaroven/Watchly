@@ -1,10 +1,7 @@
 import { Test } from "@nestjs/testing";
 import { ReactionType } from "@prisma/client";
-import {
-  commentCounters,
-  titleCounters,
-} from "../../services/engagement/utils/engagement-counts.util";
-import { PrismaService } from "../../services/prisma/prisma.service";
+import { commentCounters, titleCounters } from "@services/engagement/utils/engagement-counts.util";
+import { PrismaService } from "@services/prisma/prisma.service";
 import { EngagementCountersRepository } from "../engagement-counters.repository";
 
 describe("EngagementCountersRepository", () => {

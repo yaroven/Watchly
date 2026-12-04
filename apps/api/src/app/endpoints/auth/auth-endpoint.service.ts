@@ -1,8 +1,8 @@
+import { Logged } from "@decorators/logged.decorator";
 import { Injectable } from "@nestjs/common";
-import { Logged } from "../../../decorators/logged.decorator";
-import { AuthService, AuthTokens } from "../../../services/auth/auth.service";
-import { AuthCredentials } from "../../../services/auth/auth.types";
-import { ImageService } from "../../../services/image/image.service";
+import { AuthService, AuthTokens } from "@services/auth/auth.service";
+import { AuthCredentials } from "@services/auth/auth.types";
+import { ImageService } from "@services/image/image.service";
 import { UserResponseView } from "../users/users.service";
 
 @Injectable()

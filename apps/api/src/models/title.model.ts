@@ -1,18 +1,22 @@
-import { AgeRating, TitleType, TranscodingStatus } from "@prisma/client";
-import { BASE_LOCALE, Locale } from "../common/locale.const";
-import { ContentLocaleView, localize, translationFor } from "../common/utils/localize.util";
+import { Locale } from "@common/locale.const";
+import { ContentLocaleView, localize, translationFor } from "@common/utils/localize.util";
 import {
   type PresentsPublicUrls,
   ToPublicUrl,
   type WithPublicUrl,
   withPublicUrl,
-} from "../common/utils/with-public-url.util";
-import { emptyTitleEngagementView } from "../services/title/title-engagement.mapper";
+} from "@common/utils/with-public-url.util";
+import { AgeRating, TitleType, TranscodingStatus } from "@prisma/client";
+import {
+  titleEngagementViewFromRelations,
+  withoutVote,
+} from "@services/title/title-engagement.mapper";
 import type {
+  CardViewerTitleEngagementView,
   TitleEngagementView,
   ViewerTitleEngagementView,
-} from "../services/title/title-engagement.types";
-import type { TitleWithCatalogueRelations } from "../services/title/title.types";
+} from "@services/title/title-engagement.types";
+import type { EngagementRelations, TitleWithCatalogueRelations } from "@services/title/title.types";
 import { ExternalRating } from "./external-rating.model";
 import { Genre } from "./genre.model";
 
@@ -42,8 +46,8 @@ export class Title<V = ViewerTitleEngagementView> implements PresentsPublicUrls<
   readonly content: ContentLocaleView;
 
   constructor(
-    row: TitleWithCatalogueRelations,
-    engagement: TitleEngagementView<V>,
+    row: TitleWithCatalogueRelations & Partial<EngagementRelations>,
+    viewerId: string | null,
     locale: Locale,
   ) {
     const translation = translationFor(row.translations, locale);
@@ -71,7 +75,7 @@ export class Title<V = ViewerTitleEngagementView> implements PresentsPublicUrls<
     this.closedCaption = row.closedCaption;
     this.genres = row.genres.map((genre) => new Genre(genre, locale));
     this.transcodingStatus = row.transcodingStatus;
-    this.engagement = engagement;
+    this.engagement = titleEngagementViewFromRelations(row, viewerId) as TitleEngagementView<V>;
     this.externalRatings = (row.externalRatings ?? []).map((rating) => new ExternalRating(rating));
     this.content = content;
   }
@@ -80,11 +84,15 @@ export class Title<V = ViewerTitleEngagementView> implements PresentsPublicUrls<
     return withPublicUrl<Title<V>, "poster">(this, "poster", toUrl);
   }
 
-  static withoutEngagement(row: TitleWithCatalogueRelations): Title {
-    return new Title(
-      { ...row, posterKey: null },
-      emptyTitleEngagementView({ score: null, reaction: null, inWatchlist: false }),
-      BASE_LOCALE,
-    );
+  withoutPoster(): Title<V> {
+    return this.copy<V>({ posterKey: null });
+  }
+
+  asCard(this: Title<ViewerTitleEngagementView>): Title<CardViewerTitleEngagementView> {
+    return this.copy<CardViewerTitleEngagementView>({ engagement: withoutVote(this.engagement) });
+  }
+
+  private copy<W>(changes: Partial<Title<W>>): Title<W> {
+    return Object.assign(Object.create(Title.prototype) as Title<W>, this, changes);
   }
 }

@@ -1,6 +1,6 @@
-import { FilterRule } from "../../../common/pagination/filter-rule.enum";
-import { Filter } from "../../../common/pagination/pagination.types";
-import { buildTitleWhere, TITLE_FILTERABLE } from "./title-filter.query";
+import { FilterRule } from "@common/pagination/filter-rule.enum";
+import { Filter } from "@common/pagination/pagination.types";
+import { buildTitleWhere } from "../queries/title-filter.query";
 
 const filter = (property: string, rule: FilterRule, value: string): Filter => ({
   property,
@@ -66,16 +66,5 @@ describe("buildTitleWhere", () => {
     const where = buildTitleWhere([filter("toString", FilterRule.EQ, "x")]);
 
     expect(where).toEqual({ toString: "x" });
-  });
-});
-
-describe("TITLE_FILTERABLE", () => {
-  it("lists the scalar columns and every registered relation", () => {
-    expect(TITLE_FILTERABLE).toContain("network");
-    expect(TITLE_FILTERABLE).toContain("genres");
-  });
-
-  it("has no duplicates", () => {
-    expect(new Set(TITLE_FILTERABLE).size).toBe(TITLE_FILTERABLE.length);
   });
 });

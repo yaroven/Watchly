@@ -1,3 +1,6 @@
+import { Auth } from "@decorators/auth.decorator";
+import { CurrentUserId } from "@decorators/current-user-id.decorator";
+import { AdminOnly } from "@decorators/roles.decorator";
 import {
   Body,
   Controller,
@@ -20,13 +23,10 @@ import {
   ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import { Throttle } from "@nestjs/throttler";
-import { Auth } from "../../../decorators/auth.decorator";
-import { CurrentUserId } from "../../../decorators/current-user-id.decorator";
-import { AdminOnly } from "../../../decorators/roles.decorator";
-import { ArtistExistsPipe } from "../../../services/artist/utils/artist-exists.pipe";
-import { ImageKind } from "../../../services/image/enums/image-kind.enum";
-import { SeasonExistsPipe } from "../../../services/season/utils/season-exists.pipe";
-import { TitleExistsPipe } from "../../../services/title/utils/title-exists.pipe";
+import { ArtistExistsPipe } from "@services/artist/utils/artist-exists.pipe";
+import { ImageKind } from "@services/image/enums/image-kind.enum";
+import { SeasonExistsPipe } from "@services/season/utils/season-exists.pipe";
+import { TitleExistsPipe } from "@services/title/utils/title-exists.pipe";
 import { CompleteImageUploadDto } from "./dto/request/complete-image-upload.dto";
 import { CreateImageUploadUrlDto } from "./dto/request/create-image-upload-url.dto";
 import { ImageUploadUrlDto } from "./dto/response/image-upload-url.dto";

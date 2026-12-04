@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { CommentRepository } from "../../repositories/comment.repository";
+import { CommentRepository } from "@repositories/comment.repository";
 import { EngagementModule } from "../engagement/engagement.module";
 import { PrismaModule } from "../prisma/prisma.module";
 import { CommentService } from "./comment.service";

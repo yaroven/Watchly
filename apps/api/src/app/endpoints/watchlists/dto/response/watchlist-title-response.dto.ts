@@ -1,14 +1,14 @@
+import {
+  TitleEngagementDto,
+  ViewerTitleEngagementDto,
+} from "@app/endpoints/titles/dto/response/title-engagement.dto";
+import { TitleResponseDto } from "@app/endpoints/titles/dto/response/title-response.dto";
+import type { CardTitleResponseView } from "@app/endpoints/watchlists/watchlists.service";
 import { ApiProperty, OmitType } from "@nestjs/swagger";
 import {
   CardTitleEngagementView,
   CardViewerTitleEngagementView,
-} from "../../../../../services/title/title-engagement.types";
-import {
-  TitleEngagementDto,
-  ViewerTitleEngagementDto,
-} from "../../../titles/dto/response/title-engagement.dto";
-import { TitleResponseDto } from "../../../titles/dto/response/title-response.dto";
-import type { CardTitleResponseView } from "../../watchlists.service";
+} from "@services/title/title-engagement.types";
 
 export class WatchlistViewerEngagementDto
   extends OmitType(ViewerTitleEngagementDto, ["reaction"] as const)

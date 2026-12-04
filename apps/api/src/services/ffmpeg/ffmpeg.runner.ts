@@ -1,6 +1,6 @@
+import { Logged } from "@decorators/logged.decorator";
 import { Injectable } from "@nestjs/common";
 import ffmpeg from "fluent-ffmpeg";
-import { Logged } from "../../decorators/logged.decorator";
 import { FfmpegHandle, FfmpegHooks, FfmpegJob, MediaInfo, MediaStreamKind } from "./ffmpeg.types";
 
 const kindOf = (codecType: string | undefined): MediaStreamKind =>

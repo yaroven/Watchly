@@ -1,8 +1,8 @@
+import { FilterRule } from "@common/pagination/filter-rule.enum";
 import { NotFoundException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
-import { FilterRule } from "../../../common/pagination/filter-rule.enum";
-import { PrismaService } from "../../../services/prisma/prisma.service";
-import { SeasonExistsPipe } from "../../../services/season/utils/season-exists.pipe";
+import { PrismaService } from "@services/prisma/prisma.service";
+import { SeasonExistsPipe } from "@services/season/utils/season-exists.pipe";
 import { SeasonsController } from "./seasons.controller";
 import { SeasonsService } from "./seasons.service";
 

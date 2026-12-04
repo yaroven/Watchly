@@ -1,4 +1,4 @@
-import { CommentAuthorRow } from "../../services/comment/comment.types";
+import { CommentAuthorRow } from "@services/comment/comment.types";
 import { CommentAuthor } from "../comment-author.model";
 
 describe("CommentAuthor", () => {

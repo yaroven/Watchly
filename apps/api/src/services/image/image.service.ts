@@ -1,7 +1,7 @@
+import { Logged } from "@decorators/logged.decorator";
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
+import { ImageRepository } from "@repositories/image.repository";
 import { randomUUID } from "node:crypto";
-import { Logged } from "../../decorators/logged.decorator";
-import { ImageRepository } from "../../repositories/image.repository";
 import BucketType from "../s3/enums/bucket-type.enum";
 import { RawKey } from "../s3/raw-key";
 import { S3Service } from "../s3/s3.service";

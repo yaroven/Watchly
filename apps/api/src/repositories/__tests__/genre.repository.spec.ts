@@ -1,8 +1,8 @@
+import { FilterRule } from "@common/pagination/filter-rule.enum";
 import { BadRequestException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Prisma } from "@prisma/client";
-import { FilterRule } from "../../common/pagination/filter-rule.enum";
-import { PrismaService } from "../../services/prisma/prisma.service";
+import { PrismaService } from "@services/prisma/prisma.service";
 import { GenreRepository } from "../genre.repository";
 
 describe("GenreRepository", () => {

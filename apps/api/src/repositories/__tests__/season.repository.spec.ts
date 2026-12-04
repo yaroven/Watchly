@@ -1,9 +1,9 @@
-import { BadRequestException, NotFoundException } from "@nestjs/common";
+import { FilterRule } from "@common/pagination/filter-rule.enum";
+import { BadRequestException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Prisma } from "@prisma/client";
-import { FilterRule } from "../../common/pagination/filter-rule.enum";
-import { PrismaService } from "../../services/prisma/prisma.service";
-import { S3Service } from "../../services/s3/s3.service";
+import { PrismaService } from "@services/prisma/prisma.service";
+import { S3Service } from "@services/s3/s3.service";
 import { SeasonRepository } from "../season.repository";
 
 describe("SeasonRepository", () => {
@@ -72,15 +72,6 @@ describe("SeasonRepository", () => {
           content: { locale: "en", fallback: false },
         });
       });
-    });
-
-    it("should answer 404 for a title that does not exist, before writing anything", async () => {
-      (prismaMock.title.findUnique as jest.Mock).mockResolvedValue(null);
-
-      const action = service.create({ titleId: "gone", number: 1 } as any);
-
-      await expect(action).rejects.toThrow(NotFoundException);
-      expect(prismaMock.season.create).not.toHaveBeenCalled();
     });
   });
 
@@ -193,17 +184,6 @@ describe("SeasonRepository", () => {
       (prismaMock.season.create as jest.Mock).mockRejectedValue(new Error("connection lost"));
 
       await expect(service.create(data as any)).rejects.toThrow("connection lost");
-    });
-  });
-
-  describe("update, moving the season to a title that does not exist", () => {
-    it("should answer 404 before writing anything", async () => {
-      (prismaMock.title.findUnique as jest.Mock).mockResolvedValue(null);
-
-      const action = service.update("season-1", { titleId: "gone", number: 1 } as any);
-
-      await expect(action).rejects.toThrow(NotFoundException);
-      expect(prismaMock.season.update).not.toHaveBeenCalled();
     });
   });
 

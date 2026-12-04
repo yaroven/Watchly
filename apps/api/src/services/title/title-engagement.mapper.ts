@@ -3,9 +3,8 @@ import {
   CardTitleEngagementView,
   TitleEngagementCounts,
   TitleEngagementView,
-  ViewerTitleEngagementView,
 } from "./title-engagement.types";
-import { EngagementRelations } from "./utils/title.query";
+import { EngagementRelations } from "./title.types";
 
 const NO_ENGAGEMENT: TitleEngagementCounts = {
   ...NO_COUNTS,
@@ -27,12 +26,8 @@ export const toTitleEngagementView = <V>(
   viewer,
 });
 
-export const emptyTitleEngagementView = (
-  viewer: ViewerTitleEngagementView | null,
-): TitleEngagementView => toTitleEngagementView(NO_ENGAGEMENT, viewer);
-
 export const titleEngagementViewFromRelations = (
-  rows: EngagementRelations,
+  rows: Partial<EngagementRelations>,
   viewerId: string | null,
 ): TitleEngagementView => {
   const counts: TitleEngagementCounts = {

@@ -1,3 +1,4 @@
+import { Auth } from "@decorators/auth.decorator";
 import {
   Controller,
   Get,
@@ -15,9 +16,8 @@ import {
   ApiQuery,
   ApiTags,
 } from "@nestjs/swagger";
-import { Auth } from "../../../decorators/auth.decorator";
-import { VideoType } from "../../../services/queues/video-transcoder/enums/video-type.enum";
-import { VideoService } from "../../../services/video/video.service";
+import { VideoType } from "@services/queues/video-transcoder/enums/video-type.enum";
+import { VideoService } from "@services/video/video.service";
 import { VideoTranscodingProgressResponseDto } from "./dto/response/video-transcoding-progress-response.dto";
 
 @ApiTags("video-transcoder")

@@ -1,5 +1,5 @@
+import { isTranslationLocale } from "@common/locale.const";
 import { Prisma } from "@prisma/client";
-import { isTranslationLocale } from "../../../common/locale.const";
 import { CharacterTranslations } from "../title-cast.types";
 
 export const readCharacterTranslations = (

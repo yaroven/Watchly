@@ -1,7 +1,7 @@
+import { Logged } from "@decorators/logged.decorator";
 import { InjectQueue } from "@nestjs/bullmq";
 import { Injectable } from "@nestjs/common";
 import { Queue } from "bullmq";
-import { Logged } from "../../../decorators/logged.decorator";
 import { VideoType } from "./enums/video-type.enum";
 import {
   VIDEO_TRANSCODE_JOB_NAME,

@@ -1,7 +1,8 @@
-import { NotFoundException } from "@nestjs/common";
+import { BadRequestException, NotFoundException } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
-import { EpisodeRepository } from "../../repositories/episode.repository";
+import { EpisodeRepository } from "@repositories/episode.repository";
 import { VideoType } from "../queues/video-transcoder/enums/video-type.enum";
+import { SeasonService } from "../season/season.service";
 import { VideoService } from "../video/video.service";
 import { EpisodeService } from "./episode.service";
 
@@ -10,7 +11,9 @@ describe("EpisodeService", () => {
   const stored = { id: "e-1", seasonId: "s-1", season: { titleId: "t-1" } };
 
   let service: EpisodeService;
+  let seasons: { findMissing: jest.Mock };
   let episodes: {
+    create: jest.Mock;
     findOne: jest.Mock;
     findOneDetailed: jest.Mock;
     update: jest.Mock;
@@ -21,7 +24,9 @@ describe("EpisodeService", () => {
 
   beforeEach(async () => {
     calls = [];
+    seasons = { findMissing: jest.fn().mockResolvedValue([]) };
     episodes = {
+      create: jest.fn().mockResolvedValue(view),
       findOne: jest.fn().mockResolvedValue(view),
       update: jest.fn().mockResolvedValue(view),
       findOneDetailed: jest.fn().mockImplementation(() => {
@@ -44,6 +49,7 @@ describe("EpisodeService", () => {
       providers: [
         EpisodeService,
         { provide: EpisodeRepository, useValue: episodes },
+        { provide: SeasonService, useValue: seasons },
         { provide: VideoService, useValue: videos },
       ],
     }).compile();
@@ -103,6 +109,23 @@ describe("EpisodeService", () => {
       episodes.findOneDetailed.mockResolvedValue(null);
 
       await expect(service.locate("e-1")).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe("create", () => {
+    it("should refuse with 400 a season that does not exist, before writing", async () => {
+      seasons.findMissing.mockResolvedValue(["gone"]);
+
+      const action = service.create({ seasonId: "gone", number: 1 } as never);
+
+      await expect(action).rejects.toThrow(BadRequestException);
+      await expect(action).rejects.toThrow("Season not found: gone");
+      expect(seasons.findMissing).toHaveBeenCalledWith(["gone"]);
+      expect(episodes.create).not.toHaveBeenCalled();
+    });
+
+    it("should write once the season is there", async () => {
+      await expect(service.create({ seasonId: "s-1", number: 1 } as never)).resolves.toBe(view);
     });
   });
 });

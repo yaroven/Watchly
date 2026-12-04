@@ -1,12 +1,12 @@
+import { FilterRule } from "@common/pagination/filter-rule.enum";
 import { NotFoundException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
-import { FilterRule } from "../../../common/pagination/filter-rule.enum";
-import { PrismaService } from "../../../services/prisma/prisma.service";
-import { VideoTranscodeScheduler } from "../../../services/queues/video-transcoder/video-transcode-scheduler.service";
-import { TitleEngagementService } from "../../../services/title/title-engagement.service";
-import { TitleService } from "../../../services/title/title.service";
-import { TitleExistsPipe } from "../../../services/title/utils/title-exists.pipe";
-import { VideoService } from "../../../services/video/video.service";
+import { PrismaService } from "@services/prisma/prisma.service";
+import { VideoTranscodeScheduler } from "@services/queues/video-transcoder/video-transcode-scheduler.service";
+import { TitleEngagementService } from "@services/title/title-engagement.service";
+import { TitleService } from "@services/title/title.service";
+import { TitleExistsPipe } from "@services/title/utils/title-exists.pipe";
+import { VideoService } from "@services/video/video.service";
 import { TitlesController } from "./titles.controller";
 import { TitlesService } from "./titles.service";
 

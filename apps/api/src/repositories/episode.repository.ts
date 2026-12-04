@@ -1,17 +1,16 @@
+import { BASE_LOCALE, Locale, TranslationLocale } from "@common/locale.const";
+import { Filter, Sorting } from "@common/pagination/pagination.types";
+import { buildOrderBy, buildWhere } from "@common/pagination/prisma-query.util";
+import { NameDescriptionTranslation, TranslationView } from "@common/translation.types";
+import { translationsQuery } from "@common/utils/localize.util";
+import { isPrismaError } from "@common/utils/prisma-error.util";
+import { Logged } from "@decorators/logged.decorator";
+import { Episode } from "@models/episode.model";
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
-import { BASE_LOCALE, Locale, TranslationLocale } from "../common/locale.const";
-import { Filter, Sorting } from "../common/pagination/pagination.types";
-import { buildOrderBy, buildWhere } from "../common/pagination/prisma-query.util";
-import { NameDescriptionTranslation, TranslationView } from "../common/translation.types";
-import assertReferenced from "../common/utils/assert-referenced.util";
-import { translationsQuery } from "../common/utils/localize.util";
-import { isPrismaError } from "../common/utils/prisma-error.util";
-import { Logged } from "../decorators/logged.decorator";
-import { Episode } from "../models/episode.model";
-import { EpisodeInput, EpisodeUpdate } from "../services/episode/episode.types";
-import episodeQuery, { EpisodeWithPath } from "../services/episode/utils/episode.query";
-import { PrismaService } from "../services/prisma/prisma.service";
+import { EpisodeInput, EpisodeUpdate, EpisodeWithPath } from "@services/episode/episode.types";
+import { PrismaService } from "@services/prisma/prisma.service";
+import episodeQuery from "./queries/episode.query";
 
 @Injectable()
 export class EpisodeRepository {
@@ -19,8 +18,6 @@ export class EpisodeRepository {
 
   @Logged()
   async create(data: EpisodeInput): Promise<Episode> {
-    await assertReferenced(this.prisma.season, [data.seasonId], "Season");
-
     try {
       const episode = await this.prisma.episode.create({ data });
       return new Episode(episode, BASE_LOCALE);

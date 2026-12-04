@@ -1,4 +1,4 @@
-import { TranslationLocale } from "../../common/locale.const";
+import { TranslationLocale } from "@common/locale.const";
 
 export type CharacterTranslations = Partial<Record<TranslationLocale, string>>;
 
@@ -8,3 +8,5 @@ export interface CastCreditInput {
   characterTranslations?: CharacterTranslations;
   order?: number;
 }
+
+export type OrderedCastCredit = CastCreditInput & { order: number };

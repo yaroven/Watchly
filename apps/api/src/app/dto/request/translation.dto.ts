@@ -1,6 +1,6 @@
+import { NameDescriptionTranslation, NameTranslation } from "@common/translation.types";
 import { ApiProperty } from "@nestjs/swagger";
 import { IsString, MaxLength } from "class-validator";
-import { NameDescriptionTranslation, NameTranslation } from "../../../common/translation.types";
 
 export class NameDescriptionTranslationDto implements NameDescriptionTranslation {
   @ApiProperty({ maxLength: 255 })

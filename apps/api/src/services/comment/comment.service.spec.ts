@@ -1,12 +1,13 @@
+import { Actor } from "@models/actor.model";
 import { ForbiddenException, NotFoundException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Role } from "@prisma/client";
-import { Actor } from "../../models/actor.model";
-import { CommentRepository } from "../../repositories/comment.repository";
-import { EngagementCountersRepository } from "../../repositories/engagement-counters.repository";
+import { CommentRepository } from "@repositories/comment.repository";
+import { EngagementCountersRepository } from "@repositories/engagement-counters.repository";
 import { PrismaService } from "../prisma/prisma.service";
 import { CommentService } from "./comment.service";
-import { titleSubject } from "./utils/comment-subject.const";
+import { CommentSortMode } from "./enums/comment-sort-mode.enum";
+import { titleSubject } from "./utils/comment-subject.util";
 
 describe("CommentService", () => {
   let service: CommentService;
@@ -253,7 +254,7 @@ describe("CommentService", () => {
         const { items } = await service.findForSubject(titleSubject(titleId), {
           page: 1,
           limit: 10,
-          sort: "hottest",
+          sort: CommentSortMode.HOTTEST,
         });
 
         expect(prismaMock.$queryRaw).toHaveBeenCalled();
@@ -287,6 +288,28 @@ describe("CommentService", () => {
       const [{ data }] = txMock.comment.create.mock.calls[0] as [{ data: Record<string, unknown> }];
       expect(data).toMatchObject({ parentId: commentId, userId });
       expect(data).not.toHaveProperty("titleId");
+    });
+
+    it("should recount the parent comment's replies, not the title's comments, for a reply", async () => {
+      (prismaMock.comment.findUnique as jest.Mock).mockResolvedValue(
+        storedComment({ titleId, parentId: null }),
+      );
+
+      await service.create(titleId, userId, { text: "hi", parentId: commentId });
+
+      expect(txMock.comment.count).toHaveBeenCalledWith({ where: { parentId: commentId } });
+      expect(txMock.engagementCounters.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { commentId } }),
+      );
+    });
+
+    it("should recount the title's comments for a comment without a parent", async () => {
+      await service.create(titleId, userId, { text: "hi" });
+
+      expect(txMock.comment.count).toHaveBeenCalledWith({ where: { titleId } });
+      expect(txMock.engagementCounters.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { titleId } }),
+      );
     });
 
     it("should refuse a reply to a reply, since threads are one level deep", async () => {
@@ -334,9 +357,41 @@ describe("CommentService", () => {
     });
   });
 
+  describe("the date sorts", () => {
+    const orderOf = () => {
+      const [[args]] = (prismaMock.comment.findMany as jest.Mock).mock.calls as [
+        [{ orderBy: unknown }],
+      ];
+      return args.orderBy;
+    };
+
+    beforeEach(() => (prismaMock.comment.findMany as jest.Mock).mockReset().mockResolvedValue([]));
+
+    it("should page the newest roots first by default", async () => {
+      await service.findForSubject(titleSubject(titleId), {});
+
+      expect(orderOf()).toEqual({ createdAt: "desc" });
+      expect(prismaMock.$queryRaw).not.toHaveBeenCalled();
+    });
+
+    it("should page the oldest roots first when asked", async () => {
+      await service.findForSubject(titleSubject(titleId), { sort: CommentSortMode.OLDEST });
+
+      expect(orderOf()).toEqual({ createdAt: "asc" });
+    });
+
+    it("should skip to the requested page", async () => {
+      await service.findForSubject(titleSubject(titleId), { page: 3, limit: 5 });
+
+      expect(prismaMock.comment.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ skip: 10, take: 5 }),
+      );
+    });
+  });
+
   describe("the hottest sort", () => {
     it("should rank on the cached like counter, joined by the comment arc", async () => {
-      await service.findForSubject(titleSubject(titleId), { sort: "hottest" });
+      await service.findForSubject(titleSubject(titleId), { sort: CommentSortMode.HOTTEST });
 
       const [query] = (prismaMock.$queryRaw as unknown as jest.Mock).mock.calls[0] as [
         { sql: string; values: unknown[] },

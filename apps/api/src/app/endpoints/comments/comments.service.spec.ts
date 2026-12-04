@@ -1,11 +1,11 @@
+import { Comment } from "@models/comment.model";
 import { Test } from "@nestjs/testing";
 import { ReactionType } from "@prisma/client";
-import { Comment } from "../../../models/comment.model";
-import { CommentService } from "../../../services/comment/comment.service";
-import { CommentWithAuthor } from "../../../services/comment/comment.types";
-import { titleSubject } from "../../../services/comment/utils/comment-subject.const";
-import { ImageService } from "../../../services/image/image.service";
-import { ReportService } from "../../../services/report/report.service";
+import { CommentService } from "@services/comment/comment.service";
+import { CommentWithAuthor } from "@services/comment/comment.types";
+import { titleSubject } from "@services/comment/utils/comment-subject.util";
+import { ImageService } from "@services/image/image.service";
+import { ReportService } from "@services/report/report.service";
 import { CommentsService } from "./comments.service";
 
 const { LIKE } = ReactionType;

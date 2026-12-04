@@ -1,27 +1,26 @@
+import { Title } from "@models/title.model";
 import { Test } from "@nestjs/testing";
 import { ReactionType } from "@prisma/client";
-import { Title } from "../../../models/title.model";
-import { ImageService } from "../../../services/image/image.service";
-import { VideoType } from "../../../services/queues/video-transcoder/enums/video-type.enum";
-import { VideoTranscodeScheduler } from "../../../services/queues/video-transcoder/video-transcode-scheduler.service";
-import { TitleEngagementService } from "../../../services/title/title-engagement.service";
-import { TitleService } from "../../../services/title/title.service";
-import { TitleWithCatalogueRelations } from "../../../services/title/title.types";
-import { VideoService } from "../../../services/video/video.service";
+import { ImageService } from "@services/image/image.service";
+import { VideoType } from "@services/queues/video-transcoder/enums/video-type.enum";
+import { VideoTranscodeScheduler } from "@services/queues/video-transcoder/video-transcode-scheduler.service";
+import { TitleEngagementService } from "@services/title/title-engagement.service";
+import { TitleService } from "@services/title/title.service";
+import { TitleWithCatalogueRelations } from "@services/title/title.types";
+import { VideoService } from "@services/video/video.service";
 import { TitlesService } from "./titles.service";
 
 const view = (id: string, reaction: ReactionType | null, posterKey: string | null = null): Title =>
   new Title(
-    { id, posterKey, genres: [] } as unknown as TitleWithCatalogueRelations,
     {
-      averageScore: null,
-      ratingCount: 0,
-      likes: 0,
-      dislikes: 0,
-      watchlistCount: 0,
-      commentCount: 0,
-      viewer: { score: 7, reaction, inWatchlist: true },
-    },
+      id,
+      posterKey,
+      genres: [],
+      ratings: [{ score: 7 }],
+      reactions: reaction ? [{ type: reaction }] : [],
+      watchlistEntries: [{ id: "w-1" }],
+    } as unknown as TitleWithCatalogueRelations,
+    "viewer-1",
     "en",
   );
 

@@ -3,7 +3,7 @@ jest.mock("@nestjs/schedule", () => ({ Cron: () => () => undefined }));
 import { NotFoundException } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { ExternalRatingSource } from "@prisma/client";
-import { ExternalRatingsRepository } from "../../repositories/external-ratings.repository";
+import { ExternalRatingsRepository } from "@repositories/external-ratings.repository";
 import { PrismaService } from "../prisma/prisma.service";
 import { ExternalRatingsService } from "./external-ratings.service";
 import { OmdbClient, OmdbTitle } from "./omdb-client.service";

@@ -1,5 +1,5 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { ImageUploadUrl } from "../../../../../services/image/image.types";
+import { ImageUploadUrl } from "@services/image/image.types";
 
 export class ImageUploadUrlDto implements ImageUploadUrl {
   @ApiProperty({

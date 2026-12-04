@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { CommentInput } from "@services/comment/comment.types";
 import { IsBoolean, IsOptional, IsString, IsUUID, MaxLength, MinLength } from "class-validator";
-import { CommentInput } from "../../../../../services/comment/comment.types";
 
 export class CreateCommentDto implements CommentInput {
   @ApiProperty({ maxLength: 2000 })

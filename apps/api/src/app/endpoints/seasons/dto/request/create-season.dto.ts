@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
+import { SeasonInput } from "@services/season/season.types";
 import { IsInt, IsString, IsUUID, MaxLength, Min } from "class-validator";
-import { SeasonInput } from "../../../../../services/season/season.types";
 
 export class CreateSeasonDto implements SeasonInput {
   @ApiProperty({ minimum: 1 })

@@ -1,16 +1,15 @@
+import { Logged } from "@decorators/logged.decorator";
+import { Comment } from "@models/comment.model";
 import { Injectable } from "@nestjs/common";
-import { Logged } from "../decorators/logged.decorator";
-import { Comment } from "../models/comment.model";
-import { CommentWithAuthor } from "../services/comment/comment.types";
-import { CommentSortMode } from "../services/comment/utils/comment-sort.const";
-import {
-  CommentSubject,
-  countersSubjectOf,
-  subjectWhere,
-} from "../services/comment/utils/comment-subject.const";
-import commentQuery from "../services/comment/utils/comment.query";
-import { PrismaService } from "../services/prisma/prisma.service";
+import { Prisma } from "@prisma/client";
+import { CommentSubject, CommentWithAuthor } from "@services/comment/comment.types";
+import { CountersSubject } from "@services/engagement/engagement.types";
+import { PrismaService } from "@services/prisma/prisma.service";
 import { EngagementCountersRepository } from "./engagement-counters.repository";
+import commentQuery from "./queries/comment.query";
+
+const countersSubjectOf = (subject: CommentSubject): CountersSubject =>
+  "titleId" in subject ? { titleId: subject.titleId } : { commentId: subject.parentId };
 
 @Injectable()
 export class CommentRepository {
@@ -20,43 +19,35 @@ export class CommentRepository {
   ) {}
 
   @Logged()
-  async titleExists(titleId: string): Promise<boolean> {
-    const title = await this.prisma.title.findUnique({
-      where: { id: titleId },
-      select: { id: true },
-    });
-    return title !== null;
-  }
-
-  @Logged()
   async countFor(subject: CommentSubject): Promise<number> {
-    return this.prisma.comment.count({ where: subjectWhere(subject) });
+    return this.prisma.comment.count({ where: commentQuery.forSubject(subject) });
   }
 
   @Logged()
-  async findRootIds(
+  async findRootIdsByDate(
     subject: CommentSubject,
-    sort: CommentSortMode,
-    page: number,
-    limit: number,
+    order: Prisma.SortOrder,
+    { page, limit }: { page: number; limit: number },
   ): Promise<string[]> {
-    const skip = (page - 1) * limit;
-
-    if (sort === "hottest") {
-      const rows = await this.prisma.$queryRaw<{ id: string }[]>(
-        commentQuery.hottestRootIds(subject, limit, skip),
-      );
-      return rows.map((row) => row.id);
-    }
-
     const roots = await this.prisma.comment.findMany({
-      where: subjectWhere(subject),
-      orderBy: commentQuery.rootOrder(sort),
-      skip,
+      where: commentQuery.forSubject(subject),
+      orderBy: commentQuery.byDate(order),
+      skip: (page - 1) * limit,
       take: limit,
       select: { id: true },
     });
     return roots.map((root) => root.id);
+  }
+
+  @Logged()
+  async findHottestRootIds(
+    subject: CommentSubject,
+    { page, limit }: { page: number; limit: number },
+  ): Promise<string[]> {
+    const rows = await this.prisma.$queryRaw<{ id: string }[]>(
+      commentQuery.hottestRootIds(subject, limit, (page - 1) * limit),
+    );
+    return rows.map((row) => row.id);
   }
 
   @Logged()
@@ -74,13 +65,14 @@ export class CommentRepository {
   @Logged()
   async findReplyPreviews(
     rootIds: string[],
+    perRoot: number,
     viewerId?: string,
     titleId?: string,
   ): Promise<CommentWithAuthor[]> {
     if (rootIds.length === 0) return [];
 
     const rows = await this.prisma.$queryRaw<{ id: string }[]>(
-      commentQuery.replyPreviewIds(rootIds),
+      commentQuery.replyPreviewIds(rootIds, perRoot),
     );
 
     if (rows.length === 0) return [];
@@ -99,7 +91,7 @@ export class CommentRepository {
     viewerId?: string,
     titleId?: string,
   ): Promise<{ rows: CommentWithAuthor[]; totalCount: number }> {
-    const where = subjectWhere(parent);
+    const where = commentQuery.forSubject(parent);
 
     const [rows, totalCount] = (await Promise.all([
       this.prisma.comment.findMany({

@@ -1,8 +1,8 @@
+import { OmdbConfig, OmdbConfigName } from "@config/omdb.config";
+import { Logged } from "@decorators/logged.decorator";
 import { Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Gauge, Histogram } from "prom-client";
-import { OmdbConfig, OmdbConfigName } from "../../config/omdb.config";
-import { Logged } from "../../decorators/logged.decorator";
 
 export interface OmdbTitle {
   imdbID?: string;

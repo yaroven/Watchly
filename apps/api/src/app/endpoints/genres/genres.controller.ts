@@ -1,3 +1,14 @@
+import { Paginated, PaginatedResponseOf } from "@app/dto/paginated-response-of.util";
+import { GenreTranslationDto } from "@app/dto/request/translation.dto";
+import { GenreTranslationResponseDto } from "@app/dto/response/translation-response.dto";
+import { type Locale, TRANSLATION_LOCALES, type TranslationLocale } from "@common/locale.const";
+import { Filter, Sorting } from "@common/pagination/pagination.types";
+import { TranslationLocalePipe } from "@common/utils/translation-locale.pipe";
+import { VaryAcceptLanguageInterceptor } from "@common/utils/vary-accept-language.interceptor";
+import { FilteringParams } from "@decorators/filtering-params.decorator";
+import { RequestLocale } from "@decorators/request-locale.decorator";
+import { AdminOnly } from "@decorators/roles.decorator";
+import { SortingParams } from "@decorators/sorting-params.decorator";
 import {
   Body,
   Controller,
@@ -27,23 +38,8 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
-import {
-  type Locale,
-  TRANSLATION_LOCALES,
-  type TranslationLocale,
-} from "../../../common/locale.const";
-import { Filter, Sorting } from "../../../common/pagination/pagination.types";
-import { TranslationLocalePipe } from "../../../common/utils/translation-locale.pipe";
-import { VaryAcceptLanguageInterceptor } from "../../../common/utils/vary-accept-language.interceptor";
-import { FilteringParams } from "../../../decorators/filtering-params.decorator";
-import { RequestLocale } from "../../../decorators/request-locale.decorator";
-import { AdminOnly } from "../../../decorators/roles.decorator";
-import { SortingParams } from "../../../decorators/sorting-params.decorator";
-import { GenreService } from "../../../services/genre/genre.service";
-import { GenreExistsPipe } from "../../../services/genre/utils/genre-exists.pipe";
-import { Paginated, PaginatedResponseOf } from "../../dto/paginated-response-of.util";
-import { GenreTranslationDto } from "../../dto/request/translation.dto";
-import { GenreTranslationResponseDto } from "../../dto/response/translation-response.dto";
+import { GenreService } from "@services/genre/genre.service";
+import { GenreExistsPipe } from "@services/genre/utils/genre-exists.pipe";
 import { CreateGenreDto } from "./dto/request/create-genre.dto";
 import { GetAllGenreDto } from "./dto/request/get-all-genre.dto";
 import { UpdateGenreDto } from "./dto/request/update-genre.dto";

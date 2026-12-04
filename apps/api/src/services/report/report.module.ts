@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { ReportRepository } from "../../repositories/report.repository";
+import { ReportRepository } from "@repositories/report.repository";
 import { PrismaModule } from "../prisma/prisma.module";
 import { ReportService } from "./report.service";
 

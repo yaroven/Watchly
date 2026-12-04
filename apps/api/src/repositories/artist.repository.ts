@@ -1,17 +1,23 @@
+import { paginate } from "@common/pagination/paginate.util";
+import { Filter, PageQuery, Sorting } from "@common/pagination/pagination.types";
+import { buildOrderBy, buildWhere } from "@common/pagination/prisma-query.util";
+import findMissingIds from "@common/utils/find-missing-ids.util";
+import { Logged } from "@decorators/logged.decorator";
+import { Artist } from "@models/artist.model";
+import { FilmographyCredit } from "@models/filmography-credit.model";
 import { Injectable } from "@nestjs/common";
 import { Prisma, Artist as PrismaArtist } from "@prisma/client";
-import { paginate } from "../common/pagination/paginate.util";
-import { Filter, PageQuery, Sorting } from "../common/pagination/pagination.types";
-import { buildOrderBy, buildWhere } from "../common/pagination/prisma-query.util";
-import { Logged } from "../decorators/logged.decorator";
-import { Artist } from "../models/artist.model";
-import { FilmographyCredit } from "../models/filmography-credit.model";
-import { ArtistInput } from "../services/artist/artist.types";
-import { PrismaService } from "../services/prisma/prisma.service";
+import { ArtistInput } from "@services/artist/artist.types";
+import { PrismaService } from "@services/prisma/prisma.service";
 
 @Injectable()
 export class ArtistRepository {
   constructor(private readonly prisma: PrismaService) {}
+
+  @Logged()
+  async findMissing(ids: string[] | undefined): Promise<string[]> {
+    return findMissingIds(this.prisma.artist, ids);
+  }
 
   @Logged()
   async create(data: ArtistInput): Promise<Artist> {

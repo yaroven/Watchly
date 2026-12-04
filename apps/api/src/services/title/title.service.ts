@@ -1,25 +1,35 @@
+import { Locale, TranslationLocale } from "@common/locale.const";
+import { Filter, PageQuery, Sorting } from "@common/pagination/pagination.types";
+import { NameDescriptionTranslation, TranslationView } from "@common/translation.types";
+import assertReferenced from "@common/utils/assert-referenced.util";
+import { settleAll } from "@common/utils/settle-all-or-throw.util";
+import { Logged } from "@decorators/logged.decorator";
+import { Title } from "@models/title.model";
 import { Injectable, NotFoundException } from "@nestjs/common";
-import { Locale, TranslationLocale } from "../../common/locale.const";
-import { Filter, PageQuery, Sorting } from "../../common/pagination/pagination.types";
-import { NameDescriptionTranslation, TranslationView } from "../../common/translation.types";
-import { settleAll } from "../../common/utils/settle-all-or-throw.util";
-import { Logged } from "../../decorators/logged.decorator";
-import { Title } from "../../models/title.model";
-import { TitleRepository } from "../../repositories/title.repository";
+import { TitleRepository } from "@repositories/title.repository";
+import { GenreService } from "../genre/genre.service";
 import { ImageService } from "../image/image.service";
 import { VideoService } from "../video/video.service";
-import { CardTitleView, TitleInput } from "./title.types";
+import { TitleInput } from "./title.types";
 
 @Injectable()
 export class TitleService {
   constructor(
     private readonly titles: TitleRepository,
+    private readonly genreService: GenreService,
     private readonly imageService: ImageService,
     private readonly videoService: VideoService,
   ) {}
 
   @Logged()
+  async exists(id: string): Promise<boolean> {
+    return this.titles.exists(id);
+  }
+
+  @Logged()
   async create(data: TitleInput): Promise<Title> {
+    assertReferenced(await this.genreService.findMissing(data.genreIds), "Genres");
+
     return this.titles.create(data);
   }
 
@@ -40,16 +50,11 @@ export class TitleService {
   }
 
   @Logged()
-  async findManyByIds(
-    titleIds: string[],
-    viewerId: string | null,
-    locale: Locale,
-  ): Promise<CardTitleView[]> {
-    return this.titles.findManyByIds(titleIds, viewerId, locale);
-  }
-
-  @Logged()
   async update(id: string, data: TitleInput, viewerId?: string): Promise<Title> {
+    if (!(await this.titles.exists(id)))
+      throw new NotFoundException(`Title with id ${id} not found`);
+    assertReferenced(await this.genreService.findMissing(data.genreIds), "Genres");
+
     return this.titles.update(id, data, viewerId);
   }
 
@@ -71,7 +76,7 @@ export class TitleService {
       (run) => run(),
     );
 
-    return deleted;
+    return deleted.withoutPoster();
   }
 
   @Logged()

@@ -1,8 +1,8 @@
+import { User } from "@models/user.model";
 import { Test } from "@nestjs/testing";
 import { Role } from "@prisma/client";
-import { User } from "../../../models/user.model";
-import { ImageService } from "../../../services/image/image.service";
-import { UserService } from "../../../services/user/user.service";
+import { ImageService } from "@services/image/image.service";
+import { UserService } from "@services/user/user.service";
 import { UsersService } from "./users.service";
 
 const userRow = (id: string, avatarKey: string | null) =>

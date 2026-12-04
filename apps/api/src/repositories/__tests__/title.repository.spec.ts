@@ -1,9 +1,8 @@
-import { BadRequestException, NotFoundException } from "@nestjs/common";
+import { FilterRule } from "@common/pagination/filter-rule.enum";
 import { Test, TestingModule } from "@nestjs/testing";
 import { AgeRating, ReactionType, TitleType } from "@prisma/client";
-import { FilterRule } from "../../common/pagination/filter-rule.enum";
-import { PrismaService } from "../../services/prisma/prisma.service";
-import { S3Service } from "../../services/s3/s3.service";
+import { PrismaService } from "@services/prisma/prisma.service";
+import { S3Service } from "@services/s3/s3.service";
 import { TitleRepository } from "../title.repository";
 
 describe("TitleRepository", () => {
@@ -94,16 +93,7 @@ describe("TitleRepository", () => {
   });
 
   describe("create", () => {
-    it("should refuse unknown genres before creating anything", async () => {
-      (prismaServiceMock.genre.findMany as jest.Mock).mockResolvedValue([{ id: "drama" }]);
-
-      const action = service.create({ name: "Title", genreIds: ["drama", "nope"] } as never);
-
-      await expect(action).rejects.toThrow("Genres not found: nope");
-      expect(prismaServiceMock.title.create).not.toHaveBeenCalled();
-    });
-
-    it("should state the viewer's engagement rather than reporting it unknown", async () => {
+    it("should answer the new title with nothing counted and no viewer, since a write names none", async () => {
       (prismaServiceMock.title.create as jest.Mock).mockResolvedValue({
         id: "title-1",
         genres: [],
@@ -111,7 +101,7 @@ describe("TitleRepository", () => {
 
       const result = await service.create({ name: "Title", genreIds: [] } as never);
 
-      expect(result.engagement.viewer).toEqual({ score: null, reaction: null, inWatchlist: false });
+      expect(result.engagement).toMatchObject({ ratingCount: 0, likes: 0, viewer: null });
     });
 
     describe("should return the created title with no poster", () => {
@@ -402,16 +392,6 @@ describe("TitleRepository", () => {
       expect(result?.engagement.viewer).toMatchObject({ reaction: ReactionType.LIKE });
     });
 
-    it("should read cards without the viewer's vote, since no card shows one", async () => {
-      (prismaServiceMock.title.findMany as jest.Mock).mockResolvedValue([
-        { ...titleRow, ratings: [{ score: 6 }], watchlistEntries: [{ id: "w-1" }] },
-      ]);
-
-      const [card] = await service.findManyByIds(["title-1"], "viewer-1", "en");
-
-      expect(card.engagement.viewer).toEqual({ score: 6, inWatchlist: true });
-    });
-
     it("should answer null, not an empty viewer block, when there is no viewer", async () => {
       (prismaServiceMock.title.findUnique as jest.Mock).mockResolvedValue(titleRow);
 
@@ -498,38 +478,6 @@ describe("TitleRepository", () => {
   });
 
   describe("update", () => {
-    describe("should throw NotFoundException", () => {
-      it("if the title does not exist", async () => {
-        (prismaServiceMock.title.findUnique as jest.Mock).mockResolvedValue(null);
-
-        const action = service.update("non-existent", { name: "New Name" } as any);
-
-        await expect(action).rejects.toThrow(NotFoundException);
-      });
-    });
-
-    describe("should throw BadRequestException", () => {
-      it("naming the genres that do not exist, before writing anything", async () => {
-        (prismaServiceMock.title.findUnique as jest.Mock).mockResolvedValue({ id: "title-1" });
-        (prismaServiceMock.genre.findMany as jest.Mock).mockResolvedValue([{ id: "drama" }]);
-
-        const action = service.update("title-1", { genreIds: ["drama", "nope"] } as any);
-
-        await expect(action).rejects.toThrow(BadRequestException);
-        await expect(action).rejects.toThrow("Genres not found: nope");
-        expect(prismaServiceMock.title.update).not.toHaveBeenCalled();
-      });
-    });
-
-    it("should report a missing title as not found even when its genres are bad too", async () => {
-      (prismaServiceMock.title.findUnique as jest.Mock).mockResolvedValue(null);
-      (prismaServiceMock.genre.findMany as jest.Mock).mockResolvedValue([]);
-
-      const action = service.update("non-existent", { genreIds: ["nope"] } as any);
-
-      await expect(action).rejects.toThrow(NotFoundException);
-    });
-
     describe("should update the title without a presigned url check", () => {
       it("if updating without a poster url", async () => {
         const title = { id: "title-1", name: "Old Name", genres: [] };
@@ -615,7 +563,7 @@ describe("TitleRepository", () => {
   });
 
   describe("delete", () => {
-    it("should let the database take the dependents and answer the row without engagement", async () => {
+    it("should let the database take the dependents and answer the deleted row as it was", async () => {
       const TITLE = {
         id: "title-1",
         type: TitleType.SERIES,
@@ -630,7 +578,13 @@ describe("TitleRepository", () => {
         where: { id: "title-1" },
         include: { genres: true },
       });
-      expect(view).toMatchObject({ id: TITLE.id, type: TITLE.type, genres: [], posterKey: null });
+      expect(view).toMatchObject({
+        id: TITLE.id,
+        type: TITLE.type,
+        genres: [],
+        posterKey: TITLE.posterKey,
+        engagement: { likes: 0, viewer: null },
+      });
     });
   });
   describe("localized content", () => {
@@ -705,20 +659,6 @@ describe("TitleRepository", () => {
         name: "Spirited Away",
         content: { locale: "en", fallback: false },
       });
-    });
-
-    it("should serve the watchlist's cards by the same rules", async () => {
-      (prismaServiceMock.title.findMany as jest.Mock).mockResolvedValue([
-        { ...englishRow, translations: [ukrainian] },
-        { ...englishRow, id: "title-2", name: "Akira", translations: [] },
-      ]);
-
-      const cards = await service.findManyByIds(["title-1", "title-2"], "viewer-1", "uk");
-
-      expect(cards.map((card) => [card.name, card.content.fallback])).toEqual([
-        ["Віднесені привидами", false],
-        ["Akira", true],
-      ]);
     });
 
     it("should answer an update in English even for a translated title", async () => {

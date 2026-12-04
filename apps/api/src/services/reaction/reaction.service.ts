@@ -1,12 +1,13 @@
+import { Logged } from "@decorators/logged.decorator";
 import { Injectable } from "@nestjs/common";
 import { ReactionType } from "@prisma/client";
-import { Logged } from "../../decorators/logged.decorator";
-import { EngagementCountersRepository } from "../../repositories/engagement-counters.repository";
-import { ReactionRepository } from "../../repositories/reaction.repository";
+import { EngagementCountersRepository } from "@repositories/engagement-counters.repository";
+import { ReactionRepository } from "@repositories/reaction.repository";
 import { EngagementCounts } from "../engagement/engagement.types";
 import { ReactionFlushScheduler } from "../queues/reaction-flush/reaction-flush-scheduler.service";
 import { RedisUnavailableError } from "../redis/redis.error";
-import { ReactionTarget, subjectNotFound } from "./utils/reaction-target.const";
+import { ReactionTarget } from "./reaction.types";
+import { subjectNotFound } from "./utils/reaction-target.util";
 import { Vote, withVoteDelta } from "./utils/vote.util";
 
 export type ReactionResult = EngagementCounts & { myReaction: Vote };

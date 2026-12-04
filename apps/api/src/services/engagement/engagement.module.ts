@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { EngagementCountersRepository } from "../../repositories/engagement-counters.repository";
+import { EngagementCountersRepository } from "@repositories/engagement-counters.repository";
 import { PrismaModule } from "../prisma/prisma.module";
 
 @Module({

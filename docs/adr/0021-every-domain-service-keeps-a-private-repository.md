@@ -15,10 +15,11 @@ methods as the Prisma calls they guard, so a spec of the rule had to mock the qu
 
 Every domain service under `src/services/` is split the way ADR-0020 split the four:
 
-- `XRepository` in `src/repositories/` holds everything that talks to Prisma: reads, writes, transactions, the
-  existence and uniqueness checks a write needs, the `P2002` it decodes. It answers rows, models or `null`. The status
-  codes it throws are the ones only the query can know: a `P2002` or an `assertReferenced` miss as 400, and the 404 that
-  the read closing an engagement transaction throws to roll the write back. A file owner's `delete` is plain: the
+- `XRepository` in `src/repositories/` holds everything that talks to Prisma: reads, writes,
+  transactions, the `P2002` it decodes. It answers rows, models, `null`, or what a caller asks to check (`exists`,
+  `findMissing`). The only status code it throws is the one only the query can know: a `P2002` as 400. A missing row
+  comes back as `null` and the service answers 404. Whether another domain's rows exist is asked
+  of that domain's service, not checked by a second repository reading its table. A file owner's `delete` is plain: the
   service reads what the row owns first, answers 404 when there is no row, and removes the files after the
   repository's `delete`.
 - `XService` holds the rule — which status a missing row answers, what a password is hashed with, how a delta is
@@ -31,8 +32,9 @@ comment repository, the reaction service and the recount processor all need it. 
 `EngagementCounters`; the transaction client it takes defaults to the base client, so only a caller already inside a
 transaction passes one.
 
-The existence pipes and `assert*Exists` utils, `ReactionReconciler`'s bulk comparison and the processors stay outside
-it: they are mechanics shared across domains or across the worker, not one domain's data access.
+The existence pipes and `assert*Exists` utils and the processors stay outside it; `ReactionReconciler` keeps its
+comparison but reads through `EngagementCountersRepository`. They stay outside because they are mechanics shared
+across domains or across the worker, not one domain's data access.
 
 ## Consequences
 

@@ -1,10 +1,10 @@
+import { JwtConfig, JwtConfigName } from "@config/jwt.config";
+import { Auth } from "@decorators/auth.decorator";
+import { CurrentUserId } from "@decorators/current-user-id.decorator";
 import { Body, Controller, Get, Post, Req, Res, UnauthorizedException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { AuthTokens } from "@services/auth/auth.service";
 import type { Request, Response } from "express";
-import { JwtConfig, JwtConfigName } from "../../../config/jwt.config";
-import { Auth } from "../../../decorators/auth.decorator";
-import { CurrentUserId } from "../../../decorators/current-user-id.decorator";
-import { AuthTokens } from "../../../services/auth/auth.service";
 import { UserResponseDto } from "../users/dto/response/user-response.dto";
 import { AuthEndpointService } from "./auth-endpoint.service";
 import { LoginRequestDto } from "./dto/request/login.dto";

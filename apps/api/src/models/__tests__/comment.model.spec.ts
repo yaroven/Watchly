@@ -1,5 +1,5 @@
 import { Role } from "@prisma/client";
-import { CommentWithAuthor } from "../../services/comment/comment.types";
+import { CommentWithAuthor } from "@services/comment/comment.types";
 import { Actor } from "../actor.model";
 import { Comment } from "../comment.model";
 

@@ -1,8 +1,8 @@
+import { OptionalJwtAuthGuard } from "@guards/optional-jwt-auth.guard";
 import { ExecutionContext, INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
+import { FeatureFlagService } from "@services/feature-flag/feature-flag.service";
 import request from "supertest";
-import { OptionalJwtAuthGuard } from "../../../guards/optional-jwt-auth.guard";
-import { FeatureFlagService } from "../../../services/feature-flag/feature-flag.service";
 import { FeatureFlagsController } from "./feature-flags.controller";
 
 describe("FeatureFlagsController", () => {

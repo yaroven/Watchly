@@ -1,7 +1,8 @@
 import { NotFoundException } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
-import { SeasonRepository } from "../../repositories/season.repository";
+import { SeasonRepository } from "@repositories/season.repository";
 import { ImageService } from "../image/image.service";
+import { TitleService } from "../title/title.service";
 import { VideoService } from "../video/video.service";
 import { SeasonService } from "./season.service";
 
@@ -15,14 +16,23 @@ describe("SeasonService", () => {
   };
 
   let service: SeasonService;
-  let seasons: { findAssets: jest.Mock; delete: jest.Mock };
+  let seasons: {
+    create: jest.Mock;
+    update: jest.Mock;
+    findAssets: jest.Mock;
+    delete: jest.Mock;
+  };
+  let titles: { exists: jest.Mock };
   let images: { deleteStoredImage: jest.Mock };
   let videos: { removeSeasonVideos: jest.Mock };
   let calls: string[];
 
   beforeEach(async () => {
     calls = [];
+    titles = { exists: jest.fn().mockResolvedValue(true) };
     seasons = {
+      create: jest.fn().mockResolvedValue(view),
+      update: jest.fn().mockResolvedValue(view),
       findAssets: jest.fn().mockImplementation(() => {
         calls.push("read");
         return Promise.resolve(stored);
@@ -49,6 +59,7 @@ describe("SeasonService", () => {
       providers: [
         SeasonService,
         { provide: SeasonRepository, useValue: seasons },
+        { provide: TitleService, useValue: titles },
         { provide: ImageService, useValue: images },
         { provide: VideoService, useValue: videos },
       ],
@@ -81,5 +92,29 @@ describe("SeasonService", () => {
     expect(seasons.delete).not.toHaveBeenCalled();
     expect(videos.removeSeasonVideos).not.toHaveBeenCalled();
     expect(images.deleteStoredImage).not.toHaveBeenCalled();
+  });
+
+  describe("the title a season hangs off", () => {
+    const data = { titleId: "gone", number: 1 } as never;
+
+    it("should answer 404 on create when the title does not exist, before writing", async () => {
+      titles.exists.mockResolvedValue(false);
+
+      await expect(service.create(data)).rejects.toThrow(NotFoundException);
+      expect(titles.exists).toHaveBeenCalledWith("gone");
+      expect(seasons.create).not.toHaveBeenCalled();
+    });
+
+    it("should answer 404 on a move to a title that does not exist, before writing", async () => {
+      titles.exists.mockResolvedValue(false);
+
+      await expect(service.update("s-1", data)).rejects.toThrow(NotFoundException);
+      expect(seasons.update).not.toHaveBeenCalled();
+    });
+
+    it("should write once the title is there", async () => {
+      await expect(service.create(data)).resolves.toBe(view);
+      expect(seasons.create).toHaveBeenCalledWith(data);
+    });
   });
 });

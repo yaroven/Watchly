@@ -1,5 +1,5 @@
 import { Test } from "@nestjs/testing";
-import { PrismaService } from "../../services/prisma/prisma.service";
+import { PrismaService } from "@services/prisma/prisma.service";
 import { ReportRepository } from "../report.repository";
 
 describe("ReportRepository", () => {
@@ -39,12 +39,5 @@ describe("ReportRepository", () => {
 
     const [[call]] = prisma.report.upsert.mock.calls as [[{ update: { reason?: string } }]];
     expect(call.update).toEqual({ reason: "abuse" });
-  });
-
-  it("says whether the comment still exists", async () => {
-    await expect(repository.commentExists(commentId)).resolves.toBe(true);
-
-    prisma.comment.findUnique.mockResolvedValue(null);
-    await expect(repository.commentExists(commentId)).resolves.toBe(false);
   });
 });

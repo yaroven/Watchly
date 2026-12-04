@@ -1,10 +1,9 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { Logged } from "@decorators/logged.decorator";
+import { Injectable } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
-import { Logged } from "../decorators/logged.decorator";
-import { PrismaService } from "../services/prisma/prisma.service";
-import { titleEngagementViewFromRelations } from "../services/title/title-engagement.mapper";
-import { TitleEngagementView } from "../services/title/title-engagement.types";
-import titleQuery, { EngagementRelations } from "../services/title/utils/title.query";
+import { PrismaService } from "@services/prisma/prisma.service";
+import { EngagementRelations } from "@services/title/title.types";
+import titleQuery from "./queries/title.query";
 
 type EngagementClient = Pick<
   PrismaService,
@@ -16,7 +15,7 @@ export class TitleEngagementRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   @Logged()
-  async rate(titleId: string, userId: string, score: number): Promise<TitleEngagementView> {
+  async rate(titleId: string, userId: string, score: number): Promise<EngagementRelations | null> {
     return this.prisma.$transaction(async (tx) => {
       await tx.titleRating.upsert({
         where: { titleId_userId: { titleId, userId } },
@@ -30,18 +29,21 @@ export class TitleEngagementRepository {
   }
 
   @Logged()
-  async removeRating(titleId: string, userId: string): Promise<TitleEngagementView | null> {
+  async removeRating(
+    titleId: string,
+    userId: string,
+  ): Promise<{ removed: boolean; rows: EngagementRelations | null }> {
     return this.prisma.$transaction(async (tx) => {
       const deleted = await tx.titleRating.deleteMany({ where: { titleId, userId } });
-      if (deleted.count === 0) return null;
+      if (deleted.count === 0) return { removed: false, rows: null };
 
       await this.recomputeRatingCounts(tx, titleId);
-      return this.readEngagement(tx, titleId, userId);
+      return { removed: true, rows: await this.readEngagement(tx, titleId, userId) };
     });
   }
 
   @Logged()
-  async addToWatchlist(titleId: string, userId: string): Promise<TitleEngagementView> {
+  async addToWatchlist(titleId: string, userId: string): Promise<EngagementRelations | null> {
     return this.prisma.$transaction(async (tx) => {
       await tx.watchlistItem.upsert({
         where: { userId_titleId: { userId, titleId } },
@@ -55,7 +57,7 @@ export class TitleEngagementRepository {
   }
 
   @Logged()
-  async removeFromWatchlist(titleId: string, userId: string): Promise<TitleEngagementView> {
+  async removeFromWatchlist(titleId: string, userId: string): Promise<EngagementRelations | null> {
     return this.prisma.$transaction(async (tx) => {
       await tx.watchlistItem.deleteMany({ where: { userId, titleId } });
       await this.recomputeWatchlistCounts(tx, titleId);
@@ -64,7 +66,10 @@ export class TitleEngagementRepository {
   }
 
   @Logged()
-  async getEngagement(titleId: string, viewerId: string | null): Promise<TitleEngagementView> {
+  async getEngagement(
+    titleId: string,
+    viewerId: string | null,
+  ): Promise<EngagementRelations | null> {
     return this.readEngagement(this.prisma, titleId, viewerId);
   }
 
@@ -73,15 +78,11 @@ export class TitleEngagementRepository {
     client: EngagementClient,
     titleId: string,
     viewerId: string | null,
-  ): Promise<TitleEngagementView> {
-    const rows = (await client.title.findUnique({
+  ): Promise<EngagementRelations | null> {
+    return client.title.findUnique({
       where: { id: titleId },
       select: titleQuery.engagementOnly(viewerId),
-    })) as EngagementRelations | null;
-
-    if (!rows) throw new NotFoundException(`Title with id ${titleId} not found`);
-
-    return titleEngagementViewFromRelations(rows, viewerId);
+    });
   }
 
   @Logged()

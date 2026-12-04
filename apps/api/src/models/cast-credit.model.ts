@@ -1,8 +1,8 @@
+import { Locale } from "@common/locale.const";
+import { ContentLocaleView, localize } from "@common/utils/localize.util";
 import { Artist as PrismaArtist, CastCredit as PrismaCastCredit } from "@prisma/client";
-import { Locale } from "../common/locale.const";
-import { ContentLocaleView, localize } from "../common/utils/localize.util";
-import type { CharacterTranslations } from "../services/title-cast/title-cast.types";
-import { readCharacterTranslations } from "../services/title-cast/utils/character-translations.util";
+import type { CharacterTranslations } from "@services/title-cast/title-cast.types";
+import { readCharacterTranslations } from "@services/title-cast/utils/character-translations.util";
 import { Artist } from "./artist.model";
 
 export class CastCredit {

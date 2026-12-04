@@ -1,8 +1,8 @@
+import { Season } from "@models/season.model";
 import { Test } from "@nestjs/testing";
-import { Season } from "../../../models/season.model";
-import { ImageService } from "../../../services/image/image.service";
-import { SeasonService } from "../../../services/season/season.service";
-import { SeasonWithTranslations } from "../../../services/season/season.types";
+import { ImageService } from "@services/image/image.service";
+import { SeasonService } from "@services/season/season.service";
+import { SeasonWithTranslations } from "@services/season/season.types";
 import { SeasonsService } from "./seasons.service";
 
 describe("SeasonsService", () => {

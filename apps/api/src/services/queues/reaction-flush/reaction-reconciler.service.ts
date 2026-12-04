@@ -1,20 +1,14 @@
+import { Logged } from "@decorators/logged.decorator";
 import { Injectable, Logger } from "@nestjs/common";
-import { Logged } from "../../../decorators/logged.decorator";
-import { EngagementCountersRepository } from "../../../repositories/engagement-counters.repository";
-import { ReactionCounter } from "../../engagement/engagement.types";
+import { EngagementCountersRepository } from "@repositories/engagement-counters.repository";
+import { ReactionCounter } from "@services/engagement/engagement.types";
 import {
   counterOf,
   REACTION_COUNTERS,
   zeroCounters,
-} from "../../engagement/utils/engagement-counts.util";
-import { PrismaService } from "../../prisma/prisma.service";
-import { ReactionArc } from "../../reaction/enums/reaction-arc.enum";
-import {
-  arcKey,
-  REACTION_ARCS,
-  subjectIdsAfter,
-  targetOf,
-} from "../../reaction/utils/reaction-target.const";
+} from "@services/engagement/utils/engagement-counts.util";
+import { ReactionArc } from "@services/reaction/enums/reaction-arc.enum";
+import { REACTION_ARCS, targetOf } from "@services/reaction/utils/reaction-target.util";
 import { ReactionDriftService } from "./reaction-drift.service";
 
 export const RECONCILE_BATCH_SIZE = 1000;
@@ -29,7 +23,6 @@ export class ReactionReconciler {
   private readonly logger = new Logger(ReactionReconciler.name);
 
   constructor(
-    private readonly prisma: PrismaService,
     private readonly counters: EngagementCountersRepository,
     private readonly reactionDrift: ReactionDriftService,
   ) {}
@@ -47,7 +40,7 @@ export class ReactionReconciler {
     let after: string | undefined;
 
     for (;;) {
-      const subjectIds = await subjectIdsAfter(this.prisma, arc, after, RECONCILE_BATCH_SIZE);
+      const subjectIds = await this.counters.subjectIdsAfter(arc, after, RECONCILE_BATCH_SIZE);
       if (subjectIds.length === 0) break;
 
       drifted += await this.reconcileBatch(arc, subjectIds);
@@ -87,21 +80,14 @@ export class ReactionReconciler {
     arc: ReactionArc,
     subjectIds: string[],
   ): Promise<Map<string, Counts>> {
-    const key = arcKey(arc);
-    const grouped = await this.prisma.reaction.groupBy({
-      by: [key, "type"],
-      where: { [key]: { in: subjectIds } },
-      _count: { _all: true },
-    });
-
     const counts = new Map<string, Counts>();
 
-    for (const row of grouped) {
-      const subjectId = row[key];
-      if (!subjectId) continue;
-
+    for (const { subjectId, type, count } of await this.counters.countReactionsBySubject(
+      arc,
+      subjectIds,
+    )) {
       const current = counts.get(subjectId) ?? zeroCounters();
-      current[counterOf(row.type)] = row._count._all;
+      current[counterOf(type)] = count;
       counts.set(subjectId, current);
     }
 
@@ -110,27 +96,9 @@ export class ReactionReconciler {
 
   @Logged()
   private async storedCounts(arc: ReactionArc, subjectIds: string[]): Promise<Map<string, Counts>> {
-    const key = arcKey(arc);
-    const rows = await this.prisma.engagementCounters.findMany({
-      where: { [key]: { in: subjectIds } },
-    });
+    const rows = await this.counters.findStoredReactionCounts(arc, subjectIds);
 
-    const counts = new Map<string, Counts>();
-
-    for (const row of rows) {
-      const subjectId = row[key];
-      if (!subjectId) continue;
-
-      const current = zeroCounters();
-
-      for (const counter of REACTION_COUNTERS) {
-        current[counter] = row[counter];
-      }
-
-      counts.set(subjectId, current);
-    }
-
-    return counts;
+    return new Map(rows.map(({ subjectId, ...counts }) => [subjectId, counts]));
   }
 
   @Logged()

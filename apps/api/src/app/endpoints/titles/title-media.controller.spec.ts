@@ -1,16 +1,16 @@
+import { JwtAuthGuard } from "@guards/jwt-auth.guard";
+import { RolesGuard } from "@guards/roles.guard";
 import { ExecutionContext, INestApplication, NotFoundException } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
+import { ImageService } from "@services/image/image.service";
+import { PrismaService } from "@services/prisma/prisma.service";
+import { VideoType } from "@services/queues/video-transcoder/enums/video-type.enum";
+import { VideoTranscodeScheduler } from "@services/queues/video-transcoder/video-transcode-scheduler.service";
+import { TitleEngagementService } from "@services/title/title-engagement.service";
+import { TitleService } from "@services/title/title.service";
+import { TitleExistsPipe } from "@services/title/utils/title-exists.pipe";
+import { VideoService } from "@services/video/video.service";
 import request from "supertest";
-import { JwtAuthGuard } from "../../../guards/jwt-auth.guard";
-import { RolesGuard } from "../../../guards/roles.guard";
-import { ImageService } from "../../../services/image/image.service";
-import { PrismaService } from "../../../services/prisma/prisma.service";
-import { VideoType } from "../../../services/queues/video-transcoder/enums/video-type.enum";
-import { VideoTranscodeScheduler } from "../../../services/queues/video-transcoder/video-transcode-scheduler.service";
-import { TitleEngagementService } from "../../../services/title/title-engagement.service";
-import { TitleService } from "../../../services/title/title.service";
-import { TitleExistsPipe } from "../../../services/title/utils/title-exists.pipe";
-import { VideoService } from "../../../services/video/video.service";
 import { TitlesController } from "./titles.controller";
 import { TitlesService } from "./titles.service";
 

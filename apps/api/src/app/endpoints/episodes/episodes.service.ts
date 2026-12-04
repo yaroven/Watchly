@@ -1,15 +1,15 @@
+import { Locale, TranslationLocale } from "@common/locale.const";
+import { Filter, Sorting } from "@common/pagination/pagination.types";
+import { NameDescriptionTranslation, TranslationView } from "@common/translation.types";
+import { Logged } from "@decorators/logged.decorator";
+import { Episode } from "@models/episode.model";
 import { Injectable } from "@nestjs/common";
-import { Locale, TranslationLocale } from "../../../common/locale.const";
-import { Filter, Sorting } from "../../../common/pagination/pagination.types";
-import { NameDescriptionTranslation, TranslationView } from "../../../common/translation.types";
-import { Logged } from "../../../decorators/logged.decorator";
-import { Episode } from "../../../models/episode.model";
-import { EpisodeService } from "../../../services/episode/episode.service";
-import { EpisodeInput, EpisodeUpdate } from "../../../services/episode/episode.types";
-import { VideoType } from "../../../services/queues/video-transcoder/enums/video-type.enum";
-import { VideoTranscodeScheduler } from "../../../services/queues/video-transcoder/video-transcode-scheduler.service";
-import { MultipartUploadPart } from "../../../services/s3/multipart.constants";
-import { VideoService } from "../../../services/video/video.service";
+import { EpisodeService } from "@services/episode/episode.service";
+import { EpisodeInput, EpisodeUpdate } from "@services/episode/episode.types";
+import { VideoType } from "@services/queues/video-transcoder/enums/video-type.enum";
+import { VideoTranscodeScheduler } from "@services/queues/video-transcoder/video-transcode-scheduler.service";
+import { MultipartUploadPart } from "@services/s3/multipart.constants";
+import { VideoService } from "@services/video/video.service";
 
 @Injectable()
 export class EpisodesService {

@@ -1,14 +1,11 @@
+import { Logged } from "@decorators/logged.decorator";
 import { Injectable } from "@nestjs/common";
-import { Logged } from "../decorators/logged.decorator";
-import { EngagementCounts } from "../services/engagement/engagement.types";
-import { countsOf } from "../services/engagement/utils/engagement-counts.util";
-import { PrismaService } from "../services/prisma/prisma.service";
-import {
-  ReactionTarget,
-  reactionWhereUnique,
-  subjectWithCounters,
-} from "../services/reaction/utils/reaction-target.const";
-import { Vote } from "../services/reaction/utils/vote.util";
+import { EngagementCounts } from "@services/engagement/engagement.types";
+import { countsOf } from "@services/engagement/utils/engagement-counts.util";
+import { PrismaService } from "@services/prisma/prisma.service";
+import { ReactionTarget } from "@services/reaction/reaction.types";
+import { Vote } from "@services/reaction/utils/vote.util";
+import reactionQuery from "./queries/reaction.query";
 
 @Injectable()
 export class ReactionRepository {
@@ -16,14 +13,14 @@ export class ReactionRepository {
 
   @Logged()
   async findSubjectCounts(target: ReactionTarget): Promise<EngagementCounts | null> {
-    const subject = await subjectWithCounters(this.prisma, target);
+    const subject = await reactionQuery.subjectWithCounters(this.prisma, target);
     return subject ? countsOf(subject.counters) : null;
   }
 
   @Logged()
   async findVote(target: ReactionTarget, userId: string): Promise<Vote> {
     const row = await this.prisma.reaction.findUnique({
-      where: reactionWhereUnique(target, userId),
+      where: reactionQuery.whereUnique(target, userId),
       select: { type: true },
     });
 
@@ -36,7 +33,7 @@ export class ReactionRepository {
       await this.prisma.reaction.deleteMany({ where: { ...target, userId } });
     } else {
       await this.prisma.reaction.upsert({
-        where: reactionWhereUnique(target, userId),
+        where: reactionQuery.whereUnique(target, userId),
         create: { ...target, userId, type: vote },
         update: { type: vote },
       });

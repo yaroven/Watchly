@@ -1,9 +1,9 @@
+import { settleAll } from "@common/utils/settle-all-or-throw.util";
+import { Logged } from "@decorators/logged.decorator";
+import { VideoTranscodingProgress } from "@models/video-transcoding-progress.model";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { TranscodingStatus } from "@prisma/client";
-import { settleAll } from "../../common/utils/settle-all-or-throw.util";
-import { Logged } from "../../decorators/logged.decorator";
-import { VideoTranscodingProgress } from "../../models/video-transcoding-progress.model";
-import { VideoRepository } from "../../repositories/video.repository";
+import { VideoRepository } from "@repositories/video.repository";
 import { VideoType } from "../queues/video-transcoder/enums/video-type.enum";
 import { TranscodeAbortedError } from "../queues/video-transcoder/utils/transcode-aborted.error";
 import { VideoTranscodeScheduler } from "../queues/video-transcoder/video-transcode-scheduler.service";
@@ -123,7 +123,15 @@ export class VideoService {
 
   @Logged()
   async updateStatus(id: string, type: VideoType, status: TranscodingStatus): Promise<void> {
-    await this.videos.updateStatus(id, type, status);
+    if (type !== VideoType.EPISODE) {
+      await this.videos.setStatus({ titleId: id }, status);
+      return;
+    }
+
+    const episode = await this.videos.findEpisodeOwner(id);
+    if (!episode) return;
+
+    await this.videos.setStatus({ titleId: episode.season.titleId, episodeId: id }, status);
   }
 
   @Logged({ completedLevel: "debug" })

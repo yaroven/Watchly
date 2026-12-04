@@ -1,7 +1,7 @@
+import { FilterRule } from "@common/pagination/filter-rule.enum";
+import { Filter } from "@common/pagination/pagination.types";
 import { BadRequestException, createParamDecorator, ExecutionContext } from "@nestjs/common";
 import type { Request } from "express";
-import { FilterRule } from "../common/pagination/filter-rule.enum";
-import { Filter } from "../common/pagination/pagination.types";
 
 export const FilteringParams = (validParams: string[]) =>
   createParamDecorator((_data: unknown, ctx: ExecutionContext): Filter[] => {

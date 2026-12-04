@@ -1,15 +1,17 @@
+import { Logged } from "@decorators/logged.decorator";
+import { Actor } from "@models/actor.model";
+import { Comment } from "@models/comment.model";
 import {
   BadRequestException,
   ForbiddenException,
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { Logged } from "../../decorators/logged.decorator";
-import { Actor } from "../../models/actor.model";
-import { Comment } from "../../models/comment.model";
-import { CommentRepository } from "../../repositories/comment.repository";
-import { CommentInput, CommentPageQuery, CommentWithAuthor } from "./comment.types";
-import { CommentSubject, replySubject, titleSubject } from "./utils/comment-subject.const";
+import { CommentRepository } from "@repositories/comment.repository";
+import { CommentInput, CommentPageQuery, CommentSubject, CommentWithAuthor } from "./comment.types";
+import { CommentSortMode } from "./enums/comment-sort-mode.enum";
+import { replySubject, titleSubject } from "./utils/comment-subject.util";
+import { REPLY_PREVIEW_SIZE } from "./utils/comment.const";
 
 const titleOf = (subject: CommentSubject): string | undefined =>
   "titleId" in subject ? subject.titleId : undefined;
@@ -21,11 +23,11 @@ export class CommentService {
   @Logged()
   async findForSubject(
     subject: CommentSubject,
-    { page = 1, limit = 10, sort = "newest" }: CommentPageQuery,
+    { page = 1, limit = 10, sort = CommentSortMode.NEWEST }: CommentPageQuery,
     viewerId?: string,
   ): Promise<{ items: Comment[]; totalCount: number }> {
     const [rootIds, totalCount] = await Promise.all([
-      this.comments.findRootIds(subject, sort, page, limit),
+      this.findRootIds(subject, sort, { page, limit }),
       this.comments.countFor(subject),
     ]);
 
@@ -35,7 +37,7 @@ export class CommentService {
 
     const [roots, replies] = await Promise.all([
       this.comments.findManyByIds(rootIds, viewerId, titleId),
-      this.comments.findReplyPreviews(rootIds, viewerId, titleId),
+      this.comments.findReplyPreviews(rootIds, REPLY_PREVIEW_SIZE, viewerId, titleId),
     ]);
 
     const repliesByParent = new Map<string, Comment[]>();
@@ -52,6 +54,25 @@ export class CommentService {
       .map((root) => new Comment(root, repliesByParent.get(root.id) ?? []));
 
     return { items, totalCount };
+  }
+
+  private findRootIds(
+    subject: CommentSubject,
+    sort: CommentSortMode,
+    page: { page: number; limit: number },
+  ): Promise<string[]> {
+    switch (sort) {
+      case CommentSortMode.HOTTEST:
+        return this.comments.findHottestRootIds(subject, page);
+      case CommentSortMode.OLDEST:
+        return this.comments.findRootIdsByDate(subject, "asc", page);
+      case CommentSortMode.NEWEST:
+        return this.comments.findRootIdsByDate(subject, "desc", page);
+      default: {
+        const unhandled: never = sort;
+        throw new Error(`No root order for ${String(unhandled)}`);
+      }
+    }
   }
 
   @Logged()
@@ -108,12 +129,7 @@ export class CommentService {
     subject: CommentSubject,
     titleId: string,
   ): Promise<void> {
-    if ("titleId" in subject) {
-      if (!(await this.comments.titleExists(subject.titleId))) {
-        throw new NotFoundException(`Title with id ${subject.titleId} not found`);
-      }
-      return;
-    }
+    if ("titleId" in subject) return;
 
     const parent = await this.readComment(subject.parentId);
     if (!parent.acceptsReplies()) {

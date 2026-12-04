@@ -11,10 +11,10 @@ import {
 } from "@aws-sdk/client-s3";
 import { Upload } from "@aws-sdk/lib-storage";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { S3Config } from "@config/s3.config";
 import { ConfigService } from "@nestjs/config";
 import { Test } from "@nestjs/testing";
 import { Readable } from "stream";
-import { S3Config } from "../../config/s3.config";
 import BucketType from "./enums/bucket-type.enum";
 import { S3Service } from "./s3.service";
 

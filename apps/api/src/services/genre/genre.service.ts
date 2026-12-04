@@ -1,15 +1,20 @@
+import { BASE_LOCALE, Locale, TranslationLocale } from "@common/locale.const";
+import { Filter, PageQuery, Sorting } from "@common/pagination/pagination.types";
+import { NameTranslation, TranslationView } from "@common/translation.types";
+import { Logged } from "@decorators/logged.decorator";
+import { Genre } from "@models/genre.model";
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
-import { BASE_LOCALE, Locale, TranslationLocale } from "../../common/locale.const";
-import { Filter, PageQuery, Sorting } from "../../common/pagination/pagination.types";
-import { NameTranslation, TranslationView } from "../../common/translation.types";
-import { Logged } from "../../decorators/logged.decorator";
-import { Genre } from "../../models/genre.model";
-import { GenreRepository } from "../../repositories/genre.repository";
+import { GenreRepository } from "@repositories/genre.repository";
 import { GenreInput } from "./genre.types";
 
 @Injectable()
 export class GenreService {
   constructor(private readonly genres: GenreRepository) {}
+
+  @Logged()
+  async findMissing(ids: string[] | undefined): Promise<string[]> {
+    return this.genres.findMissing(ids);
+  }
 
   @Logged()
   async create(data: GenreInput): Promise<Genre> {

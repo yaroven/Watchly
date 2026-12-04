@@ -1,8 +1,8 @@
 import { Test } from "@nestjs/testing";
 import { ReactionType } from "@prisma/client";
-import { EngagementCountersRepository } from "../../../repositories/engagement-counters.repository";
-import { PrismaService } from "../../prisma/prisma.service";
-import { RedisService } from "../../redis/redis.service";
+import { EngagementCountersRepository } from "@repositories/engagement-counters.repository";
+import { PrismaService } from "@services/prisma/prisma.service";
+import { RedisService } from "@services/redis/redis.service";
 import { ReactionDriftService } from "./reaction-drift.service";
 import { RECONCILE_BATCH_SIZE, ReactionReconciler } from "./reaction-reconciler.service";
 
@@ -43,7 +43,7 @@ describe("ReactionReconciler", () => {
     reaction: { groupBy: jest.Mock };
     engagementCounters: { findMany: jest.Mock };
   };
-  let counters: { recomputeReactions: jest.Mock };
+  let counters: { recomputeReactions: jest.SpyInstance };
   let redis: { set: jest.Mock };
 
   let titleIds: string[];
@@ -76,14 +76,19 @@ describe("ReactionReconciler", () => {
         ),
       },
     };
-    counters = { recomputeReactions: jest.fn().mockResolvedValue(undefined) };
+    const repository = new EngagementCountersRepository(prisma as never);
+    counters = {
+      recomputeReactions: jest
+        .spyOn(repository, "recomputeReactions")
+        .mockResolvedValue({ likes: 0, dislikes: 0, commentCount: 0 }),
+    };
     redis = { set: jest.fn().mockResolvedValue("OK") };
 
     const moduleRef = await Test.createTestingModule({
       providers: [
         ReactionReconciler,
         { provide: PrismaService, useValue: prisma },
-        { provide: EngagementCountersRepository, useValue: counters },
+        { provide: EngagementCountersRepository, useValue: repository },
         ReactionDriftService,
         { provide: RedisService, useValue: redis },
       ],

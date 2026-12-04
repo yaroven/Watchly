@@ -1,22 +1,22 @@
+import { Locale, TranslationLocale } from "@common/locale.const";
+import { Filter, PageQuery, Sorting } from "@common/pagination/pagination.types";
+import { NameDescriptionTranslation, TranslationView } from "@common/translation.types";
+import { Logged } from "@decorators/logged.decorator";
+import { PublicTitle, Title } from "@models/title.model";
 import { Injectable } from "@nestjs/common";
-import { Locale, TranslationLocale } from "../../../common/locale.const";
-import { Filter, PageQuery, Sorting } from "../../../common/pagination/pagination.types";
-import { NameDescriptionTranslation, TranslationView } from "../../../common/translation.types";
-import { Logged } from "../../../decorators/logged.decorator";
-import { PublicTitle, Title } from "../../../models/title.model";
-import { ImageService } from "../../../services/image/image.service";
-import { VideoType } from "../../../services/queues/video-transcoder/enums/video-type.enum";
-import { VideoTranscodeScheduler } from "../../../services/queues/video-transcoder/video-transcode-scheduler.service";
-import { MultipartUploadPart } from "../../../services/s3/multipart.constants";
-import { VideoLocation } from "../../../services/s3/video-location";
-import { TitleEngagementService } from "../../../services/title/title-engagement.service";
+import { ImageService } from "@services/image/image.service";
+import { VideoType } from "@services/queues/video-transcoder/enums/video-type.enum";
+import { VideoTranscodeScheduler } from "@services/queues/video-transcoder/video-transcode-scheduler.service";
+import { MultipartUploadPart } from "@services/s3/multipart.constants";
+import { VideoLocation } from "@services/s3/video-location";
+import { TitleEngagementService } from "@services/title/title-engagement.service";
 import {
   TitleEngagementView,
   ViewerTitleEngagementView,
-} from "../../../services/title/title-engagement.types";
-import { TitleService } from "../../../services/title/title.service";
-import { TitleInput } from "../../../services/title/title.types";
-import { VideoService } from "../../../services/video/video.service";
+} from "@services/title/title-engagement.types";
+import { TitleService } from "@services/title/title.service";
+import { TitleInput } from "@services/title/title.types";
+import { VideoService } from "@services/video/video.service";
 
 export type TitleResponseView<V = ViewerTitleEngagementView> = PublicTitle<V>;
 

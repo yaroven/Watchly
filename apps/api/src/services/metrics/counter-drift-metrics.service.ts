@@ -1,6 +1,6 @@
+import { Logged } from "@decorators/logged.decorator";
 import { Injectable } from "@nestjs/common";
 import { Gauge } from "prom-client";
-import { Logged } from "../../decorators/logged.decorator";
 import {
   ReactionDrift,
   ReactionDriftService,

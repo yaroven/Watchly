@@ -1,6 +1,6 @@
+import { Logged } from "@decorators/logged.decorator";
 import { Injectable } from "@nestjs/common";
 import { Cron } from "@nestjs/schedule";
-import { Logged } from "../../../decorators/logged.decorator";
 import { ReactionReconciler } from "./reaction-reconciler.service";
 
 @Injectable()

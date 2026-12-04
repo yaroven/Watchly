@@ -1,6 +1,6 @@
+import { Actor } from "@models/actor.model";
 import { ExecutionContext, InternalServerErrorException, Logger } from "@nestjs/common";
 import { Role } from "@prisma/client";
-import { Actor } from "../models/actor.model";
 import {
   currentActorFactory,
   readCurrentUserId,

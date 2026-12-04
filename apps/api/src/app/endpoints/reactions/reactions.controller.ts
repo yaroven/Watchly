@@ -1,3 +1,6 @@
+import { Auth } from "@decorators/auth.decorator";
+import { CurrentUserId } from "@decorators/current-user-id.decorator";
+import { RequireFeature } from "@decorators/require-feature.decorator";
 import { Body, Controller, Delete, Param, ParseUUIDPipe, Put } from "@nestjs/common";
 import {
   ApiBadRequestResponse,
@@ -8,16 +11,10 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
-import { Auth } from "../../../decorators/auth.decorator";
-import { CurrentUserId } from "../../../decorators/current-user-id.decorator";
-import { RequireFeature } from "../../../decorators/require-feature.decorator";
-import { ReactionArc } from "../../../services/reaction/enums/reaction-arc.enum";
-import { ReactionService } from "../../../services/reaction/reaction.service";
-import { ReactableArcPipe } from "../../../services/reaction/utils/reactable-arc.pipe";
-import {
-  REACTABLE_SEGMENTS,
-  targetOf,
-} from "../../../services/reaction/utils/reaction-target.const";
+import { ReactionArc } from "@services/reaction/enums/reaction-arc.enum";
+import { ReactionService } from "@services/reaction/reaction.service";
+import { ReactableArcPipe } from "@services/reaction/utils/reactable-arc.pipe";
+import { REACTABLE_SEGMENTS, targetOf } from "@services/reaction/utils/reaction-target.util";
 import { ReactDto } from "./dto/request/react.dto";
 import { ReactionResultDto } from "./dto/response/reaction-result.dto";
 

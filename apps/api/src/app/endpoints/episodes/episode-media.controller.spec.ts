@@ -1,14 +1,14 @@
+import { JwtAuthGuard } from "@guards/jwt-auth.guard";
+import { RolesGuard } from "@guards/roles.guard";
 import { ExecutionContext, INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
+import { EpisodeService } from "@services/episode/episode.service";
+import { EpisodeExistsPipe } from "@services/episode/utils/episode-exists.pipe";
+import { PrismaService } from "@services/prisma/prisma.service";
+import { VideoType } from "@services/queues/video-transcoder/enums/video-type.enum";
+import { VideoTranscodeScheduler } from "@services/queues/video-transcoder/video-transcode-scheduler.service";
+import { VideoService } from "@services/video/video.service";
 import request from "supertest";
-import { JwtAuthGuard } from "../../../guards/jwt-auth.guard";
-import { RolesGuard } from "../../../guards/roles.guard";
-import { EpisodeService } from "../../../services/episode/episode.service";
-import { EpisodeExistsPipe } from "../../../services/episode/utils/episode-exists.pipe";
-import { PrismaService } from "../../../services/prisma/prisma.service";
-import { VideoType } from "../../../services/queues/video-transcoder/enums/video-type.enum";
-import { VideoTranscodeScheduler } from "../../../services/queues/video-transcoder/video-transcode-scheduler.service";
-import { VideoService } from "../../../services/video/video.service";
 import { EpisodesController } from "./episodes.controller";
 import { EpisodesService } from "./episodes.service";
 

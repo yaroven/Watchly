@@ -1,7 +1,7 @@
+import type { PublicCommentAuthor } from "@models/comment-author.model";
+import type { PublicComment } from "@models/comment.model";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { ReactionType } from "@prisma/client";
-import type { PublicCommentAuthor } from "../../../../../models/comment-author.model";
-import type { PublicComment } from "../../../../../models/comment.model";
 
 export class CommentAuthorDto implements PublicCommentAuthor {
   @ApiProperty({ format: "uuid" })

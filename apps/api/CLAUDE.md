@@ -20,12 +20,24 @@ Infrastructure: `auth`, `prisma`, `redis`, `s3`, `image`, `video`,
 to no domain because it composes all of them),
 `config` (typed `registerAs` factories), `common` (pagination, shared DTOs, `utils/`).
 
-Anything in a domain that is not a module, controller, service, repository or DTO goes in that domain's `utils/` — Prisma query
-shapes (`*.query.ts`), existence guards (`assert-*.util.ts`) and the pipes over them (`*-exists.pipe.ts`).
+Anything in a domain that is not a module, controller, service, repository or DTO goes in that domain's `utils/` —
+existence guards (`assert-*.util.ts`) and the pipes over them (`*-exists.pipe.ts`).
 `src/common/utils/` holds the cross-domain versions. Files carry their kind as a suffix: `.util.ts`, `.query.ts`,
 `.pipe.ts`, `.decorator.ts`, `.const.ts`, `.enum.ts`,
 `.error.ts`,
 `.types.ts`, `.model.ts`.
+
+**Imports go through path aliases** once they leave their own top-level folder or climb two levels: `@app/*`,
+`@common/*`, `@config/*`, `@decorators/*`, `@guards/*`, `@models/*`, `@repositories/*`, `@services/*`, each mapping to
+`src/<folder>/*`. A sibling (`./x`) or one level up inside the same folder (`../x`) stays relative. The aliases are
+declared twice and must stay in step: `paths` in `tsconfig.json` (which Nest's SWC builder reads, rewriting them to
+relative `require`s in `dist`, so the runtime needs no resolver) and `jest.moduleNameMapper` in `package.json`.
+
+**Prisma query shapes (`*.query.ts`) live in `src/repositories/queries/`**, their specs in
+`src/repositories/__tests__/`, because only a repository may build a Prisma argument. A row type that a model, a
+mapper or a service reads (`TitleWithEngagement`, `EngagementRelations`, `EpisodeWithPath`) belongs in its domain's
+`*.types.ts`, and a rule the API exposes (`TITLE_FILTERABLE`, `services/title/utils/title-filter.const.ts`) in a
+`.const.ts` — never in the query file, so nothing outside `src/repositories/` has a reason to import a `*.query`.
 
 A `.model.ts` is a class over a **database table**, and every one lives in `src/models/` with its spec beside it:
 `Title`, `Season`, `Episode`, `Genre`, `Artist`, `CastCredit`, `User`, `Comment`, `ExternalRating`,
@@ -35,10 +47,12 @@ is the place for behaviour that table's rows need in more than one caller. The a
 built from the full row and still never carries `password`, and a column added to a table reaches no response until
 its model names it.
 
-- A model may take more than its row when the response is assembled from several tables: `Title<V>` takes the
-  engagement block (computed in `title-engagement.mapper.ts`, which stays a function because it spans three tables and
-  the viewer), and `V` is what the viewer sees — `ViewerTitleEngagementView` on a title page, the vote-less
-  `CardViewerTitleEngagementView` on a card. `Title.withoutEngagement(row)` is the create / delete answer.
+- `Title<V>` is built from its row with the engagement relations every read loads alongside it, plus the `viewerId`:
+  `new Title(row, viewerId, locale)` computes the block from that row through `titleEngagementViewFromRelations`
+  (`title-engagement.mapper.ts`, a function because it spans three tables and the viewer). A row read without them —
+  the answer to `create` or `delete` — counts nothing and has `viewer: null`, since a write names no viewer. `V` is
+  what the viewer sees: `ViewerTitleEngagementView` on a title page, the vote-less `CardViewerTitleEngagementView` on a
+  card, which only `title.asCard()` produces. `title.withoutPoster()` is the delete answer once the file is gone.
 - `Comment` takes its row and its already-built replies. Its author is a `CommentAuthor`, not a `User`: a public
   projection of the narrow `AUTHOR_SELECT` slice (`id`, a name from `displayName` or the email before the `@`, the
   avatar, the author's own score for the title). `User` would put every author's email and role on a public thread.
@@ -62,7 +76,7 @@ the raw-bucket key and answers `belongsTo(kind, ownerId)`, over the kinds in `s3
 `manifestKey`.
 
 A route whose only domain-specific work is "does this id exist" takes an existence pipe on the param — one per domain in
-its `utils/`, for titles, episodes, seasons, artists, genres and users — instead of a service method that wraps the
+its `utils/`, for titles, episodes, seasons, artists, genres, users and comments — instead of a service method that wraps the
 check. A route that then does nothing but forward belongs with the service that owns the mechanics:
 that is why all four image route pairs live on `app/endpoints/images/images.controller.ts`, each injecting only
 `ImageService`. A service beside a controller (`app/endpoints/<group>/<group>.service.ts`) is for composing what only
@@ -82,12 +96,16 @@ title, `EPISODE` for an episode), so no controller names one. Where two names wo
 `engagement-counters`. The repositories live together in `src/repositories/`, their specs in
 `src/repositories/__tests__/`; the service stays in its domain directory under `src/services/`:
 
-- The repository is everything that talks to Prisma — reads, writes, transactions, translations, the existence and
-  uniqueness checks a write needs. It answers rows, models or `null`; the only statuses it throws are the ones only the
-  query knows (`P2002` and `assertReferenced` as 400, and the 404 that rolls back `TitleEngagementRepository`'s
-  transaction when the title is gone). A file owner's repository reads what its row points at in storage
+- The repository is everything that talks to Prisma — reads, writes, transactions, translations. It answers rows, models or `null`, plus `exists(id)` / `findMissing(ids)` for a caller that needs to know
+  whether rows are there. The only status it throws is the one only the query knows: `P2002` as 400. No repository answers
+  404 — a missing row comes back as `null`, and the service decides. `TitleEngagementRepository` hands back the raw
+  engagement rows its transaction read, and `TitleEngagementService` builds the block with
+  `titleEngagementViewFromRelations` and answers 404. A file owner's repository reads what its row points at in storage
   (`findAssets` on titles and seasons, `findOneDetailed` on episodes) and deletes the row with a plain `delete` that
-  answers the deleted model; it neither checks that the row is there nor knows which files follow it.
+  answers the deleted model; it neither checks that the row is there nor knows which files follow it. Nor does it fill
+  in a default the domain decides: an episode's transcoding status reaching its title is `VideoService.updateStatus`'s
+  rule, a credit's order defaulting to its position is `TitleCastService`'s, and a new user's role is the column's
+  `@default(USER)`, so `UserRepository.create` passes none.
 - The service is the rule: which status a `null` answers, hashing a password, the one-level thread, the vote delta and
   the inline recount when Redis is down, S3 and the scheduler. A file owner's `delete` reads what the row owns, answers
   404 when there is no row, deletes it, and only then removes the files through `ImageService` / `VideoService`; plain
@@ -102,7 +120,7 @@ title, `EPISODE` for an episode), so no controller names one. Where two names wo
   find a forgotten `locale`. The names:
   - `findOne(id, …)` answers the model or `null`, never throws for a missing row.
   - `findAll(…)` answers a page `{ items, totalCount }` where the route paginates, a plain list where it does not
-    (seasons, episodes). `findManyByIds(ids, …)` answers whatever of those ids still exists, in no particular
+    (seasons, episodes). `findManyByIds(ids, …)` (the comment thread's) answers whatever of those ids still exists, in no particular
     order — the caller restores its own.
   - `create` / `update` / `delete` answer the model they wrote. `CommentRepository.delete` answers nothing, because
     nothing answers a deleted comment.
@@ -114,8 +132,9 @@ title, `EPISODE` for an episode), so no controller names one. Where two names wo
 `EngagementCountersRepository` is the exception to "export only the service": `EngagementModule` exports it, because
 it has no rule to wrap and `CommentRepository`, `ReactionService` and the recount processors all write through it. Its
 methods take a transaction client that defaults to the base one — pass `tx` only from inside a transaction. The
-existence pipes and `assert*Exists` utils, `ReactionReconciler`'s bulk comparison and the processors stay outside the
-split; the video processor asks `VideoService.locate` where an episode's files live rather than reading Prisma. A spec
+existence pipes and `assert*Exists` utils and the processors stay outside the split. `ReactionReconciler` keeps the
+comparison and the repair but reads through `EngagementCountersRepository` (`subjectIdsAfter`,
+`countReactionsBySubject`, `findStoredReactionCounts`), so it holds no `PrismaService`; the video processor asks `VideoService.locate` where an episode's files live rather than reading Prisma. A spec
 for a service composes the real repository over the Prisma mock, so it pins the query and the rule together.
 
 Models carry the **stored key** (`posterKey`, `photoKey`, `avatarKey`), never a URL. The endpoint service turns it into
@@ -124,20 +143,25 @@ domain services never depend on `ImageService` for it, because a URL is how a re
 the entity. The response class has no key field, and the DTO `implements` it, so the compiler refuses a response that
 still carries the key.
 
-Invariants that are about the database stay in the domain service even when only one route calls them: filing a report
-checks the comment exists inside `ReportService.submit`. A controller without an endpoint service still injects the
-domain service directly.
+**Whether another domain's rows exist is asked of that domain's service**, never answered by a second repository
+reading its table. A new season's title is checked by `SeasonService` through `TitleService.exists`, a title's genres by
+`TitleService` through `GenreService.findMissing`, a new episode's season through `SeasonService.findMissing`, a cast's
+artists through `ArtistService.findMissing`. The module imports the owner's module (`SeasonModule` → `TitleModule`,
+`TitleModule` → `GenreModule`, `EpisodeModule` → `SeasonModule`, `TitleCastModule` → `ArtistModule`); none of these
+import back. An id from the URL is the existence pipe's instead: reporting a comment takes `CommentExistsPipe`,
+commenting on a title takes `TitleExistsPipe`, and neither `ReportService` nor `CommentService` checks it again. A
+controller without an endpoint service still injects the domain service directly.
 
 Because a pipe does not run on a direct handler call, the 404 it owns is pinned by a request-level
 `*.controller.existence.spec.ts` beside the unit spec, not by it. The episode's playback URL takes no pipe: it needs
 the episode's season and title anyway, so `EpisodeService.locate` reads the row and answers 404 itself.
 
 The engagement writes and the watchlist toggles carry it too, and dropped their own
-`assertTitleExists(tx, …)` when they did: a missing title cannot slip past, because the summary read that closes each
-transaction (`readEngagement`) refuses on the same row and rolls the write back, and the FK on `titleId` would reject it
-regardless. The leading check only bought failing _before_ the write instead of after it — one query per write on the
-hot path. `TitleService.update` still keeps its own `assertTitleExists`, and both it and `create` check `genreIds`
-with `assertGenresExist` (`genre/utils/`) before writing. Each status then has one source — the title check answers
+`assertTitleExists(tx, …)` when they did: a missing title cannot slip past: every one of those routes takes `TitleExistsPipe`,
+and a title deleted between the pipe and the write is refused by the FK on `titleId` (or, on a withdrawal, on
+`TitleEngagement.titleId` in the recount) before the summary read is reached — a 500, the same window every pipe accepts. The leading check only bought failing _before_ the write instead of after it — one query per write on the
+hot path. `TitleService.update` still checks the title itself (`TitleRepository.exists`), and both it and `create`
+check `genreIds` through `GenreService.findMissing` before writing. Each status then has one source — the title check answers
 404, the genre check 400 and names the missing ids — instead of decoding the ambiguous `P2025` that `connect`/`set`
 raise for a missing title and a missing genre alike. A genre deleted between the check and the write ends as a 500,
 the same unclosed window as the pipes.
@@ -340,13 +364,16 @@ still processing is client work that has not been done.
   them. Every write a viewer makes to a title is one of its methods — `rate`/`removeRating` and
   `addToWatchlist`/`removeFromWatchlist` — and each has the same shape: write the viewer's row, recount, and read the
   block back on the same `tx`. That transaction lives in `TitleEngagementRepository`, whose recount and read are
-  private, so no caller can hand it a transaction or recount on its own. `WatchlistService` depends on its repository alone and answers one page of the viewer's title ids with the
-  total; `WatchlistsService` (`app/endpoints/watchlists/`) turns that page into cards through
-  `TitleService.findManyByIds` and forwards the two toggles to `TitleEngagementService`. Don't bring `title-engagement/` back as a module of its own — the two import each other's
+  private, so no caller can hand it a transaction or recount on its own. `WatchlistService` depends on its repository alone and answers one page of the viewer's watchlist as cards
+  with the total: `WatchlistRepository.findTitles` reads the page of `watchlistItem` rows with each title and its
+  engagement in the same query, so the page keeps the watchlist's order and cannot hold a title that is gone.
+  `WatchlistsService` (`app/endpoints/watchlists/`) only turns the cards' poster keys into URLs and forwards the two
+  toggles to `TitleEngagementService`. Don't bring `title-engagement/` back as a module of its own — the two import each other's
   shapes, which is what made the directory split a cycle.
 - **A card shows no vote.** `TitleService` answers `Title`, whose viewer carries the `reaction` the relation
-  holds, and `TitlesService` forwards that vote unchanged. `TitleService.findManyByIds` — the watchlist's read — answers
-  `CardTitleView` (`Title<CardViewerTitleEngagementView>`), built with the vote dropped by `withoutVote`: `GET /watchlist` has its own `WatchlistTitleResponseDto`
+  holds, and `TitlesService` forwards that vote unchanged. `WatchlistService.findTitles` — the only card
+  read — answers `CardTitleView` (`Title<CardViewerTitleEngagementView>`): the repository reads the titles whole and the
+  service turns each into a card with `Title.asCard()`, which drops the vote through `withoutVote`: `GET /watchlist` has its own `WatchlistTitleResponseDto`
   without `reaction`, and the client's `CardTitle` matches it. Comments take `myReaction` from the relation the
   same way, in `CommentService`. `create` settles to no vote — a comment nobody has seen yet cannot hold one.
 
@@ -489,9 +516,10 @@ still processing is client work that has not been done.
     transaction (400, naming the artist), because no concurrent write is involved and decoding it later would be the
     only way to answer.
   - An id **from the body** is checked before the write instead of read back out of `P2003` or `P2025`:
-    `assertReferenced` (`common/utils/assert-referenced.util.ts`) answers 400 and names every missing id
-    (`assertGenresExist`, the season of a new episode, the artists of a cast), and a parent that answers 404 today keeps
-    its existence util (`assertTitleExists` for a new season). One code can mean different rows — `connect`/`set` raise
+    the owning service's `findMissing` reads which are gone (`common/utils/find-missing-ids.util.ts` under the
+    repository), and `assertReferenced` (`common/utils/assert-referenced.util.ts`, a pure function over that list)
+    answers 400 naming every one — the genres of a title, the season of a new episode, the artists of a cast. A parent
+    that answers 404 today keeps that status (`TitleService.exists` for a new season). One code can mean different rows — `connect`/`set` raise
     the same `P2025` for a missing title and a missing genre — so decoding it is guessing.
   - An id **from the URL** is the existence pipe's alone. The service checks it neither before the write nor by
     decoding `P2003`/`P2025` after it: the translation upserts, like every `update`, trust their route's pipe, and an

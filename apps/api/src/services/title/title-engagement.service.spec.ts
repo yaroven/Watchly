@@ -1,7 +1,7 @@
 import { NotFoundException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ReactionType } from "@prisma/client";
-import { TitleEngagementRepository } from "../../repositories/title-engagement.repository";
+import { TitleEngagementRepository } from "@repositories/title-engagement.repository";
 import { PrismaService } from "../prisma/prisma.service";
 import { TitleEngagementService } from "./title-engagement.service";
 

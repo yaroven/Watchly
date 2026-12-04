@@ -1,6 +1,6 @@
 import { ReactionType } from "@prisma/client";
-import { EngagementCounts, ReactionCounter } from "../../engagement/engagement.types";
-import { counterOf, zeroCounters } from "../../engagement/utils/engagement-counts.util";
+import { EngagementCounts, ReactionCounter } from "@services/engagement/engagement.types";
+import { counterOf, zeroCounters } from "@services/engagement/utils/engagement-counts.util";
 
 export type Vote = ReactionType | null;
 

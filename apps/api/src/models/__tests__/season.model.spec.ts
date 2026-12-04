@@ -1,4 +1,4 @@
-import { SeasonWithTranslations } from "../../services/season/season.types";
+import { SeasonWithTranslations } from "@services/season/season.types";
 import { Season } from "../season.model";
 
 describe("Season", () => {

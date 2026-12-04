@@ -1,10 +1,10 @@
+import { Logged } from "@decorators/logged.decorator";
+import { VideoTranscodingProgress } from "@models/video-transcoding-progress.model";
 import { Injectable } from "@nestjs/common";
 import { TranscodingStatus } from "@prisma/client";
-import { Logged } from "../decorators/logged.decorator";
-import { VideoTranscodingProgress } from "../models/video-transcoding-progress.model";
-import { PrismaService } from "../services/prisma/prisma.service";
-import { VideoType } from "../services/queues/video-transcoder/enums/video-type.enum";
-import type { EpisodeVideoOwner } from "../services/video/video.types";
+import { PrismaService } from "@services/prisma/prisma.service";
+import { VideoType } from "@services/queues/video-transcoder/enums/video-type.enum";
+import type { EpisodeVideoOwner } from "@services/video/video.types";
 
 const ownerOf = (id: string, type: VideoType) =>
   type === VideoType.EPISODE ? { episodeId: id } : { titleId: id };
@@ -32,24 +32,21 @@ export class VideoRepository {
   }
 
   @Logged()
-  async updateStatus(id: string, type: VideoType, status: TranscodingStatus): Promise<void> {
+  async setStatus(
+    { titleId, episodeId }: { titleId: string; episodeId?: string },
+    status: TranscodingStatus,
+  ): Promise<void> {
     const data = { transcodingStatus: status };
 
-    if (type === VideoType.EPISODE) {
-      const episode = await this.prisma.episode.findUnique({
-        where: { id },
-        select: { season: { select: { titleId: true } } },
-      });
-
-      if (!episode) return;
-
-      await this.prisma.$transaction([
-        this.prisma.episode.updateMany({ where: { id }, data }),
-        this.prisma.title.updateMany({ where: { id: episode.season.titleId }, data }),
-      ]);
-    } else {
-      await this.prisma.title.updateMany({ where: { id }, data });
+    if (!episodeId) {
+      await this.prisma.title.updateMany({ where: { id: titleId }, data });
+      return;
     }
+
+    await this.prisma.$transaction([
+      this.prisma.episode.updateMany({ where: { id: episodeId }, data }),
+      this.prisma.title.updateMany({ where: { id: titleId }, data }),
+    ]);
   }
 
   @Logged({ completedLevel: "debug" })

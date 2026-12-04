@@ -1,14 +1,13 @@
-import { NotFoundException } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
-import { ReportRepository } from "../../repositories/report.repository";
+import { ReportRepository } from "@repositories/report.repository";
 import { ReportService } from "./report.service";
 
 describe("ReportService", () => {
   let service: ReportService;
-  let reports: { commentExists: jest.Mock; upsert: jest.Mock };
+  let reports: { upsert: jest.Mock };
 
   beforeEach(async () => {
-    reports = { commentExists: jest.fn().mockResolvedValue(true), upsert: jest.fn() };
+    reports = { upsert: jest.fn() };
 
     const moduleRef = await Test.createTestingModule({
       providers: [ReportService, { provide: ReportRepository, useValue: reports }],
@@ -17,16 +16,9 @@ describe("ReportService", () => {
     service = moduleRef.get(ReportService);
   });
 
-  it("files the report for a comment that exists", async () => {
+  it("files the report through the repository", async () => {
     await service.submit("c-1", "u-1", "spam");
 
     expect(reports.upsert).toHaveBeenCalledWith("c-1", "u-1", "spam");
-  });
-
-  it("answers 404 for a comment that is gone, without writing anything", async () => {
-    reports.commentExists.mockResolvedValue(false);
-
-    await expect(service.submit("c-1", "u-1")).rejects.toThrow(NotFoundException);
-    expect(reports.upsert).not.toHaveBeenCalled();
   });
 });

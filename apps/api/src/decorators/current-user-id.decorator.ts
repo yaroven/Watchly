@@ -1,3 +1,4 @@
+import { Actor } from "@models/actor.model";
 import {
   createParamDecorator,
   ExecutionContext,
@@ -5,7 +6,6 @@ import {
   Logger,
 } from "@nestjs/common";
 import type { Request } from "express";
-import { Actor } from "../models/actor.model";
 
 const logger = new Logger("CurrentUserId");
 

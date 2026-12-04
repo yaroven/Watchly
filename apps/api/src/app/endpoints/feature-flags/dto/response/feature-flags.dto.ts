@@ -1,5 +1,5 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { FeatureFlagSnapshot } from "../../../../../services/feature-flag/feature-flag.const";
+import { FeatureFlagSnapshot } from "@services/feature-flag/feature-flag.const";
 
 export class FeatureFlagsDto implements FeatureFlagSnapshot {
   @ApiProperty({ description: "Like / dislike on titles and comments" })

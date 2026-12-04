@@ -1,13 +1,15 @@
-import { ReactionType } from "@prisma/client";
 import {
   type Fields,
   type PresentsPublicUrls,
   ToPublicUrl,
-} from "../common/utils/with-public-url.util";
-import type { CommentWithAuthor } from "../services/comment/comment.types";
-import { type CommentSubject, subjectOfRow } from "../services/comment/utils/comment-subject.const";
+} from "@common/utils/with-public-url.util";
+import { ReactionType } from "@prisma/client";
+import type { CommentSubject, CommentWithAuthor } from "@services/comment/comment.types";
 import type { Actor } from "./actor.model";
 import { CommentAuthor, type PublicCommentAuthor } from "./comment-author.model";
+
+const subjectOfRow = (row: { titleId: string | null; parentId: string | null }): CommentSubject =>
+  row.titleId ? { titleId: row.titleId } : { parentId: row.parentId! };
 
 export type PublicComment = Omit<Fields<Comment>, "author" | "replies"> & {
   readonly author: PublicCommentAuthor;

@@ -1,10 +1,10 @@
+import { Filter, PageQuery, Sorting } from "@common/pagination/pagination.types";
+import { Logged } from "@decorators/logged.decorator";
+import { PublicUser, User } from "@models/user.model";
 import { Injectable } from "@nestjs/common";
-import { Filter, PageQuery, Sorting } from "../../../common/pagination/pagination.types";
-import { Logged } from "../../../decorators/logged.decorator";
-import { PublicUser, User } from "../../../models/user.model";
-import { ImageService } from "../../../services/image/image.service";
-import { UserService } from "../../../services/user/user.service";
-import { UserUpdate } from "../../../services/user/user.types";
+import { ImageService } from "@services/image/image.service";
+import { UserService } from "@services/user/user.service";
+import { UserUpdate } from "@services/user/user.types";
 
 export type UserResponseView = PublicUser;
 

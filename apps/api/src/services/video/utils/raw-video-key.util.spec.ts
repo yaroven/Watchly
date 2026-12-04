@@ -1,6 +1,6 @@
-import { VideoType } from "../../queues/video-transcoder/enums/video-type.enum";
-import { RawObjectKind } from "../../s3/enums/raw-object-kind.enum";
-import { RawKey } from "../../s3/raw-key";
+import { VideoType } from "@services/queues/video-transcoder/enums/video-type.enum";
+import { RawObjectKind } from "@services/s3/enums/raw-object-kind.enum";
+import { RawKey } from "@services/s3/raw-key";
 import { rawVideoKey } from "./raw-video-key.util";
 
 const OWNER = "773bca63-f8ca-439f-ab2f-d28c333afa13";

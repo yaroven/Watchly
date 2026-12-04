@@ -1,7 +1,7 @@
+import { Genre } from "@models/genre.model";
 import { BadRequestException, NotFoundException } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
-import { Genre } from "../../models/genre.model";
-import { GenreRepository } from "../../repositories/genre.repository";
+import { GenreRepository } from "@repositories/genre.repository";
 import { GenreService } from "./genre.service";
 import { GenreWithTranslations } from "./genre.types";
 

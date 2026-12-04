@@ -1,10 +1,10 @@
+import { JwtAuthGuard } from "@guards/jwt-auth.guard";
 import { ExecutionContext, INestApplication, NotFoundException } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { OpenFeature, TypedInMemoryProvider } from "@openfeature/server-sdk";
 import { ReactionType } from "@prisma/client";
+import { ReactionService } from "@services/reaction/reaction.service";
 import request from "supertest";
-import { JwtAuthGuard } from "../../../guards/jwt-auth.guard";
-import { ReactionService } from "../../../services/reaction/reaction.service";
 import { ReactionsController } from "./reactions.controller";
 
 const reactionsFlag = (on: boolean) =>

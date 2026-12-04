@@ -1,11 +1,14 @@
+import type { Title } from "@models/title.model";
 import {
   AgeRating,
+  EngagementCounters,
   ExternalRatings,
   Title as PrismaTitle,
+  ReactionType,
+  TitleEngagement,
   TitleTranslation,
   TitleType,
 } from "@prisma/client";
-import type { Title } from "../../models/title.model";
 import { GenreWithTranslations } from "../genre/genre.types";
 import { CardViewerTitleEngagementView } from "./title-engagement.types";
 
@@ -38,3 +41,18 @@ export interface TitleAssets {
   posterKey: string | null;
   seasons: { id: string; posterKey: string | null; episodes: { id: string }[] }[];
 }
+
+export type EngagementRelations = {
+  engagement: TitleEngagement | null;
+  counters: EngagementCounters | null;
+  ratings?: { score: number }[];
+  reactions?: { type: ReactionType }[];
+  watchlistEntries?: { id: string }[];
+};
+
+export type TitleWithEngagement = PrismaTitle &
+  EngagementRelations & {
+    genres: GenreWithTranslations[];
+    externalRatings: ExternalRatings[];
+    translations?: TitleTranslation[];
+  };

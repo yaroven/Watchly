@@ -1,9 +1,9 @@
+import { Logged } from "@decorators/logged.decorator";
+import { ExternalRating } from "@models/external-rating.model";
 import { Injectable } from "@nestjs/common";
 import { ExternalRatingSource } from "@prisma/client";
-import { Logged } from "../decorators/logged.decorator";
-import { ExternalRating } from "../models/external-rating.model";
-import { TitleToSync } from "../services/external-ratings/external-ratings.types";
-import { PrismaService } from "../services/prisma/prisma.service";
+import { TitleToSync } from "@services/external-ratings/external-ratings.types";
+import { PrismaService } from "@services/prisma/prisma.service";
 
 const TITLE_SELECTION = {
   id: true,

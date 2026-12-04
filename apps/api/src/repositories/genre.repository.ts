@@ -1,20 +1,26 @@
+import { BASE_LOCALE, Locale, TranslationLocale } from "@common/locale.const";
+import { paginate } from "@common/pagination/paginate.util";
+import { Filter, PageQuery, Sorting } from "@common/pagination/pagination.types";
+import { buildOrderBy, buildWhere } from "@common/pagination/prisma-query.util";
+import { NameTranslation, TranslationView } from "@common/translation.types";
+import findMissingIds from "@common/utils/find-missing-ids.util";
+import { translationsInclude } from "@common/utils/localize.util";
+import { isPrismaError } from "@common/utils/prisma-error.util";
+import { Logged } from "@decorators/logged.decorator";
+import { Genre } from "@models/genre.model";
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
-import { BASE_LOCALE, Locale, TranslationLocale } from "../common/locale.const";
-import { paginate } from "../common/pagination/paginate.util";
-import { Filter, PageQuery, Sorting } from "../common/pagination/pagination.types";
-import { buildOrderBy, buildWhere } from "../common/pagination/prisma-query.util";
-import { NameTranslation, TranslationView } from "../common/translation.types";
-import { translationsInclude } from "../common/utils/localize.util";
-import { isPrismaError } from "../common/utils/prisma-error.util";
-import { Logged } from "../decorators/logged.decorator";
-import { Genre } from "../models/genre.model";
-import { GenreInput, GenreWithTranslations } from "../services/genre/genre.types";
-import { PrismaService } from "../services/prisma/prisma.service";
+import { GenreInput, GenreWithTranslations } from "@services/genre/genre.types";
+import { PrismaService } from "@services/prisma/prisma.service";
 
 @Injectable()
 export class GenreRepository {
   constructor(private readonly prisma: PrismaService) {}
+
+  @Logged()
+  async findMissing(ids: string[] | undefined): Promise<string[]> {
+    return findMissingIds(this.prisma.genre, ids);
+  }
 
   @Logged()
   async create(data: GenreInput): Promise<Genre> {

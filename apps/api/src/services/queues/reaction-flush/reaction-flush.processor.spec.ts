@@ -1,7 +1,7 @@
 import { Test } from "@nestjs/testing";
+import { EngagementCountersRepository } from "@repositories/engagement-counters.repository";
+import { ReactionArc } from "@services/reaction/enums/reaction-arc.enum";
 import { Job } from "bullmq";
-import { EngagementCountersRepository } from "../../../repositories/engagement-counters.repository";
-import { ReactionArc } from "../../reaction/enums/reaction-arc.enum";
 import { REACTION_RECOUNT_JOB_NAME, ReactionFlushQueueJob } from "./reaction-flush-queue.options";
 import { ReactionFlushProcessor } from "./reaction-flush.processor";
 

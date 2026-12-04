@@ -1,6 +1,6 @@
+import type { UserResponseView } from "@app/endpoints/users/users.service";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { Role } from "@prisma/client";
-import type { UserResponseView } from "../../users.service";
 
 export class UserResponseDto implements UserResponseView {
   @ApiProperty({ format: "uuid" })

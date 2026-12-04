@@ -1,10 +1,10 @@
+import { Logged } from "@decorators/logged.decorator";
+import { ExternalRating } from "@models/external-rating.model";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { Cron } from "@nestjs/schedule";
 import { ExternalRatingSource } from "@prisma/client";
+import { ExternalRatingsRepository } from "@repositories/external-ratings.repository";
 import pMap from "p-map";
-import { Logged } from "../../decorators/logged.decorator";
-import { ExternalRating } from "../../models/external-rating.model";
-import { ExternalRatingsRepository } from "../../repositories/external-ratings.repository";
 import { SyncExternalRatingsResult, TitleToSync } from "./external-ratings.types";
 import { OmdbClient, OmdbTitle } from "./omdb-client.service";
 

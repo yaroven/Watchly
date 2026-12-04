@@ -3,8 +3,8 @@ import {
   ToPublicUrl,
   type WithPublicUrl,
   withPublicUrl,
-} from "../common/utils/with-public-url.util";
-import type { CommentAuthorRow } from "../services/comment/comment.types";
+} from "@common/utils/with-public-url.util";
+import type { CommentAuthorRow } from "@services/comment/comment.types";
 
 export type PublicCommentAuthor = WithPublicUrl<CommentAuthor, "avatar">;
 

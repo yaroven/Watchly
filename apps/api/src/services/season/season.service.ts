@@ -1,12 +1,13 @@
+import { Locale, TranslationLocale } from "@common/locale.const";
+import { Filter, Sorting } from "@common/pagination/pagination.types";
+import { NameDescriptionTranslation, TranslationView } from "@common/translation.types";
+import { settleAll } from "@common/utils/settle-all-or-throw.util";
+import { Logged } from "@decorators/logged.decorator";
+import { Season } from "@models/season.model";
 import { Injectable, NotFoundException } from "@nestjs/common";
-import { Locale, TranslationLocale } from "../../common/locale.const";
-import { Filter, Sorting } from "../../common/pagination/pagination.types";
-import { NameDescriptionTranslation, TranslationView } from "../../common/translation.types";
-import { settleAll } from "../../common/utils/settle-all-or-throw.util";
-import { Logged } from "../../decorators/logged.decorator";
-import { Season } from "../../models/season.model";
-import { SeasonRepository } from "../../repositories/season.repository";
+import { SeasonRepository } from "@repositories/season.repository";
 import { ImageService } from "../image/image.service";
+import { TitleService } from "../title/title.service";
 import { VideoService } from "../video/video.service";
 import { SeasonInput } from "./season.types";
 
@@ -14,12 +15,20 @@ import { SeasonInput } from "./season.types";
 export class SeasonService {
   constructor(
     private readonly seasons: SeasonRepository,
+    private readonly titleService: TitleService,
     private readonly imageService: ImageService,
     private readonly videoService: VideoService,
   ) {}
 
   @Logged()
+  async findMissing(ids: string[] | undefined): Promise<string[]> {
+    return this.seasons.findMissing(ids);
+  }
+
+  @Logged()
   async create(data: SeasonInput): Promise<Season> {
+    await this.assertTitleExists(data.titleId);
+
     return this.seasons.create(data);
   }
 
@@ -35,7 +44,16 @@ export class SeasonService {
 
   @Logged()
   async update(id: string, data: SeasonInput): Promise<Season> {
+    await this.assertTitleExists(data.titleId);
+
     return this.seasons.update(id, data);
+  }
+
+  @Logged()
+  private async assertTitleExists(titleId: string): Promise<void> {
+    if (!(await this.titleService.exists(titleId))) {
+      throw new NotFoundException(`Title with id ${titleId} not found`);
+    }
   }
 
   @Logged()

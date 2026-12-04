@@ -1,8 +1,8 @@
+import { Artist } from "@models/artist.model";
+import { FilmographyCredit } from "@models/filmography-credit.model";
 import { Test } from "@nestjs/testing";
-import { Artist } from "../../../models/artist.model";
-import { FilmographyCredit } from "../../../models/filmography-credit.model";
-import { ArtistService } from "../../../services/artist/artist.service";
-import { ImageService } from "../../../services/image/image.service";
+import { ArtistService } from "@services/artist/artist.service";
+import { ImageService } from "@services/image/image.service";
 import { ArtistsService } from "./artists.service";
 
 const artist = (photoKey: string | null) =>

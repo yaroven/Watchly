@@ -1,4 +1,9 @@
-import { EpisodeTranslation, Episode as PrismaEpisode } from "@prisma/client";
+import {
+  EpisodeTranslation,
+  Episode as PrismaEpisode,
+  Title as PrismaTitle,
+  Season,
+} from "@prisma/client";
 
 export interface EpisodeInput {
   number: number;
@@ -10,3 +15,5 @@ export interface EpisodeInput {
 export type EpisodeUpdate = Omit<EpisodeInput, "seasonId">;
 
 export type EpisodeWithTranslations = PrismaEpisode & { translations?: EpisodeTranslation[] };
+
+export type EpisodeWithPath = PrismaEpisode & { season: Season & { title: PrismaTitle } };

@@ -1,7 +1,7 @@
+import { Artist } from "@models/artist.model";
 import { Test } from "@nestjs/testing";
-import { Artist } from "../../../models/artist.model";
-import { ImageService } from "../../../services/image/image.service";
-import { TitleCastService } from "../../../services/title-cast/title-cast.service";
+import { ImageService } from "@services/image/image.service";
+import { TitleCastService } from "@services/title-cast/title-cast.service";
 import { TitleCastEndpointService } from "./title-cast-endpoint.service";
 
 describe("TitleCastEndpointService", () => {

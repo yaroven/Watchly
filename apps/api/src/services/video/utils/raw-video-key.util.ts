@@ -1,6 +1,6 @@
-import { VideoType } from "../../queues/video-transcoder/enums/video-type.enum";
-import { RawObjectKind } from "../../s3/enums/raw-object-kind.enum";
-import { RawKey } from "../../s3/raw-key";
+import { VideoType } from "@services/queues/video-transcoder/enums/video-type.enum";
+import { RawObjectKind } from "@services/s3/enums/raw-object-kind.enum";
+import { RawKey } from "@services/s3/raw-key";
 
 const RAW_KINDS: Record<VideoType, RawObjectKind> = {
   [VideoType.MOVIE]: RawObjectKind.TITLE_VIDEO,

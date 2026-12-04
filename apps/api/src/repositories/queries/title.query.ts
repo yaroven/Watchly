@@ -1,30 +1,6 @@
-import {
-  EngagementCounters,
-  ExternalRatings,
-  Prisma,
-  ReactionType,
-  Title,
-  TitleEngagement,
-  TitleTranslation,
-} from "@prisma/client";
-import { BASE_LOCALE, Locale } from "../../../common/locale.const";
-import { translationsInclude } from "../../../common/utils/localize.util";
-import { GenreWithTranslations } from "../../genre/genre.types";
-
-export type EngagementRelations = {
-  engagement: TitleEngagement | null;
-  counters: EngagementCounters | null;
-  ratings?: { score: number }[];
-  reactions?: { type: ReactionType }[];
-  watchlistEntries?: { id: string }[];
-};
-
-export type TitleWithEngagement = Title &
-  EngagementRelations & {
-    genres: GenreWithTranslations[];
-    externalRatings: ExternalRatings[];
-    translations?: TitleTranslation[];
-  };
+import { BASE_LOCALE, Locale } from "@common/locale.const";
+import { translationsInclude } from "@common/utils/localize.util";
+import { Prisma } from "@prisma/client";
 
 const byIds = (ids: string[]) => ids.map((id) => ({ id }));
 

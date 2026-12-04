@@ -1,10 +1,10 @@
-import { CastCredit as PrismaCastCredit, Title as PrismaTitle } from "@prisma/client";
 import {
   type PresentsPublicUrls,
   ToPublicUrl,
   type WithPublicUrl,
   withPublicUrl,
-} from "../common/utils/with-public-url.util";
+} from "@common/utils/with-public-url.util";
+import { CastCredit as PrismaCastCredit, Title as PrismaTitle } from "@prisma/client";
 
 export type PublicFilmographyCredit = WithPublicUrl<FilmographyCredit, "poster">;
 

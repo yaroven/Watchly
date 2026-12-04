@@ -1,6 +1,6 @@
+import { PageQuery } from "@common/pagination/pagination.types";
 import { Comment as PrismaComment, User as PrismaUser, ReactionType } from "@prisma/client";
-import { PageQuery } from "../../common/pagination/pagination.types";
-import { CommentSortMode } from "./utils/comment-sort.const";
+import { CommentSortMode } from "./enums/comment-sort-mode.enum";
 
 export interface CommentPageQuery extends PageQuery {
   sort?: CommentSortMode;
@@ -21,3 +21,5 @@ export type CommentWithAuthor = PrismaComment & {
   counters?: { likes: number; dislikes: number; commentCount: number } | null;
   reactions?: { type: ReactionType }[];
 };
+
+export type CommentSubject = { titleId: string } | { parentId: string };

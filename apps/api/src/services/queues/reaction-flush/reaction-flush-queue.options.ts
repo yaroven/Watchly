@@ -1,5 +1,5 @@
 import { RegisterQueueOptions } from "@nestjs/bullmq";
-import { ReactionArc } from "../../reaction/enums/reaction-arc.enum";
+import { ReactionArc } from "@services/reaction/enums/reaction-arc.enum";
 import { DEFAULT_JOB_OPTIONS } from "../utils/job-queue.const";
 
 export const REACTION_FLUSH_QUEUE_NAME = "reaction-flush";

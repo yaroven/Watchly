@@ -1,16 +1,19 @@
+import { Locale } from "@common/locale.const";
+import { PageQuery } from "@common/pagination/pagination.types";
 import { Prisma } from "@prisma/client";
+import titleQuery from "./title.query";
 
 const watchlistQuery = {
   forViewer: (userId: string) =>
     ({ userId, title: { is: {} } }) satisfies Prisma.WatchlistItemWhereInput,
 
-  titleIds: (userId: string, { page = 1, limit = 10 }: { page?: number; limit?: number }) =>
+  titlesPage: (userId: string, { page = 1, limit = 10 }: PageQuery, locale: Locale) =>
     ({
       where: watchlistQuery.forViewer(userId),
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       skip: (page - 1) * limit,
       take: limit,
-      select: { titleId: true },
+      include: { title: { include: titleQuery.withEngagement(userId, locale) } },
     }) satisfies Prisma.WatchlistItemFindManyArgs,
 };
 

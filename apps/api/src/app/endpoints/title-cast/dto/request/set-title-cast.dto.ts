@@ -1,4 +1,5 @@
 import { ApiProperty } from "@nestjs/swagger";
+import { CastCreditInput, CharacterTranslations } from "@services/title-cast/title-cast.types";
 import { Type } from "class-transformer";
 import {
   IsArray,
@@ -11,10 +12,6 @@ import {
   Min,
   ValidateNested,
 } from "class-validator";
-import {
-  CastCreditInput,
-  CharacterTranslations,
-} from "../../../../../services/title-cast/title-cast.types";
 
 export class CharacterTranslationsDto implements CharacterTranslations {
   @ApiProperty({ required: false, maxLength: 255, description: "Character name in Ukrainian" })

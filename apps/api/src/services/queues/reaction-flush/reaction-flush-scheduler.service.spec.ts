@@ -1,8 +1,8 @@
 import { getQueueToken } from "@nestjs/bullmq";
 import { Test } from "@nestjs/testing";
-import { ReactionArc } from "../../reaction/enums/reaction-arc.enum";
-import { commentTarget, titleTarget } from "../../reaction/utils/reaction-target.const";
-import { RedisUnavailableError } from "../../redis/redis.error";
+import { ReactionArc } from "@services/reaction/enums/reaction-arc.enum";
+import { commentTarget, titleTarget } from "@services/reaction/utils/reaction-target.util";
+import { RedisUnavailableError } from "@services/redis/redis.error";
 import {
   REACTION_FLUSH_QUEUE_NAME,
   REACTION_RECOUNT_JOB_NAME,

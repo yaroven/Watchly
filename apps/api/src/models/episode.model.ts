@@ -1,7 +1,7 @@
+import { Locale } from "@common/locale.const";
+import { ContentLocaleView, localize, translationFor } from "@common/utils/localize.util";
 import { TranscodingStatus } from "@prisma/client";
-import { Locale } from "../common/locale.const";
-import { ContentLocaleView, localize, translationFor } from "../common/utils/localize.util";
-import type { EpisodeWithTranslations } from "../services/episode/episode.types";
+import type { EpisodeWithTranslations } from "@services/episode/episode.types";
 
 export class Episode {
   readonly id: string;

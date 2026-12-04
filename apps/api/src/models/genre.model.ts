@@ -1,6 +1,6 @@
-import { Locale } from "../common/locale.const";
-import { ContentLocaleView, localize, translationFor } from "../common/utils/localize.util";
-import type { GenreWithTranslations } from "../services/genre/genre.types";
+import { Locale } from "@common/locale.const";
+import { ContentLocaleView, localize, translationFor } from "@common/utils/localize.util";
+import type { GenreWithTranslations } from "@services/genre/genre.types";
 
 export class Genre {
   readonly id: string;

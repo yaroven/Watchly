@@ -1,7 +1,7 @@
 import { NotFoundException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
-import { VideoType } from "../../../services/queues/video-transcoder/enums/video-type.enum";
-import { VideoService } from "../../../services/video/video.service";
+import { VideoType } from "@services/queues/video-transcoder/enums/video-type.enum";
+import { VideoService } from "@services/video/video.service";
 import { VideoTranscoderController } from "./video-transcoder.controller";
 
 describe("VideoTranscoderController", () => {

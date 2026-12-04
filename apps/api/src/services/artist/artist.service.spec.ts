@@ -1,6 +1,6 @@
+import { Artist } from "@models/artist.model";
 import { Test } from "@nestjs/testing";
-import { Artist } from "../../models/artist.model";
-import { ArtistRepository } from "../../repositories/artist.repository";
+import { ArtistRepository } from "@repositories/artist.repository";
 import { ImageService } from "../image/image.service";
 import { ArtistService } from "./artist.service";
 

@@ -1,11 +1,13 @@
+import { BASE_LOCALE, Locale, TranslationLocale } from "@common/locale.const";
+import { Filter, Sorting } from "@common/pagination/pagination.types";
+import { NameDescriptionTranslation, TranslationView } from "@common/translation.types";
+import assertReferenced from "@common/utils/assert-referenced.util";
+import { Logged } from "@decorators/logged.decorator";
+import { Episode } from "@models/episode.model";
 import { Injectable, NotFoundException } from "@nestjs/common";
-import { BASE_LOCALE, Locale, TranslationLocale } from "../../common/locale.const";
-import { Filter, Sorting } from "../../common/pagination/pagination.types";
-import { NameDescriptionTranslation, TranslationView } from "../../common/translation.types";
-import { Logged } from "../../decorators/logged.decorator";
-import { Episode } from "../../models/episode.model";
-import { EpisodeRepository } from "../../repositories/episode.repository";
+import { EpisodeRepository } from "@repositories/episode.repository";
 import { VideoLocation } from "../s3/video-location";
+import { SeasonService } from "../season/season.service";
 import { VideoService } from "../video/video.service";
 import { EpisodeInput, EpisodeUpdate } from "./episode.types";
 
@@ -13,11 +15,14 @@ import { EpisodeInput, EpisodeUpdate } from "./episode.types";
 export class EpisodeService {
   constructor(
     private readonly episodes: EpisodeRepository,
+    private readonly seasonService: SeasonService,
     private readonly videoService: VideoService,
   ) {}
 
   @Logged()
   async create(data: EpisodeInput): Promise<Episode> {
+    assertReferenced(await this.seasonService.findMissing([data.seasonId]), "Season");
+
     return this.episodes.create(data);
   }
 

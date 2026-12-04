@@ -1,3 +1,7 @@
+import { type Locale } from "@common/locale.const";
+import { VaryAcceptLanguageInterceptor } from "@common/utils/vary-accept-language.interceptor";
+import { RequestLocale } from "@decorators/request-locale.decorator";
+import { AdminOnly } from "@decorators/roles.decorator";
 import { Body, Controller, Get, Param, ParseUUIDPipe, Put, UseInterceptors } from "@nestjs/common";
 import {
   ApiBadRequestResponse,
@@ -8,11 +12,7 @@ import {
   ApiParam,
   ApiTags,
 } from "@nestjs/swagger";
-import { type Locale } from "../../../common/locale.const";
-import { VaryAcceptLanguageInterceptor } from "../../../common/utils/vary-accept-language.interceptor";
-import { RequestLocale } from "../../../decorators/request-locale.decorator";
-import { AdminOnly } from "../../../decorators/roles.decorator";
-import { TitleExistsPipe } from "../../../services/title/utils/title-exists.pipe";
+import { TitleExistsPipe } from "@services/title/utils/title-exists.pipe";
 import { SetTitleCastDto } from "./dto/request/set-title-cast.dto";
 import { CastCreditResponseDto } from "./dto/response/cast-credit-response.dto";
 import { TitleCastEndpointService } from "./title-cast-endpoint.service";

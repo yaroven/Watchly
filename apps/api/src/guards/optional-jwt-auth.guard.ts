@@ -1,7 +1,7 @@
+import { User } from "@models/user.model";
 import { ExecutionContext, Injectable, Logger } from "@nestjs/common";
 import { AuthGuard } from "@nestjs/passport";
 import type { Request } from "express";
-import { User } from "../models/user.model";
 
 @Injectable()
 export class OptionalJwtAuthGuard extends AuthGuard("jwt") {

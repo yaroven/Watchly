@@ -1,12 +1,12 @@
+import { Locale, TranslationLocale } from "@common/locale.const";
+import { Filter, Sorting } from "@common/pagination/pagination.types";
+import { NameDescriptionTranslation, TranslationView } from "@common/translation.types";
+import { Logged } from "@decorators/logged.decorator";
+import { PublicSeason, Season } from "@models/season.model";
 import { Injectable } from "@nestjs/common";
-import { Locale, TranslationLocale } from "../../../common/locale.const";
-import { Filter, Sorting } from "../../../common/pagination/pagination.types";
-import { NameDescriptionTranslation, TranslationView } from "../../../common/translation.types";
-import { Logged } from "../../../decorators/logged.decorator";
-import { PublicSeason, Season } from "../../../models/season.model";
-import { ImageService } from "../../../services/image/image.service";
-import { SeasonService } from "../../../services/season/season.service";
-import { SeasonInput } from "../../../services/season/season.types";
+import { ImageService } from "@services/image/image.service";
+import { SeasonService } from "@services/season/season.service";
+import { SeasonInput } from "@services/season/season.types";
 
 export type SeasonResponseView = PublicSeason;
 

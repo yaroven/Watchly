@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { WatchlistRepository } from "../../repositories/watchlist.repository";
+import { WatchlistRepository } from "@repositories/watchlist.repository";
 import { PrismaModule } from "../prisma/prisma.module";
 import { WatchlistService } from "./watchlist.service";
 

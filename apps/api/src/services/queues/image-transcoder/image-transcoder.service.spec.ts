@@ -1,8 +1,8 @@
+import { FfmpegRunner } from "@services/ffmpeg/ffmpeg.runner";
+import { FfmpegJob, MediaStream } from "@services/ffmpeg/ffmpeg.types";
+import { ImageKind } from "@services/image/enums/image-kind.enum";
+import { imageProfile } from "@services/image/utils/image-target.const";
 import { stat } from "node:fs/promises";
-import { FfmpegRunner } from "../../ffmpeg/ffmpeg.runner";
-import { FfmpegJob, MediaStream } from "../../ffmpeg/ffmpeg.types";
-import { ImageKind } from "../../image/enums/image-kind.enum";
-import { imageProfile } from "../../image/utils/image-target.const";
 import { ImageTranscoderService } from "./image-transcoder.service";
 
 jest.mock("node:fs/promises");

@@ -1,9 +1,9 @@
+import { Filter, PageQuery, Sorting } from "@common/pagination/pagination.types";
+import { Logged } from "@decorators/logged.decorator";
+import { Artist } from "@models/artist.model";
+import { FilmographyCredit } from "@models/filmography-credit.model";
 import { Injectable } from "@nestjs/common";
-import { Filter, PageQuery, Sorting } from "../../common/pagination/pagination.types";
-import { Logged } from "../../decorators/logged.decorator";
-import { Artist } from "../../models/artist.model";
-import { FilmographyCredit } from "../../models/filmography-credit.model";
-import { ArtistRepository } from "../../repositories/artist.repository";
+import { ArtistRepository } from "@repositories/artist.repository";
 import { ImageService } from "../image/image.service";
 import { ArtistInput } from "./artist.types";
 
@@ -13,6 +13,11 @@ export class ArtistService {
     private readonly artists: ArtistRepository,
     private readonly imageService: ImageService,
   ) {}
+
+  @Logged()
+  async findMissing(ids: string[] | undefined): Promise<string[]> {
+    return this.artists.findMissing(ids);
+  }
 
   @Logged()
   async create(data: ArtistInput): Promise<Artist> {

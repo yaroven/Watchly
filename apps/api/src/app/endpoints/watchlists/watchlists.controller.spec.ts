@@ -1,9 +1,9 @@
+import { JwtAuthGuard } from "@guards/jwt-auth.guard";
 import { ExecutionContext, INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
+import { PrismaService } from "@services/prisma/prisma.service";
+import { TitleExistsPipe } from "@services/title/utils/title-exists.pipe";
 import request from "supertest";
-import { JwtAuthGuard } from "../../../guards/jwt-auth.guard";
-import { PrismaService } from "../../../services/prisma/prisma.service";
-import { TitleExistsPipe } from "../../../services/title/utils/title-exists.pipe";
 import { WatchlistsController } from "./watchlists.controller";
 import { WatchlistsService } from "./watchlists.service";
 

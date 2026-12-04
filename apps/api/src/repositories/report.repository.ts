@@ -1,19 +1,10 @@
+import { Logged } from "@decorators/logged.decorator";
 import { Injectable } from "@nestjs/common";
-import { Logged } from "../decorators/logged.decorator";
-import { PrismaService } from "../services/prisma/prisma.service";
+import { PrismaService } from "@services/prisma/prisma.service";
 
 @Injectable()
 export class ReportRepository {
   constructor(private readonly prisma: PrismaService) {}
-
-  @Logged()
-  async commentExists(commentId: string): Promise<boolean> {
-    const comment = await this.prisma.comment.findUnique({
-      where: { id: commentId },
-      select: { id: true },
-    });
-    return comment !== null;
-  }
 
   @Logged()
   async upsert(commentId: string, userId: string, reason?: string): Promise<void> {

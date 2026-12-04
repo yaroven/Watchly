@@ -1,3 +1,6 @@
+import { JwtConfig, JwtConfigName } from "@config/jwt.config";
+import { Logged } from "@decorators/logged.decorator";
+import { User } from "@models/user.model";
 import {
   BadRequestException,
   ConflictException,
@@ -8,9 +11,6 @@ import {
 import { ConfigService } from "@nestjs/config";
 import { JwtService, JwtSignOptions } from "@nestjs/jwt";
 import { Role } from "@prisma/client";
-import { JwtConfig, JwtConfigName } from "../../config/jwt.config";
-import { Logged } from "../../decorators/logged.decorator";
-import { User } from "../../models/user.model";
 import { UserService } from "../user/user.service";
 import { AuthCredentials } from "./auth.types";
 import { JwtPayload } from "./interfaces/jwt-payload.interface";

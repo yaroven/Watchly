@@ -1,8 +1,8 @@
+import { FilterRule } from "@common/pagination/filter-rule.enum";
 import { BadRequestException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Prisma } from "@prisma/client";
-import { FilterRule } from "../../common/pagination/filter-rule.enum";
-import { PrismaService } from "../../services/prisma/prisma.service";
+import { PrismaService } from "@services/prisma/prisma.service";
 import { EpisodeRepository } from "../episode.repository";
 
 describe("EpisodeRepository", () => {
@@ -69,18 +69,6 @@ describe("EpisodeRepository", () => {
 
         await expect(action).rejects.toThrow(BadRequestException);
       });
-    });
-  });
-
-  describe("create, with a season that does not exist", () => {
-    it("should refuse with 400 before writing anything", async () => {
-      (prismaMock.season.findMany as jest.Mock).mockResolvedValue([]);
-
-      const action = service.create({ seasonId: "gone", number: 1 } as never);
-
-      await expect(action).rejects.toThrow(BadRequestException);
-      await expect(action).rejects.toThrow("Season not found: gone");
-      expect(prismaMock.episode.create).not.toHaveBeenCalled();
     });
   });
 

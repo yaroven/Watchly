@@ -1,9 +1,9 @@
+import { JobContext } from "@decorators/job-context.decorator";
+import { Logged } from "@decorators/logged.decorator";
 import { Processor, WorkerHost } from "@nestjs/bullmq";
+import { EngagementCountersRepository } from "@repositories/engagement-counters.repository";
+import { targetOf } from "@services/reaction/utils/reaction-target.util";
 import { Job } from "bullmq";
-import { JobContext } from "../../../decorators/job-context.decorator";
-import { Logged } from "../../../decorators/logged.decorator";
-import { EngagementCountersRepository } from "../../../repositories/engagement-counters.repository";
-import { targetOf } from "../../reaction/utils/reaction-target.const";
 import {
   REACTION_FLUSH_QUEUE_NAME,
   REACTION_RECOUNT_JOB_NAME,

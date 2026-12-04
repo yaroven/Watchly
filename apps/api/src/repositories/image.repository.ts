@@ -1,8 +1,8 @@
+import { Logged } from "@decorators/logged.decorator";
 import { Injectable } from "@nestjs/common";
-import { Logged } from "../decorators/logged.decorator";
-import { ImageKind } from "../services/image/enums/image-kind.enum";
-import { IMAGE_TARGETS } from "../services/image/utils/image-target.const";
-import { PrismaService } from "../services/prisma/prisma.service";
+import { ImageKind } from "@services/image/enums/image-kind.enum";
+import { IMAGE_TARGETS } from "@services/image/utils/image-target.const";
+import { PrismaService } from "@services/prisma/prisma.service";
 
 @Injectable()
 export class ImageRepository {

@@ -1,8 +1,8 @@
+import { Filter, PageQuery, Sorting } from "@common/pagination/pagination.types";
+import { Logged } from "@decorators/logged.decorator";
+import { User } from "@models/user.model";
 import { Injectable, NotFoundException } from "@nestjs/common";
-import { Filter, PageQuery, Sorting } from "../../common/pagination/pagination.types";
-import { Logged } from "../../decorators/logged.decorator";
-import { User } from "../../models/user.model";
-import { UserRepository } from "../../repositories/user.repository";
+import { UserRepository } from "@repositories/user.repository";
 import { UserInput, UserUpdate } from "./user.types";
 import { hashPassword, verifyPassword } from "./utils/password.util";
 

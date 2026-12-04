@@ -1,7 +1,7 @@
+import { ContentLocaleDto } from "@app/dto/response/content-locale.dto";
+import { ArtistResponseDto } from "@app/endpoints/artists/dto/response/artist-response.dto";
+import type { CastCreditResponseView } from "@app/endpoints/title-cast/title-cast-endpoint.service";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { ContentLocaleDto } from "../../../../dto/response/content-locale.dto";
-import { ArtistResponseDto } from "../../../artists/dto/response/artist-response.dto";
-import type { CastCreditResponseView } from "../../title-cast-endpoint.service";
 import { CharacterTranslationsDto } from "../request/set-title-cast.dto";
 
 export class CastCreditResponseDto implements CastCreditResponseView {

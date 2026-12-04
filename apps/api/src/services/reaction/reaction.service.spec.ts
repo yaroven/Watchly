@@ -1,13 +1,13 @@
 import { NotFoundException } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { ReactionType } from "@prisma/client";
-import { EngagementCountersRepository } from "../../repositories/engagement-counters.repository";
-import { ReactionRepository } from "../../repositories/reaction.repository";
+import { EngagementCountersRepository } from "@repositories/engagement-counters.repository";
+import { ReactionRepository } from "@repositories/reaction.repository";
 import { PrismaService } from "../prisma/prisma.service";
 import { ReactionFlushScheduler } from "../queues/reaction-flush/reaction-flush-scheduler.service";
 import { RedisUnavailableError } from "../redis/redis.error";
 import { ReactionService } from "./reaction.service";
-import { commentTarget, titleTarget } from "./utils/reaction-target.const";
+import { commentTarget, titleTarget } from "./utils/reaction-target.util";
 
 const { LIKE, DISLIKE } = ReactionType;
 
@@ -84,6 +84,20 @@ describe("ReactionService", () => {
         where: { titleId_userId: { titleId, userId } },
         create: { titleId, userId, type: DISLIKE },
         update: { type: DISLIKE },
+      });
+    });
+
+    it("is keyed by the comment and the viewer on a comment", async () => {
+      await service.setVote(commentTarget(commentId), userId, LIKE);
+
+      expect(prisma.reaction.findUnique).toHaveBeenCalledWith({
+        where: { commentId_userId: { commentId, userId } },
+        select: { type: true },
+      });
+      expect(prisma.reaction.upsert).toHaveBeenCalledWith({
+        where: { commentId_userId: { commentId, userId } },
+        create: { commentId, userId, type: LIKE },
+        update: { type: LIKE },
       });
     });
 
