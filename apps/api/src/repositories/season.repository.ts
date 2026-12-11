@@ -1,19 +1,19 @@
-import { BASE_LOCALE, Locale, TranslationLocale } from "@common/locale.const";
+import { BASE_LOCALE, Locale, TranslationLocale } from "@common/i18n/locale.const";
+import { NameDescriptionTranslation, TranslationView } from "@common/i18n/translation.types";
 import { Filter, Sorting } from "@common/pagination/pagination.types";
-import { NameDescriptionTranslation, TranslationView } from "@common/translation.types";
-import { isPrismaError } from "@common/utils/prisma-error.util";
 import { Logged } from "@decorators/logged.decorator";
 import { Season } from "@models/season.model";
-import { BadRequestException, Injectable } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
+import { rejectDuplicate } from "@repositories/utils/prisma-error.util";
 import { PrismaService } from "@services/prisma/prisma.service";
 import { SeasonAssets, SeasonInput } from "@services/season/season.types";
 import findMissingIds from "./queries/find-missing-ids.query";
 import { buildOrderBy, buildWhere } from "./queries/pagination.query";
 import { translationsQuery } from "./queries/translations.query";
 
-const duplicateNumber = ({ number }: SeasonInput): BadRequestException =>
-  new BadRequestException(`Season with number ${number} already exists for this title`);
+const duplicateNumber = ({ number }: SeasonInput): string =>
+  `Season with number ${number} already exists for this title`;
 
 @Injectable()
 export class SeasonRepository {
@@ -32,13 +32,10 @@ export class SeasonRepository {
 
   @Logged()
   async create(data: SeasonInput): Promise<Season> {
-    try {
+    return rejectDuplicate(async () => {
       const season = await this.prisma.season.create({ data });
       return new Season(season, BASE_LOCALE);
-    } catch (error) {
-      if (isPrismaError(error, "P2002")) throw duplicateNumber(data);
-      throw error;
-    }
+    }, duplicateNumber(data));
   }
 
   @Logged()
@@ -67,13 +64,10 @@ export class SeasonRepository {
 
   @Logged()
   async update(id: string, data: SeasonInput): Promise<Season> {
-    try {
+    return rejectDuplicate(async () => {
       const updated = await this.prisma.season.update({ where: { id }, data });
       return new Season(updated, BASE_LOCALE);
-    } catch (error) {
-      if (isPrismaError(error, "P2002")) throw duplicateNumber(data);
-      throw error;
-    }
+    }, duplicateNumber(data));
   }
 
   @Logged()

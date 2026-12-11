@@ -7,7 +7,7 @@ import {
   REACTION_RECOUNT_JOB_NAME,
   REACTION_RECOUNT_QUEUE_NAME,
 } from "./reaction-recount-queue.options";
-import { ReactionRecountScheduler } from "./reaction-recount-scheduler.service";
+import { ReactionRecountScheduler } from "./reaction-recount.scheduler";
 
 describe("ReactionRecountScheduler", () => {
   const titleId = "11111111-1111-4111-8111-111111111111";

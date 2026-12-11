@@ -4,7 +4,7 @@ import { ConfigService } from "@nestjs/config";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Role } from "@prisma/client";
 import { UserService } from "../user/user.service";
-import { JwtPayload } from "./interfaces/jwt-payload.interface";
+import { JwtPayload } from "./auth.types";
 import { JwtStrategy } from "./jwt.strategy";
 
 describe("JwtStrategy", () => {

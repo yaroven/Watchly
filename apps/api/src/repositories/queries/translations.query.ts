@@ -1,4 +1,4 @@
-import { BASE_LOCALE, Locale } from "@common/locale.const";
+import { BASE_LOCALE, Locale } from "@common/i18n/locale.const";
 
 export type TranslationsInclude = { translations?: { where: { locale: Locale } } };
 

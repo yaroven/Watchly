@@ -4,17 +4,17 @@
 
 Defined in `config/dev/docker-compose.yml`, started with `pnpm dev:up`.
 
-| Service             | What it is                                    | Dev port (host→container) |
-| ------------------- | --------------------------------------------- | ------------------------- |
-| `nginx`             | Dev edge; this is the origin the browser uses | 4000                      |
-| `client`            | Next.js 16 App Router                         | behind nginx              |
-| `api`               | NestJS HTTP API — `src/main.ts`               | 3000                      |
-| `transcoder-worker` | Same image, `src/worker-main.ts` entrypoint   | —                         |
-| `db`                | Postgres                                      | 5433→5432                 |
-| `redis`             | BullMQ backend                                | 6379                      |
-| `localstack`        | S3 stand-in                                   | 4566                      |
-| `grafana`           | Log UI                                        | 3001→3000                 |
-| `loki`              | Log store                                     | 3100                      |
+| Service             | What it is                                         | Dev port (host→container) |
+| ------------------- | -------------------------------------------------- | ------------------------- |
+| `nginx`             | Dev edge; this is the origin the browser uses      | 4000                      |
+| `client`            | Next.js 16 App Router                              | behind nginx              |
+| `api`               | NestJS HTTP API — `src/main.ts`                    | 3000                      |
+| `transcoder-worker` | Same image, `src/worker/worker-main.ts` entrypoint | —                         |
+| `db`                | Postgres                                           | 5433→5432                 |
+| `redis`             | BullMQ backend                                     | 6379                      |
+| `localstack`        | S3 stand-in                                        | 4566                      |
+| `grafana`           | Log UI                                             | 3001→3000                 |
+| `loki`              | Log store                                          | 3100                      |
 
 The api and the worker are the same build with different entrypoints and different
 Dockerfile targets (`runner`, `worker-runner`, plus `migrator` for schema jobs).

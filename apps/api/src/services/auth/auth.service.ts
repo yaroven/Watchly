@@ -12,8 +12,7 @@ import { ConfigService } from "@nestjs/config";
 import { JwtService, JwtSignOptions } from "@nestjs/jwt";
 import { Role } from "@prisma/client";
 import { UserService } from "../user/user.service";
-import { AuthCredentials } from "./auth.types";
-import { JwtPayload } from "./interfaces/jwt-payload.interface";
+import { AuthCredentials, JwtPayload } from "./auth.types";
 
 export interface AuthTokens {
   accessToken: string;

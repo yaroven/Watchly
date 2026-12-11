@@ -1,4 +1,4 @@
-import { settleAll } from "./settle-all.util";
+import { settleAll } from "../settle-all.util";
 
 describe("settleAll", () => {
   it("should run every item and resolve even when every item fails", async () => {

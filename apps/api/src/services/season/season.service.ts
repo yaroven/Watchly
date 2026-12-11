@@ -1,6 +1,6 @@
-import { Locale, TranslationLocale } from "@common/locale.const";
+import { Locale, TranslationLocale } from "@common/i18n/locale.const";
+import { NameDescriptionTranslation, TranslationView } from "@common/i18n/translation.types";
 import { Filter, Sorting } from "@common/pagination/pagination.types";
-import { NameDescriptionTranslation, TranslationView } from "@common/translation.types";
 import { settleAll } from "@common/utils/settle-all.util";
 import { Logged } from "@decorators/logged.decorator";
 import { Season } from "@models/season.model";

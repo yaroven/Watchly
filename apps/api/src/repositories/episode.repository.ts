@@ -1,11 +1,11 @@
-import { BASE_LOCALE, Locale, TranslationLocale } from "@common/locale.const";
+import { BASE_LOCALE, Locale, TranslationLocale } from "@common/i18n/locale.const";
+import { NameDescriptionTranslation, TranslationView } from "@common/i18n/translation.types";
 import { Filter, Sorting } from "@common/pagination/pagination.types";
-import { NameDescriptionTranslation, TranslationView } from "@common/translation.types";
-import { isPrismaError } from "@common/utils/prisma-error.util";
 import { Logged } from "@decorators/logged.decorator";
 import { Episode } from "@models/episode.model";
-import { BadRequestException, Injectable } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
+import { rejectDuplicate } from "@repositories/utils/prisma-error.util";
 import { EpisodeInput, EpisodeUpdate, EpisodeWithPath } from "@services/episode/episode.types";
 import { PrismaService } from "@services/prisma/prisma.service";
 import episodeQuery from "./queries/episode.query";
@@ -24,17 +24,10 @@ export class EpisodeRepository {
 
   @Logged()
   async create(data: EpisodeInput): Promise<Episode> {
-    try {
+    return rejectDuplicate(async () => {
       const episode = await this.prisma.episode.create({ data });
       return new Episode(episode, BASE_LOCALE);
-    } catch (error) {
-      if (isPrismaError(error, "P2002")) {
-        throw new BadRequestException(
-          `Episode with number ${data.number} already exists in this season`,
-        );
-      }
-      throw error;
-    }
+    }, `Episode with number ${data.number} already exists in this season`);
   }
 
   @Logged()
@@ -71,17 +64,10 @@ export class EpisodeRepository {
 
   @Logged()
   async update(id: string, data: EpisodeUpdate): Promise<Episode> {
-    try {
+    return rejectDuplicate(async () => {
       const updated = await this.prisma.episode.update({ where: { id }, data });
       return new Episode(updated, BASE_LOCALE);
-    } catch (error) {
-      if (isPrismaError(error, "P2002")) {
-        throw new BadRequestException(
-          `Episode with number ${data.number} already exists in this season`,
-        );
-      }
-      throw error;
-    }
+    }, `Episode with number ${data.number} already exists in this season`);
   }
 
   @Logged()

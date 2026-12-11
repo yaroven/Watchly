@@ -1,5 +1,5 @@
-import { SUPPORTED_LOCALES, type Locale } from "@common/locale.const";
-import { ContentLocaleView } from "@common/utils/localize.util";
+import { SUPPORTED_LOCALES, type Locale } from "@common/i18n/locale.const";
+import { ContentLocaleView } from "@common/i18n/localize.util";
 import { ApiProperty } from "@nestjs/swagger";
 
 export class ContentLocaleDto implements ContentLocaleView {

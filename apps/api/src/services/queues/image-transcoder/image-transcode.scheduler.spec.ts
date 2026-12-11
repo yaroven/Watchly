@@ -5,7 +5,7 @@ import {
   IMAGE_TRANSCODE_JOB_NAME,
   IMAGE_TRANSCODE_QUEUE_NAME,
 } from "./image-transcode-queue.options";
-import { ImageTranscodeScheduler } from "./image-transcode-scheduler.service";
+import { ImageTranscodeScheduler } from "./image-transcode.scheduler";
 
 describe("ImageTranscodeScheduler", () => {
   let scheduler: ImageTranscodeScheduler;

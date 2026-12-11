@@ -1,4 +1,4 @@
-import { parseDurationMs } from "@common/utils/duration.util";
+import { parseDurationMs } from "@app/endpoints/auth/utils/duration.util";
 import type { Response } from "express";
 
 export const REFRESH_COOKIE_NAME = "refreshToken";

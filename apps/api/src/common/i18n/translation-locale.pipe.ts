@@ -1,10 +1,6 @@
 import { BadRequestException, Injectable, PipeTransform } from "@nestjs/common";
-import {
-  BASE_LOCALE,
-  isTranslationLocale,
-  TRANSLATION_LOCALES,
-  TranslationLocale,
-} from "../locale.const";
+import { BASE_LOCALE, TRANSLATION_LOCALES, TranslationLocale } from "./locale.const";
+import { isTranslationLocale } from "./locale.util";
 
 @Injectable()
 export class TranslationLocalePipe implements PipeTransform<string, TranslationLocale> {

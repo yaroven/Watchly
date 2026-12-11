@@ -1,6 +1,6 @@
-import { BASE_LOCALE, Locale, TranslationLocale } from "@common/locale.const";
+import { BASE_LOCALE, Locale, TranslationLocale } from "@common/i18n/locale.const";
+import { NameTranslation, TranslationView } from "@common/i18n/translation.types";
 import { Filter, PageQuery, Sorting } from "@common/pagination/pagination.types";
-import { NameTranslation, TranslationView } from "@common/translation.types";
 import { Logged } from "@decorators/logged.decorator";
 import { Genre } from "@models/genre.model";
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";

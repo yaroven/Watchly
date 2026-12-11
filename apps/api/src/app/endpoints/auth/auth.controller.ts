@@ -9,7 +9,7 @@ import { UserResponseDto } from "../users/dto/response/user-response.dto";
 import { AuthEndpointService } from "./auth-endpoint.service";
 import { LoginRequestDto } from "./dto/request/login.dto";
 import { RegistrationRequestDto } from "./dto/request/registration.dto";
-import { REFRESH_COOKIE_NAME, setRefreshCookie } from "./refresh-cookie.util";
+import { REFRESH_COOKIE_NAME, setRefreshCookie } from "./utils/refresh-cookie.util";
 
 @Controller("auth")
 export class AuthController {

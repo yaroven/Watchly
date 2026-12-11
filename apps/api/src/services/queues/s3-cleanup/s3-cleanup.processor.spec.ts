@@ -2,7 +2,7 @@ import { Test } from "@nestjs/testing";
 import BucketType from "@services/s3/enums/bucket-type.enum";
 import { S3Service } from "@services/s3/s3.service";
 import { Job } from "bullmq";
-import { S3CleanupProcessor } from "./s3-cleanup-processor";
+import { S3CleanupProcessor } from "./s3-cleanup.processor";
 import { S3CleanupJob } from "./s3-cleanup.types";
 
 describe("S3CleanupProcessor", () => {
@@ -10,7 +10,7 @@ describe("S3CleanupProcessor", () => {
   let s3: { deleteObject: jest.Mock; deleteFolder: jest.Mock };
 
   const job = (data: S3CleanupJob) =>
-    ({ id: "job-1", name: "cleanup-s3", data }) as Job<S3CleanupJob>;
+    ({ id: "job-1", name: "delete-object", data }) as Job<S3CleanupJob>;
 
   beforeEach(async () => {
     s3 = {

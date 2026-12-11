@@ -4,7 +4,7 @@ import { Injectable } from "@nestjs/common";
 import { ReactionType } from "@prisma/client";
 import { EngagementCountersRepository } from "@repositories/engagement-counters.repository";
 import { ReactionRepository } from "@repositories/reaction.repository";
-import { ReactionRecountScheduler } from "../queues/reaction-recount/reaction-recount-scheduler.service";
+import { ReactionRecountScheduler } from "../queues/reaction-recount/reaction-recount.scheduler";
 import { RedisUnavailableError } from "../redis/redis.error";
 import { ReactionTarget, Vote } from "./reaction.types";
 import { subjectNotFound } from "./utils/reaction-target.util";

@@ -1,4 +1,4 @@
-import { BASE_LOCALE, Locale } from "@common/locale.const";
+import { BASE_LOCALE, Locale } from "@common/i18n/locale.const";
 import assertReferenced from "@common/utils/assert-referenced.util";
 import { Logged } from "@decorators/logged.decorator";
 import { CastCredit } from "@models/cast-credit.model";

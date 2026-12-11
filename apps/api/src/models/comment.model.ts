@@ -2,7 +2,7 @@ import {
   type Fields,
   type PresentsPublicUrls,
   ToPublicUrl,
-} from "@common/utils/with-public-url.util";
+} from "@models/utils/with-public-url.util";
 import { ReactionType } from "@prisma/client";
 import type { CommentSubject, CommentWithAuthor } from "@services/comment/comment.types";
 import type { Actor } from "./actor.model";

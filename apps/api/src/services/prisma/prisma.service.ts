@@ -1,5 +1,5 @@
-import { DEV_DEFAULTS } from "@common/dev-defaults.const";
-import { requireInProduction } from "@common/utils/env.util";
+import { DEV_DEFAULTS } from "@config/dev-defaults.const";
+import { requireInProduction } from "@config/env.util";
 import { Injectable, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";

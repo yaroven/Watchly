@@ -1,7 +1,7 @@
 import { BullModule } from "@nestjs/bullmq";
 import { Module } from "@nestjs/common";
 import { IMAGE_TRANSCODE_QUEUE_OPTIONS } from "./image-transcode-queue.options";
-import { ImageTranscodeScheduler } from "./image-transcode-scheduler.service";
+import { ImageTranscodeScheduler } from "./image-transcode.scheduler";
 
 @Module({
   imports: [BullModule.registerQueue(IMAGE_TRANSCODE_QUEUE_OPTIONS)],

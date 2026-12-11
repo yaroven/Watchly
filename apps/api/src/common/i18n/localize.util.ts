@@ -1,4 +1,4 @@
-import { BASE_LOCALE, Locale } from "../locale.const";
+import { BASE_LOCALE, Locale } from "./locale.const";
 
 export type ContentLocaleView = { locale: Locale; fallback: boolean };
 

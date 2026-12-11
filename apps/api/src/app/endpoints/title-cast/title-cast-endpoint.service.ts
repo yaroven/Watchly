@@ -1,4 +1,4 @@
-import { Locale } from "@common/locale.const";
+import { Locale } from "@common/i18n/locale.const";
 import { Logged } from "@decorators/logged.decorator";
 import { CastCredit } from "@models/cast-credit.model";
 import { Injectable } from "@nestjs/common";

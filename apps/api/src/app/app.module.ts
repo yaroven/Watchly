@@ -1,3 +1,4 @@
+import { LogRootService } from "@common/logging/log-root.service";
 import { BullModule, getQueueToken } from "@nestjs/bullmq";
 import { Module } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
@@ -5,7 +6,6 @@ import { APP_GUARD } from "@nestjs/core";
 import { JwtModule, JwtModuleOptions } from "@nestjs/jwt";
 import { ScheduleModule } from "@nestjs/schedule";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
-import { LogRootService } from "@services/logging/log-root.service";
 import { Queue } from "bullmq";
 import { LoggerModule } from "nestjs-pino";
 import { AppController } from "./app.controller";

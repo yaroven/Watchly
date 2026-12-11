@@ -1,5 +1,5 @@
-import { Locale } from "@common/locale.const";
-import { ContentLocaleView, localize, translationFor } from "@common/utils/localize.util";
+import { Locale } from "@common/i18n/locale.const";
+import { ContentLocaleView, localize, translationFor } from "@common/i18n/localize.util";
 import { TranscodingStatus } from "@prisma/client";
 import type { EpisodeWithTranslations } from "@services/episode/episode.types";
 

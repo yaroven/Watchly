@@ -2,7 +2,7 @@ import { BadRequestException, NotFoundException } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { ImageRepository } from "@repositories/image.repository";
 import { PrismaService } from "../prisma/prisma.service";
-import { S3CleanupScheduler } from "../queues/s3-cleanup/s3-cleanup-scheduler.service";
+import { S3CleanupScheduler } from "../queues/s3-cleanup/s3-cleanup.scheduler";
 import BucketType from "../s3/enums/bucket-type.enum";
 import { S3Service } from "../s3/s3.service";
 import { ImageKind } from "./enums/image-kind.enum";

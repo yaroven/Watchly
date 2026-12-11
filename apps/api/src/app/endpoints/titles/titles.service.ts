@@ -1,13 +1,13 @@
-import { Locale, TranslationLocale } from "@common/locale.const";
+import { Locale, TranslationLocale } from "@common/i18n/locale.const";
+import { NameDescriptionTranslation, TranslationView } from "@common/i18n/translation.types";
 import { Filter, PageQuery, Sorting } from "@common/pagination/pagination.types";
-import { NameDescriptionTranslation, TranslationView } from "@common/translation.types";
 import { Logged } from "@decorators/logged.decorator";
 import { PublicTitle, Title } from "@models/title.model";
 import { Injectable } from "@nestjs/common";
 import { ImageService } from "@services/image/image.service";
 import { VideoType } from "@services/queues/video-transcoder/enums/video-type.enum";
-import { VideoTranscodeScheduler } from "@services/queues/video-transcoder/video-transcode-scheduler.service";
-import { MultipartUploadPart } from "@services/s3/multipart.constants";
+import { VideoTranscodeScheduler } from "@services/queues/video-transcoder/video-transcode.scheduler";
+import { MultipartUploadPart } from "@services/s3/multipart.const";
 import { VideoLocation } from "@services/s3/video-location";
 import { TitleEngagementService } from "@services/title/title-engagement.service";
 import {

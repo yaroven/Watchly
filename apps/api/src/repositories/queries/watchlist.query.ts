@@ -1,4 +1,4 @@
-import { Locale } from "@common/locale.const";
+import { Locale } from "@common/i18n/locale.const";
 import { PageQuery } from "@common/pagination/pagination.types";
 import { Prisma } from "@prisma/client";
 import titleQuery from "./title.query";

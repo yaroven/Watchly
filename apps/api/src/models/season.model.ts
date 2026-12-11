@@ -1,11 +1,11 @@
-import { Locale } from "@common/locale.const";
-import { ContentLocaleView, localize, translationFor } from "@common/utils/localize.util";
+import { Locale } from "@common/i18n/locale.const";
+import { ContentLocaleView, localize, translationFor } from "@common/i18n/localize.util";
 import {
   type PresentsPublicUrls,
   ToPublicUrl,
   type WithPublicUrl,
   withPublicUrl,
-} from "@common/utils/with-public-url.util";
+} from "@models/utils/with-public-url.util";
 import type { SeasonWithTranslations } from "@services/season/season.types";
 
 export type PublicSeason = WithPublicUrl<Season, "poster">;

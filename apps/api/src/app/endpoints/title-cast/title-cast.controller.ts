@@ -1,5 +1,5 @@
-import { type Locale } from "@common/locale.const";
-import { VaryAcceptLanguageInterceptor } from "@common/utils/vary-accept-language.interceptor";
+import { type Locale } from "@common/i18n/locale.const";
+import { VaryAcceptLanguageInterceptor } from "@common/i18n/vary-accept-language.interceptor";
 import { RequestLocale } from "@decorators/request-locale.decorator";
 import { AdminOnly } from "@decorators/roles.decorator";
 import { Body, Controller, Get, Param, ParseUUIDPipe, Put, UseInterceptors } from "@nestjs/common";

@@ -1,10 +1,11 @@
 import { BullModule } from "@nestjs/bullmq";
 import { Module } from "@nestjs/common";
-import { S3_CLEANUP_QUEUE_OPTIONS } from "@services/queues/s3-cleanup/s3-cleanup-queue.options";
-import { S3CleanupScheduler } from "@services/queues/s3-cleanup/s3-cleanup-scheduler.service";
+import { S3Module } from "@services/s3/s3.module";
+import { S3_CLEANUP_QUEUE_OPTIONS } from "./s3-cleanup-queue.options";
+import { S3CleanupScheduler } from "./s3-cleanup.scheduler";
 
 @Module({
-  imports: [BullModule.registerQueue(S3_CLEANUP_QUEUE_OPTIONS)],
+  imports: [BullModule.registerQueue(S3_CLEANUP_QUEUE_OPTIONS), S3Module],
   providers: [S3CleanupScheduler],
   exports: [S3CleanupScheduler, BullModule],
 })

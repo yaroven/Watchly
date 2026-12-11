@@ -1,6 +1,6 @@
-import { currentLogger } from "@common/utils/log-root.util";
-import { toLoggable } from "@common/utils/loggable.util";
-import { copyMethodMetadata } from "@common/utils/method-metadata.util";
+import { currentLogger } from "@common/logging/log-root.util";
+import { toLoggable } from "@common/logging/loggable.util";
+import { copyMethodMetadata } from "@decorators/utils/method-metadata.util";
 import { HttpException, Logger } from "@nestjs/common";
 
 type FailedLevel = "warn" | "error";

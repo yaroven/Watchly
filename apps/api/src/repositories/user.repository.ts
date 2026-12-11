@@ -1,9 +1,9 @@
 import { Filter, PageQuery, Sorting } from "@common/pagination/pagination.types";
-import { isPrismaError } from "@common/utils/prisma-error.util";
 import { Logged } from "@decorators/logged.decorator";
 import { User } from "@models/user.model";
-import { BadRequestException, Injectable } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { Prisma, User as PrismaUser } from "@prisma/client";
+import { rejectDuplicate } from "@repositories/utils/prisma-error.util";
 import { PrismaService } from "@services/prisma/prisma.service";
 import { UserInput, UserUpdate } from "@services/user/user.types";
 import { buildOrderBy, buildWhere, paginate } from "./queries/pagination.query";
@@ -29,18 +29,13 @@ export class UserRepository {
 
   @Logged()
   async create(data: UserInput & { password: string }): Promise<User> {
-    try {
+    return rejectDuplicate(async () => {
       const user = await this.prisma.user.create({
         data,
         select: USER_SAFE_SELECT,
       });
       return new User(user);
-    } catch (error) {
-      if (isPrismaError(error, "P2002")) {
-        throw new BadRequestException(`User with email ${data.email} already exists`);
-      }
-      throw error;
-    }
+    }, `User with email ${data.email} already exists`);
   }
 
   @Logged()
@@ -85,19 +80,14 @@ export class UserRepository {
 
   @Logged()
   async update(id: string, data: UserUpdate): Promise<User> {
-    try {
+    return rejectDuplicate(async () => {
       const updated = await this.prisma.user.update({
         where: { id },
         data,
         select: USER_SAFE_SELECT,
       });
       return new User(updated);
-    } catch (error) {
-      if (isPrismaError(error, "P2002")) {
-        throw new BadRequestException(`User with email ${data.email} already exists`);
-      }
-      throw error;
-    }
+    }, `User with email ${data.email} already exists`);
   }
 
   @Logged()

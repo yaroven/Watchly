@@ -12,8 +12,8 @@
     "prettier:check": "prettier --check --ignore-unknown",
     "start": "nest start",
     "dev": "nest start --watch",
-    "worker": "nest start --entryFile worker-main",
-    "worker:dev": "nest start --watch --entryFile worker-main",
+    "worker": "nest start --entryFile worker/worker-main",
+    "worker:dev": "nest start --watch --entryFile worker/worker-main",
     "dev:up": "pnpm -w run dev:up",
     "dev:down": "pnpm -w run dev:down",
     "docker:build": "pnpm -w run docker:build:api",
@@ -21,8 +21,9 @@
     "docker:build:compose": "pnpm -w run dev:build",
     "debug": "nest start --debug --watch",
     "prod": "node dist/src/main",
-    "prod:worker": "node dist/src/worker-main",
+    "prod:worker": "node dist/src/worker/worker-main",
     "db:prepare": "prisma generate && prisma migrate deploy",
+    "check:graph": "node scripts/check-module-graph.cjs",
     "lint": "eslint",
     "lint:fix": "eslint --fix",
     "test": "jest",
@@ -131,7 +132,7 @@
     "rootDir": "src",
     "testRegex": ".*\\.spec\\.ts$",
     "setupFilesAfterEnv": [
-      "<rootDir>/jest.setup.ts"
+      "<rootDir>/testing/jest.setup.ts"
     ],
     "transform": {
       "^.+\\.(t|j)s$": "ts-jest"

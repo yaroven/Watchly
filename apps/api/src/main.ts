@@ -1,6 +1,6 @@
 import { AppModule } from "@app/app.module";
-import { DEV_DEFAULTS } from "@common/dev-defaults.const";
-import { requireInProduction } from "@common/utils/env.util";
+import { DEV_DEFAULTS } from "@config/dev-defaults.const";
+import { requireInProduction } from "@config/env.util";
 import { ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";

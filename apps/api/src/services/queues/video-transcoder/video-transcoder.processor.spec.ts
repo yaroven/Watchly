@@ -15,7 +15,7 @@ import { Readable } from "stream";
 import { VideoType } from "./enums/video-type.enum";
 import { HlsTranscoder } from "./hls-transcoder.service";
 import { TranscodeAbortedError } from "./utils/transcode-aborted.error";
-import { VideoTranscoderProcessor } from "./video-transcoder-processor";
+import { VideoTranscoderProcessor } from "./video-transcoder.processor";
 import { TranscodeVideoJob } from "./video-transcoder.types";
 
 jest.mock("node:fs/promises");

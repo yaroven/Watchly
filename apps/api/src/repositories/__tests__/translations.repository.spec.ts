@@ -1,10 +1,10 @@
 import { BadRequestException } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
-import { EpisodeRepository } from "@repositories/episode.repository";
-import { GenreRepository } from "@repositories/genre.repository";
-import { SeasonRepository } from "@repositories/season.repository";
-import { TitleRepository } from "@repositories/title.repository";
-import { PrismaService } from "./prisma/prisma.service";
+import { PrismaService } from "@services/prisma/prisma.service";
+import { EpisodeRepository } from "../episode.repository";
+import { GenreRepository } from "../genre.repository";
+import { SeasonRepository } from "../season.repository";
+import { TitleRepository } from "../title.repository";
 
 type Row = Record<string, unknown> & { locale: string };
 

@@ -1,6 +1,6 @@
 import { NestFactory } from "@nestjs/core";
 import { Logger } from "nestjs-pino";
-import { WorkerModule } from "./worker/worker.module";
+import { WorkerModule } from "./worker.module";
 
 async function bootstrap() {
   const app = await NestFactory.createApplicationContext(WorkerModule, {

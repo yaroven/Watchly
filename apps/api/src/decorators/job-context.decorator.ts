@@ -1,5 +1,5 @@
-import { currentLogger } from "@common/utils/log-root.util";
-import { copyMethodMetadata } from "@common/utils/method-metadata.util";
+import { currentLogger } from "@common/logging/log-root.util";
+import { copyMethodMetadata } from "@decorators/utils/method-metadata.util";
 import { Job } from "bullmq";
 import { storage, Store } from "nestjs-pino/storage";
 

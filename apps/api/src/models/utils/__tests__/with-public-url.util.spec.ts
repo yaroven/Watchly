@@ -1,4 +1,4 @@
-import { withPublicUrl } from "./with-public-url.util";
+import { withPublicUrl } from "@models/utils/with-public-url.util";
 
 class Owner {
   constructor(

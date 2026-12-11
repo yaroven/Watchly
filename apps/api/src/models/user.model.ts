@@ -3,7 +3,7 @@ import {
   ToPublicUrl,
   type WithPublicUrl,
   withPublicUrl,
-} from "@common/utils/with-public-url.util";
+} from "@models/utils/with-public-url.util";
 import { User as PrismaUser, Role } from "@prisma/client";
 
 export type PublicUser = WithPublicUrl<User, "avatar">;

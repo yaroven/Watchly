@@ -1,3 +1,4 @@
+import { LogRootService } from "@common/logging/log-root.service";
 import loggerConfig, {
   buildLoggerParams,
   LoggerConfig,
@@ -17,7 +18,6 @@ import { VideoRepository } from "@repositories/video.repository";
 import { EngagementModule } from "@services/engagement/engagement.module";
 import { FfmpegModule } from "@services/ffmpeg/ffmpeg.module";
 import { ImageModule } from "@services/image/image.module";
-import { LogRootService } from "@services/logging/log-root.service";
 import { PrismaModule } from "@services/prisma/prisma.module";
 import { IMAGE_TRANSCODE_QUEUE_OPTIONS } from "@services/queues/image-transcoder/image-transcode-queue.options";
 import { ImageTranscoderProcessor } from "@services/queues/image-transcoder/image-transcoder.processor";
@@ -27,12 +27,12 @@ import { ReactionReconcileSchedule } from "@services/queues/reaction-recount/rea
 import { ReactionReconciler } from "@services/queues/reaction-recount/reaction-reconciler.service";
 import { ReactionRecountModule } from "@services/queues/reaction-recount/reaction-recount.module";
 import { ReactionRecountProcessor } from "@services/queues/reaction-recount/reaction-recount.processor";
-import { S3CleanupProcessor } from "@services/queues/s3-cleanup/s3-cleanup-processor";
 import { S3CleanupModule } from "@services/queues/s3-cleanup/s3-cleanup.module";
+import { S3CleanupProcessor } from "@services/queues/s3-cleanup/s3-cleanup.processor";
 import { HlsTranscoder } from "@services/queues/video-transcoder/hls-transcoder.service";
 import { VIDEO_TRANSCODE_QUEUE_OPTIONS } from "@services/queues/video-transcoder/video-transcode-queue.options";
-import { VideoTranscodeScheduler } from "@services/queues/video-transcoder/video-transcode-scheduler.service";
-import { VideoTranscoderProcessor } from "@services/queues/video-transcoder/video-transcoder-processor";
+import { VideoTranscodeScheduler } from "@services/queues/video-transcoder/video-transcode.scheduler";
+import { VideoTranscoderProcessor } from "@services/queues/video-transcoder/video-transcoder.processor";
 import { RedisModule } from "@services/redis/redis.module";
 import { S3Module } from "@services/s3/s3.module";
 import { VideoService } from "@services/video/video.service";

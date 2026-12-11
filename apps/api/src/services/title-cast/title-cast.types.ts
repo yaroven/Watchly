@@ -1,4 +1,4 @@
-import { TranslationLocale } from "@common/locale.const";
+import { TranslationLocale } from "@common/i18n/locale.const";
 
 export type CharacterTranslations = Partial<Record<TranslationLocale, string>>;
 

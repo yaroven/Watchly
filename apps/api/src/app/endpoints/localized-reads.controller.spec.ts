@@ -4,7 +4,7 @@ import { ExecutionContext, INestApplication, Type } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { EpisodeService } from "@services/episode/episode.service";
 import { GenreService } from "@services/genre/genre.service";
-import { VideoTranscodeScheduler } from "@services/queues/video-transcoder/video-transcode-scheduler.service";
+import { VideoTranscodeScheduler } from "@services/queues/video-transcoder/video-transcode.scheduler";
 import { SeasonService } from "@services/season/season.service";
 import { VideoService } from "@services/video/video.service";
 import request from "supertest";

@@ -74,7 +74,7 @@ USER root
 RUN apk add --no-cache ffmpeg
 USER node
 
-CMD ["node", "dist/src/worker-main"]
+CMD ["node", "dist/src/worker/worker-main"]
 
 
 # Applied as its own step before the app rolls out — see k8s/migration/job.yaml.

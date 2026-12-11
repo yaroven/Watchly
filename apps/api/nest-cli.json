@@ -7,7 +7,8 @@
     "builder": {
       "type": "swc",
       "options": {
-        "outDir": "dist"
+        "outDir": "dist",
+        "ignore": ["**/*.spec.ts", "**/__tests__/**", "**/testing/**"]
       }
     },
     "typeCheck": true

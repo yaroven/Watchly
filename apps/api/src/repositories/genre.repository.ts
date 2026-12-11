@@ -1,11 +1,11 @@
-import { BASE_LOCALE, Locale, TranslationLocale } from "@common/locale.const";
+import { BASE_LOCALE, Locale, TranslationLocale } from "@common/i18n/locale.const";
+import { NameTranslation, TranslationView } from "@common/i18n/translation.types";
 import { Filter, PageQuery, Sorting } from "@common/pagination/pagination.types";
-import { NameTranslation, TranslationView } from "@common/translation.types";
-import { isPrismaError } from "@common/utils/prisma-error.util";
 import { Logged } from "@decorators/logged.decorator";
 import { Genre } from "@models/genre.model";
-import { BadRequestException, Injectable } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
+import { rejectDuplicate } from "@repositories/utils/prisma-error.util";
 import { GenreInput, GenreWithTranslations } from "@services/genre/genre.types";
 import { PrismaService } from "@services/prisma/prisma.service";
 import findMissingIds from "./queries/find-missing-ids.query";
@@ -29,15 +29,10 @@ export class GenreRepository {
 
   @Logged()
   async create(data: GenreInput): Promise<Genre> {
-    try {
+    return rejectDuplicate(async () => {
       const genre = await this.prisma.genre.create({ data });
       return new Genre(genre, BASE_LOCALE);
-    } catch (error) {
-      if (isPrismaError(error, "P2002")) {
-        throw new BadRequestException(`Genre with name ${data.name} already exists`);
-      }
-      throw error;
-    }
+    }, `Genre with name ${data.name} already exists`);
   }
 
   @Logged()
@@ -76,15 +71,10 @@ export class GenreRepository {
 
   @Logged()
   async update(id: string, data: GenreInput): Promise<Genre> {
-    try {
+    return rejectDuplicate(async () => {
       const updated = await this.prisma.genre.update({ where: { id }, data });
       return new Genre(updated, BASE_LOCALE);
-    } catch (error) {
-      if (isPrismaError(error, "P2002")) {
-        throw new BadRequestException(`Genre with name ${data.name} already exists`);
-      }
-      throw error;
-    }
+    }, `Genre with name ${data.name} already exists`);
   }
 
   @Logged()
@@ -109,7 +99,7 @@ export class GenreRepository {
     locale: TranslationLocale,
     data: NameTranslation,
   ): Promise<TranslationView<NameTranslation>> {
-    try {
+    return rejectDuplicate(async () => {
       const row = await this.prisma.genreTranslation.upsert({
         where: { genreId_locale: { genreId, locale } },
         create: { genreId, locale, name: data.name },
@@ -117,12 +107,7 @@ export class GenreRepository {
         select: { locale: true, name: true },
       });
       return row as TranslationView<NameTranslation>;
-    } catch (error) {
-      if (isPrismaError(error, "P2002")) {
-        throw new BadRequestException(`Genre with name ${data.name} already exists`);
-      }
-      throw error;
-    }
+    }, `Genre with name ${data.name} already exists`);
   }
 
   @Logged()

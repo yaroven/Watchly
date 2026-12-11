@@ -1,4 +1,4 @@
-import { Locale } from "@common/locale.const";
+import { Locale } from "@common/i18n/locale.const";
 import { Controller, Get, INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import request from "supertest";

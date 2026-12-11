@@ -11,7 +11,7 @@ import { ArtistService } from "@services/artist/artist.service";
 import { ArtistExistsPipe } from "@services/artist/utils/artist-exists.pipe";
 import { ImageKind } from "@services/image/enums/image-kind.enum";
 import { ImageService } from "@services/image/image.service";
-import { ImageTranscodeScheduler } from "@services/queues/image-transcoder/image-transcode-scheduler.service";
+import { ImageTranscodeScheduler } from "@services/queues/image-transcoder/image-transcode.scheduler";
 import { SeasonService } from "@services/season/season.service";
 import { SeasonExistsPipe } from "@services/season/utils/season-exists.pipe";
 import { TitleService } from "@services/title/title.service";

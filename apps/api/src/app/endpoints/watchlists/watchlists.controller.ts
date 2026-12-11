@@ -1,7 +1,7 @@
 import { PaginatedQueryDto } from "@app/dto/paginated-query.dto";
 import { Paginated, PaginatedResponseOf } from "@app/dto/paginated-response-of.util";
-import { type Locale } from "@common/locale.const";
-import { VaryAcceptLanguageInterceptor } from "@common/utils/vary-accept-language.interceptor";
+import { type Locale } from "@common/i18n/locale.const";
+import { VaryAcceptLanguageInterceptor } from "@common/i18n/vary-accept-language.interceptor";
 import { Auth } from "@decorators/auth.decorator";
 import { CurrentUserId } from "@decorators/current-user-id.decorator";
 import { RequestLocale } from "@decorators/request-locale.decorator";

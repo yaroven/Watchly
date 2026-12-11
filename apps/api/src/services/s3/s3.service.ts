@@ -22,7 +22,7 @@ import { ConfigService } from "@nestjs/config";
 import pMap from "p-map";
 import { Readable } from "stream";
 import BucketType from "./enums/bucket-type.enum";
-import { MULTIPART_PART_SIZE, MultipartUploadPart } from "./multipart.constants";
+import { MULTIPART_PART_SIZE, MultipartUploadPart } from "./multipart.const";
 
 @Injectable()
 export class S3Service implements OnModuleInit {

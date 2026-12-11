@@ -48,9 +48,10 @@ Swagger: `http://localhost:3000/docs`. Deploys go through the `deploy-kubernetes
 
 Worth knowing before trusting a green build:
 
-- **ESLint never runs in CI.** The check named `lint` is `pr-title-lint` — it lints the
-  pull request *title*, not the code. Code linting happens only in the pre-commit hook,
-  on staged files.
+- **ESLint runs on `apps/api` only.** The "Build API" job runs `pnpm --filter api lint` over
+  the whole api before building. `apps/client` is still linted only in the pre-commit hook, on
+  staged files. The check named `lint` is `pr-title-lint` — it lints the pull request _title_,
+  not the code.
 - **There is no typecheck job.** Types are checked as a side effect of `nest build` and
   `next build`. For the api that holds only because `nest-cli.json` sets
   `"typeCheck": true` — the SWC builder does not check types without it, and until that
@@ -69,16 +70,20 @@ Worth knowing before trusting a green build:
 - `apps/api` specs are in the ESLint ignore list.
 - `test:e2e` and `test:integration` in `apps/api/package.json` point at a `test/`
   directory that does not exist. There is no e2e coverage; don't claim any.
-- **Nothing starts the app.** No gate runs `node dist/src/main` or builds the Nest module
-  graph, so a missing runtime dependency or an unresolvable provider passes every check
-  and fails only at boot. Both happened at once: a value `import { Request } from
-  "express"` (express is not a direct dependency, so `pnpm deploy` does not ship it) and
-  an endpoint module providing an existence pipe without `PrismaModule`. A decorated
-  signature that only needs express's types imports them with `import type`. To check
-  the graph without the infrastructure, build and call
-  `NestFactory.createApplicationContext` on `dist/src/app/app.module.js` and
-  `dist/src/worker/worker.module.js`: a `UnknownDependenciesException` comes before any
-  connection is attempted. jest cannot do it — `@nestjs/schedule` ships ESM.
+- **The api's module graph is checked, but nothing starts the app.** After building, the
+  "Build API" job runs `pnpm --filter api check:graph` (`apps/api/scripts/check-module-graph.cjs`),
+  which builds `AppModule` and `WorkerModule` in Nest's `preview` mode: every provider must
+  resolve, and no connection is attempted, so it needs no infrastructure. Run it locally with
+  `pnpm --filter api build && pnpm --filter api check:graph`; jest cannot do it, because
+  `@nestjs/schedule` ships ESM. Before it existed, an endpoint module providing an existence pipe
+  without the module behind it passed every gate and failed only at boot. What it still cannot
+  see is a dependency `pnpm deploy` leaves out, because CI installs everything: a value
+  `import { Request } from "express"` (express is not a direct dependency) would pass. A
+  decorated signature that only needs express's types imports them with `import type`, and no
+  gate runs `node dist/src/main`.
+- **Specs and test helpers stay out of `dist`.** The SWC builder ignores `tsconfig.build.json`'s
+  `exclude`, so `nest-cli.json` passes `ignore` to SWC for `*.spec.ts`, `__tests__/` and
+  `src/testing/`.
 
 ## Planning docs
 

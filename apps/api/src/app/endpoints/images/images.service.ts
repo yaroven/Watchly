@@ -3,7 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { ImageKind } from "@services/image/enums/image-kind.enum";
 import { ImageService } from "@services/image/image.service";
 import { ImageUploadInput, ImageUploadUrl } from "@services/image/image.types";
-import { ImageTranscodeScheduler } from "@services/queues/image-transcoder/image-transcode-scheduler.service";
+import { ImageTranscodeScheduler } from "@services/queues/image-transcoder/image-transcode.scheduler";
 
 @Injectable()
 export class ImagesService {

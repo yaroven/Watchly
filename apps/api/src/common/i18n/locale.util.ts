@@ -1,4 +1,16 @@
-import { BASE_LOCALE, isSupportedLocale, Locale } from "../locale.const";
+import {
+  BASE_LOCALE,
+  Locale,
+  SUPPORTED_LOCALES,
+  TRANSLATION_LOCALES,
+  TranslationLocale,
+} from "./locale.const";
+
+export const isSupportedLocale = (value: string): value is Locale =>
+  (SUPPORTED_LOCALES as readonly string[]).includes(value);
+
+export const isTranslationLocale = (value: string): value is TranslationLocale =>
+  (TRANSLATION_LOCALES as readonly string[]).includes(value);
 
 type Preference = { language: string; quality: number; position: number };
 

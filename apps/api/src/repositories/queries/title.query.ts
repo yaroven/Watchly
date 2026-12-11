@@ -1,4 +1,4 @@
-import { BASE_LOCALE, Locale } from "@common/locale.const";
+import { BASE_LOCALE, Locale } from "@common/i18n/locale.const";
 import { Prisma } from "@prisma/client";
 import { translationsInclude } from "./translations.query";
 

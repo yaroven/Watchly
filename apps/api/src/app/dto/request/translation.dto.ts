@@ -1,4 +1,4 @@
-import { NameDescriptionTranslation, NameTranslation } from "@common/translation.types";
+import { NameDescriptionTranslation, NameTranslation } from "@common/i18n/translation.types";
 import { ApiProperty } from "@nestjs/swagger";
 import { IsString, MaxLength } from "class-validator";
 

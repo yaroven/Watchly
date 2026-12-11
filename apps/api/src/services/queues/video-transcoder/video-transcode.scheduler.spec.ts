@@ -2,7 +2,7 @@ import { getQueueToken } from "@nestjs/bullmq";
 import { Test, TestingModule } from "@nestjs/testing";
 import { VideoType } from "./enums/video-type.enum";
 import { VIDEO_TRANSCODE_QUEUE_NAME } from "./video-transcode-queue.options";
-import { VideoTranscodeScheduler } from "./video-transcode-scheduler.service";
+import { VideoTranscodeScheduler } from "./video-transcode.scheduler";
 
 describe("VideoTranscodeScheduler", () => {
   let scheduler: VideoTranscodeScheduler;

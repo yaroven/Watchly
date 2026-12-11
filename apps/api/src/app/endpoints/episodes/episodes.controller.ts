@@ -4,10 +4,14 @@ import { NameDescriptionTranslationDto } from "@app/dto/request/translation.dto"
 import { MultipartUploadResponseDto } from "@app/dto/response/multipart-upload-response.dto";
 import { NameDescriptionTranslationResponseDto } from "@app/dto/response/translation-response.dto";
 import { UrlResponseDto } from "@app/dto/url-response.dto";
-import { type Locale, TRANSLATION_LOCALES, type TranslationLocale } from "@common/locale.const";
+import {
+  type Locale,
+  TRANSLATION_LOCALES,
+  type TranslationLocale,
+} from "@common/i18n/locale.const";
+import { TranslationLocalePipe } from "@common/i18n/translation-locale.pipe";
+import { VaryAcceptLanguageInterceptor } from "@common/i18n/vary-accept-language.interceptor";
 import { Filter, Sorting } from "@common/pagination/pagination.types";
-import { TranslationLocalePipe } from "@common/utils/translation-locale.pipe";
-import { VaryAcceptLanguageInterceptor } from "@common/utils/vary-accept-language.interceptor";
 import { FilteringParams } from "@decorators/filtering-params.decorator";
 import { RequestLocale } from "@decorators/request-locale.decorator";
 import { AdminOnly } from "@decorators/roles.decorator";

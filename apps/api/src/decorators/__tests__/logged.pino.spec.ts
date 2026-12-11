@@ -1,6 +1,6 @@
+import { LogRootService } from "@common/logging/log-root.service";
 import { INestApplicationContext, Injectable } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
-import { LogRootService } from "@services/logging/log-root.service";
 import { Job } from "bullmq";
 import { Logger, LoggerModule } from "nestjs-pino";
 import { __resetOutOfContextForTests } from "nestjs-pino/PinoLogger";

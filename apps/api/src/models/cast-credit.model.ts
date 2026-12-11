@@ -1,5 +1,6 @@
-import { isTranslationLocale, Locale } from "@common/locale.const";
-import { ContentLocaleView, localize } from "@common/utils/localize.util";
+import { Locale } from "@common/i18n/locale.const";
+import { isTranslationLocale } from "@common/i18n/locale.util";
+import { ContentLocaleView, localize } from "@common/i18n/localize.util";
 import { Prisma, Artist as PrismaArtist, CastCredit as PrismaCastCredit } from "@prisma/client";
 import type { CharacterTranslations } from "@services/title-cast/title-cast.types";
 import { Artist } from "./artist.model";

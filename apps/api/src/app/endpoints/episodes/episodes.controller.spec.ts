@@ -4,7 +4,7 @@ import { Test, TestingModule } from "@nestjs/testing";
 import { EpisodeService } from "@services/episode/episode.service";
 import { EpisodeExistsPipe } from "@services/episode/utils/episode-exists.pipe";
 import { VideoType } from "@services/queues/video-transcoder/enums/video-type.enum";
-import { VideoTranscodeScheduler } from "@services/queues/video-transcoder/video-transcode-scheduler.service";
+import { VideoTranscodeScheduler } from "@services/queues/video-transcoder/video-transcode.scheduler";
 import { VideoService } from "@services/video/video.service";
 import { EpisodesController } from "./episodes.controller";
 import { EpisodesService } from "./episodes.service";

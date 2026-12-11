@@ -4,7 +4,7 @@ import { ExecutionContext, INestApplication, NotFoundException } from "@nestjs/c
 import { Test } from "@nestjs/testing";
 import { ImageService } from "@services/image/image.service";
 import { VideoType } from "@services/queues/video-transcoder/enums/video-type.enum";
-import { VideoTranscodeScheduler } from "@services/queues/video-transcoder/video-transcode-scheduler.service";
+import { VideoTranscodeScheduler } from "@services/queues/video-transcoder/video-transcode.scheduler";
 import { TitleEngagementService } from "@services/title/title-engagement.service";
 import { TitleService } from "@services/title/title.service";
 import { TitleExistsPipe } from "@services/title/utils/title-exists.pipe";
