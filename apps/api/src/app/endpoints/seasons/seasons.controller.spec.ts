@@ -1,8 +1,9 @@
 import { FilterRule } from "@common/pagination/filter-rule.enum";
 import { NotFoundException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
-import { PrismaService } from "@services/prisma/prisma.service";
+import { SeasonService } from "@services/season/season.service";
 import { SeasonExistsPipe } from "@services/season/utils/season-exists.pipe";
+import { existsFrom } from "../../../testing/exists-from";
 import { SeasonsController } from "./seasons.controller";
 import { SeasonsService } from "./seasons.service";
 
@@ -16,8 +17,8 @@ describe("SeasonsController", () => {
       providers: [
         SeasonExistsPipe,
         {
-          provide: PrismaService,
-          useValue: { season: { findUnique: jest.fn().mockResolvedValue({ id: "season-1" }) } },
+          provide: SeasonService,
+          useValue: existsFrom({ findUnique: jest.fn().mockResolvedValue({ id: "season-1" }) }),
         },
         {
           provide: SeasonsService,

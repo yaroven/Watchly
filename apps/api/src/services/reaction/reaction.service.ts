@@ -1,14 +1,13 @@
 import { Logged } from "@decorators/logged.decorator";
+import { EngagementCounts } from "@models/engagement-counters.model";
 import { Injectable } from "@nestjs/common";
 import { ReactionType } from "@prisma/client";
 import { EngagementCountersRepository } from "@repositories/engagement-counters.repository";
 import { ReactionRepository } from "@repositories/reaction.repository";
-import { EngagementCounts } from "../engagement/engagement.types";
-import { ReactionFlushScheduler } from "../queues/reaction-flush/reaction-flush-scheduler.service";
+import { ReactionRecountScheduler } from "../queues/reaction-recount/reaction-recount-scheduler.service";
 import { RedisUnavailableError } from "../redis/redis.error";
-import { ReactionTarget } from "./reaction.types";
+import { ReactionTarget, Vote } from "./reaction.types";
 import { subjectNotFound } from "./utils/reaction-target.util";
-import { Vote, withVoteDelta } from "./utils/vote.util";
 
 export type ReactionResult = EngagementCounts & { myReaction: Vote };
 
@@ -17,7 +16,7 @@ export class ReactionService {
   constructor(
     private readonly reactions: ReactionRepository,
     private readonly counters: EngagementCountersRepository,
-    private readonly recounts: ReactionFlushScheduler,
+    private readonly recounts: ReactionRecountScheduler,
   ) {}
 
   @Logged()
@@ -52,6 +51,6 @@ export class ReactionService {
       return { ...recounted, myReaction: vote };
     }
 
-    return { ...withVoteDelta(stored, previous, vote), myReaction: vote };
+    return { ...stored.withVote(previous, vote), myReaction: vote };
   }
 }

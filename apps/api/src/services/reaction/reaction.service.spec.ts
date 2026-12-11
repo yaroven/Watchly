@@ -4,7 +4,7 @@ import { ReactionType } from "@prisma/client";
 import { EngagementCountersRepository } from "@repositories/engagement-counters.repository";
 import { ReactionRepository } from "@repositories/reaction.repository";
 import { PrismaService } from "../prisma/prisma.service";
-import { ReactionFlushScheduler } from "../queues/reaction-flush/reaction-flush-scheduler.service";
+import { ReactionRecountScheduler } from "../queues/reaction-recount/reaction-recount-scheduler.service";
 import { RedisUnavailableError } from "../redis/redis.error";
 import { ReactionService } from "./reaction.service";
 import { commentTarget, titleTarget } from "./utils/reaction-target.util";
@@ -67,7 +67,7 @@ describe("ReactionService", () => {
         ReactionRepository,
         { provide: PrismaService, useValue: prisma },
         { provide: EngagementCountersRepository, useValue: counters },
-        { provide: ReactionFlushScheduler, useValue: recounts },
+        { provide: ReactionRecountScheduler, useValue: recounts },
       ],
     }).compile();
 

@@ -1,9 +1,6 @@
 import { BASE_LOCALE, Locale, TranslationLocale } from "@common/locale.const";
 import { Filter, Sorting } from "@common/pagination/pagination.types";
-import { buildOrderBy, buildWhere } from "@common/pagination/prisma-query.util";
 import { NameDescriptionTranslation, TranslationView } from "@common/translation.types";
-import findMissingIds from "@common/utils/find-missing-ids.util";
-import { translationsQuery } from "@common/utils/localize.util";
 import { isPrismaError } from "@common/utils/prisma-error.util";
 import { Logged } from "@decorators/logged.decorator";
 import { Season } from "@models/season.model";
@@ -11,6 +8,9 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import { PrismaService } from "@services/prisma/prisma.service";
 import { SeasonAssets, SeasonInput } from "@services/season/season.types";
+import findMissingIds from "./queries/find-missing-ids.query";
+import { buildOrderBy, buildWhere } from "./queries/pagination.query";
+import { translationsQuery } from "./queries/translations.query";
 
 const duplicateNumber = ({ number }: SeasonInput): BadRequestException =>
   new BadRequestException(`Season with number ${number} already exists for this title`);
@@ -18,6 +18,12 @@ const duplicateNumber = ({ number }: SeasonInput): BadRequestException =>
 @Injectable()
 export class SeasonRepository {
   constructor(private readonly prisma: PrismaService) {}
+
+  @Logged()
+  async exists(id: string): Promise<boolean> {
+    const row = await this.prisma.season.findUnique({ where: { id }, select: { id: true } });
+    return row !== null;
+  }
 
   @Logged()
   async findMissing(ids: string[] | undefined): Promise<string[]> {

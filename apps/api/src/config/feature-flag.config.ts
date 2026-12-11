@@ -1,15 +1,11 @@
 import { registerAs } from "@nestjs/config";
-import {
-  FEATURE_FLAGS,
-  FeatureFlag,
-  FeatureFlagSnapshot,
-} from "@services/feature-flag/feature-flag.const";
+import { FEATURE_FLAGS, FeatureFlag } from "@services/feature-flag/feature-flag.const";
 
 export const FeatureFlagConfigName = "featureFlags";
 
-export type FeatureFlagConfig = FeatureFlagSnapshot;
+export type FeatureFlagConfig = Record<FeatureFlag, boolean>;
 
-const DEFAULTS: FeatureFlagSnapshot = {
+const DEFAULTS: FeatureFlagConfig = {
   reactions: true,
 };
 

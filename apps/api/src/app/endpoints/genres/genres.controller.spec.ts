@@ -2,7 +2,7 @@ import { NotFoundException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
 import { GenreService } from "@services/genre/genre.service";
 import { GenreExistsPipe } from "@services/genre/utils/genre-exists.pipe";
-import { PrismaService } from "@services/prisma/prisma.service";
+import { existsFrom } from "../../../testing/exists-from";
 import { GenresController } from "./genres.controller";
 
 describe("GenresController", () => {
@@ -15,10 +15,6 @@ describe("GenresController", () => {
       providers: [
         GenreExistsPipe,
         {
-          provide: PrismaService,
-          useValue: { genre: { findUnique: jest.fn().mockResolvedValue({ id: "genre-1" }) } },
-        },
-        {
           provide: GenreService,
           useValue: {
             create: jest.fn(),
@@ -26,6 +22,7 @@ describe("GenresController", () => {
             findOne: jest.fn(),
             update: jest.fn(),
             delete: jest.fn(),
+            ...existsFrom({ findUnique: jest.fn().mockResolvedValue({ id: "genre-1" }) }),
           },
         },
       ],

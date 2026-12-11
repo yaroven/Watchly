@@ -1,4 +1,4 @@
-import { localize, translationFor, translationsInclude, translationsQuery } from "./localize.util";
+import { localize, translationFor } from "./localize.util";
 
 const english = { name: "Spirited Away", description: "A girl in a spirit world." };
 const ukrainian = { name: "Віднесені привидами", description: "Дівчинка у світі духів." };
@@ -35,27 +35,5 @@ describe("translationFor", () => {
   it("should find nothing when the relation was not loaded or holds another locale", () => {
     expect(translationFor(undefined, "uk")).toBeUndefined();
     expect(translationFor([{ locale: "uk", name: "Драма" }], "en")).toBeUndefined();
-  });
-});
-
-describe("translationsInclude", () => {
-  it("should load nothing for English", () => {
-    expect(translationsInclude("en")).toEqual({});
-  });
-
-  it("should load only the requested locale's row otherwise", () => {
-    expect(translationsInclude("uk")).toEqual({ translations: { where: { locale: "uk" } } });
-  });
-});
-
-describe("translationsQuery", () => {
-  it("should add no include argument at all for English", () => {
-    expect(translationsQuery("en")).toEqual({});
-  });
-
-  it("should include only the requested locale's row otherwise", () => {
-    expect(translationsQuery("uk")).toEqual({
-      include: { translations: { where: { locale: "uk" } } },
-    });
   });
 });

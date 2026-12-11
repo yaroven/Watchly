@@ -15,6 +15,11 @@ export class ArtistService {
   ) {}
 
   @Logged()
+  async exists(id: string): Promise<boolean> {
+    return this.artists.exists(id);
+  }
+
+  @Logged()
   async findMissing(ids: string[] | undefined): Promise<string[]> {
     return this.artists.findMissing(ids);
   }

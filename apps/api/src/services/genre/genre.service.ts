@@ -12,6 +12,11 @@ export class GenreService {
   constructor(private readonly genres: GenreRepository) {}
 
   @Logged()
+  async exists(id: string): Promise<boolean> {
+    return this.genres.exists(id);
+  }
+
+  @Logged()
   async findMissing(ids: string[] | undefined): Promise<string[]> {
     return this.genres.findMissing(ids);
   }

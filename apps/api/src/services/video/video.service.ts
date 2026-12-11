@@ -1,9 +1,11 @@
-import { settleAll } from "@common/utils/settle-all-or-throw.util";
+import { settleAll } from "@common/utils/settle-all.util";
 import { Logged } from "@decorators/logged.decorator";
 import { VideoTranscodingProgress } from "@models/video-transcoding-progress.model";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { TranscodingStatus } from "@prisma/client";
 import { VideoRepository } from "@repositories/video.repository";
+import { RawKey } from "@services/s3/raw-key";
+import { S3CleanupScheduler } from "../queues/s3-cleanup/s3-cleanup-scheduler.service";
 import { VideoType } from "../queues/video-transcoder/enums/video-type.enum";
 import { TranscodeAbortedError } from "../queues/video-transcoder/utils/transcode-aborted.error";
 import { VideoTranscodeScheduler } from "../queues/video-transcoder/video-transcode-scheduler.service";
@@ -11,7 +13,6 @@ import BucketType from "../s3/enums/bucket-type.enum";
 import { MultipartUploadPart } from "../s3/multipart.constants";
 import { S3Service } from "../s3/s3.service";
 import { VideoLocation } from "../s3/video-location";
-import { rawVideoKey } from "./utils/raw-video-key.util";
 import { EpisodeVideoOwner, SeasonVideoOwner, TitleVideoOwner } from "./video.types";
 
 @Injectable()
@@ -19,12 +20,17 @@ export class VideoService {
   constructor(
     private readonly s3Service: S3Service,
     private readonly scheduler: VideoTranscodeScheduler,
+    private readonly cleanup: S3CleanupScheduler,
     private readonly videos: VideoRepository,
   ) {}
 
   @Logged()
   async startUpload(id: string, fileSize: number, type: VideoType) {
-    return this.s3Service.startMultipartUpload(rawVideoKey(id, type), BucketType.RAW, fileSize);
+    return this.s3Service.startMultipartUpload(
+      RawKey.ofVideo(id, type).toString(),
+      BucketType.RAW,
+      fileSize,
+    );
   }
 
   @Logged()
@@ -34,7 +40,7 @@ export class VideoService {
     parts: MultipartUploadPart[],
     type: VideoType,
   ): Promise<string> {
-    const rawKey = rawVideoKey(id, type);
+    const rawKey = RawKey.ofVideo(id, type).toString();
 
     await this.s3Service.completeMultipartUpload(rawKey, BucketType.RAW, uploadId, parts);
 
@@ -43,15 +49,15 @@ export class VideoService {
 
   @Logged()
   async abortUpload(id: string, uploadId: string, type: VideoType): Promise<void> {
-    await this.s3Service.abortMultipartUpload(rawVideoKey(id, type), BucketType.RAW, uploadId);
+    await this.s3Service.abortMultipartUpload(
+      RawKey.ofVideo(id, type).toString(),
+      BucketType.RAW,
+      uploadId,
+    );
   }
 
-  @Logged()
-  async locateRaw(id: string, type: VideoType): Promise<string> {
-    const key = rawVideoKey(id, type);
-    if (await this.s3Service.objectExists(key, BucketType.RAW)) return key;
-
-    return (await this.s3Service.objectExists(id, BucketType.RAW)) ? id : key;
+  locateRaw(id: string, type: VideoType): string {
+    return RawKey.ofVideo(id, type).toString();
   }
 
   @Logged()
@@ -71,7 +77,10 @@ export class VideoService {
       [
         () => this.removeRaw(title.id, VideoType.MOVIE),
         () =>
-          this.s3Service.deleteFolder(VideoLocation.movie(title.id).prefix, BucketType.PROCESSED),
+          this.cleanup.schedule({
+            bucket: BucketType.PROCESSED,
+            prefix: VideoLocation.movie(title.id).prefix,
+          }),
         ...title.seasons.flatMap((season) =>
           season.episodes.map((episode) => () => this.removeRaw(episode.id, VideoType.EPISODE)),
         ),
@@ -85,10 +94,10 @@ export class VideoService {
     await settleAll(
       [
         () =>
-          this.s3Service.deleteFolder(
-            VideoLocation.seasonPrefix(season.titleId, season.id),
-            BucketType.PROCESSED,
-          ),
+          this.cleanup.schedule({
+            bucket: BucketType.PROCESSED,
+            prefix: VideoLocation.seasonPrefix(season.titleId, season.id),
+          }),
         ...season.episodes.map((episode) => () => this.removeRaw(episode.id, VideoType.EPISODE)),
       ],
       (run) => run(),
@@ -101,10 +110,10 @@ export class VideoService {
       [
         () => this.removeRaw(episode.id, VideoType.EPISODE),
         () =>
-          this.s3Service.deleteFolder(
-            VideoLocation.ofEpisode(episode).prefix,
-            BucketType.PROCESSED,
-          ),
+          this.cleanup.schedule({
+            bucket: BucketType.PROCESSED,
+            prefix: VideoLocation.ofEpisode(episode).prefix,
+          }),
       ],
       (run) => run(),
     );
@@ -161,8 +170,11 @@ export class VideoService {
     await settleAll(
       [
         () => this.scheduler.cancelScheduled(id, type),
-        () => this.s3Service.deleteObject(rawVideoKey(id, type), BucketType.RAW),
-        () => this.s3Service.deleteObject(id, BucketType.RAW),
+        () =>
+          this.cleanup.schedule({
+            bucket: BucketType.RAW,
+            key: RawKey.ofVideo(id, type).toString(),
+          }),
       ],
       (run) => run(),
     );

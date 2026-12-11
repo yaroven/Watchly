@@ -1,10 +1,12 @@
 import { JwtAuthGuard } from "@guards/jwt-auth.guard";
 import { ExecutionContext, INestApplication, ValidationPipe } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
+import { CommentService } from "@services/comment/comment.service";
 import { CommentExistsPipe } from "@services/comment/utils/comment-exists.pipe";
-import { PrismaService } from "@services/prisma/prisma.service";
+import { TitleService } from "@services/title/title.service";
 import { TitleExistsPipe } from "@services/title/utils/title-exists.pipe";
 import request from "supertest";
+import { existsFrom } from "../../../testing/exists-from";
 import CommentsController from "./comments.controller";
 import { CommentsService } from "./comments.service";
 
@@ -33,15 +35,16 @@ describe("CommentsController", () => {
         CommentExistsPipe,
         { provide: CommentsService, useValue: commentsService },
         {
-          provide: PrismaService,
-          useValue: {
-            title: {
-              findUnique: jest.fn(() => Promise.resolve(titleExists ? { id: TITLE_ID } : null)),
-            },
-            comment: {
-              findUnique: jest.fn(() => Promise.resolve(commentExists ? { id: COMMENT_ID } : null)),
-            },
-          },
+          provide: TitleService,
+          useValue: existsFrom({
+            findUnique: jest.fn(() => Promise.resolve(titleExists ? { id: TITLE_ID } : null)),
+          }),
+        },
+        {
+          provide: CommentService,
+          useValue: existsFrom({
+            findUnique: jest.fn(() => Promise.resolve(commentExists ? { id: COMMENT_ID } : null)),
+          }),
         },
       ],
     })

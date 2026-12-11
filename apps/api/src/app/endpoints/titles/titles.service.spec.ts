@@ -52,7 +52,7 @@ describe("TitlesService", () => {
       startUpload: jest.fn(),
       getPlaybackUrl: jest.fn(),
       completeUpload: jest.fn().mockResolvedValue("title-video/t-1"),
-      locateRaw: jest.fn().mockResolvedValue("t-1"),
+      locateRaw: jest.fn().mockReturnValue("title-video/t-1"),
       removeTitleVideos: jest.fn(),
     };
     transcodes = { schedule: jest.fn() };
@@ -147,14 +147,14 @@ describe("TitlesService", () => {
     expect(transcodes.schedule).not.toHaveBeenCalled();
   });
 
-  it("should queue a transcode by hand for whatever key the raw video sits under", async () => {
+  it("should queue a transcode by hand for the raw key the scheme gives the movie", async () => {
     await service.scheduleTranscode("t-1");
 
     expect(videos.locateRaw).toHaveBeenCalledWith("t-1", VideoType.MOVIE);
     expect(transcodes.schedule).toHaveBeenCalledWith({
       id: "t-1",
       type: VideoType.MOVIE,
-      rawKey: "t-1",
+      rawKey: "title-video/t-1",
     });
   });
 

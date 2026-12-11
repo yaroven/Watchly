@@ -1,8 +1,8 @@
 import { FilterRule } from "@common/pagination/filter-rule.enum";
 import { Filter } from "@common/pagination/pagination.types";
-import { buildWhere } from "@common/pagination/prisma-query.util";
 import { Prisma } from "@prisma/client";
 import { TitleRelationFilter } from "@services/title/utils/title-filter.const";
+import { buildWhere } from "./pagination.query";
 
 type TitleSpecification = (filters: Filter[]) => Prisma.TitleWhereInput;
 

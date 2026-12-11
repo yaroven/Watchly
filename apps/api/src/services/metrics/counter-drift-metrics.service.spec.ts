@@ -1,6 +1,6 @@
 import { Test } from "@nestjs/testing";
 import { register } from "prom-client";
-import { ReactionDriftService } from "../queues/reaction-flush/reaction-drift.service";
+import { ReactionDriftService } from "../queues/reaction-recount/reaction-drift.service";
 import { RedisService } from "../redis/redis.service";
 import { CounterDriftMetricsService } from "./counter-drift-metrics.service";
 

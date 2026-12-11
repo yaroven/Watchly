@@ -21,6 +21,11 @@ export class CommentService {
   constructor(private readonly comments: CommentRepository) {}
 
   @Logged()
+  async exists(id: string): Promise<boolean> {
+    return this.comments.exists(id);
+  }
+
+  @Logged()
   async findForSubject(
     subject: CommentSubject,
     { page = 1, limit = 10, sort = CommentSortMode.NEWEST }: CommentPageQuery,

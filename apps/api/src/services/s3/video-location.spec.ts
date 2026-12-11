@@ -64,4 +64,18 @@ describe("VideoLocation", () => {
       expect(location.prefix).toBe("videos/t-1/s-1/e-1/");
     });
   });
+
+  describe("fileKey", () => {
+    it("puts a file the transcoder produced under the video's prefix", () => {
+      expect(VideoLocation.episode("t-1", "s-1", "e-1").fileKey("720p/segment_003.ts")).toBe(
+        "videos/t-1/s-1/e-1/720p/segment_003.ts",
+      );
+    });
+
+    it("gives the manifest the same key manifestKey does", () => {
+      const location = VideoLocation.movie("t-1");
+
+      expect(location.fileKey("master.m3u8")).toBe(location.manifestKey);
+    });
+  });
 });

@@ -15,13 +15,14 @@ One directory per domain under `src/`, each with `*.module.ts`, `*.controller.ts
 `user` `watchlist`
 
 Infrastructure: `auth`, `prisma`, `redis`, `s3`, `image`, `video`,
-`video-transcoder`, `reaction-flush`, `metrics`, `feature-flag` (OpenFeature; routes gate with
+`video-transcoder`, `reaction-recount`, `metrics`, `feature-flag` (OpenFeature; routes gate with
 `@RequireFeature`), `logging`, `worker` (the worker process's root module, which belongs
 to no domain because it composes all of them),
 `config` (typed `registerAs` factories), `common` (pagination, shared DTOs, `utils/`).
 
 Anything in a domain that is not a module, controller, service, repository or DTO goes in that domain's `utils/` —
-existence guards (`assert-*.util.ts`) and the pipes over them (`*-exists.pipe.ts`).
+the existence pipes (`*-exists.pipe.ts`), which ask their domain service's `exists(id)` and answer 404, so no pipe
+touches Prisma.
 `src/common/utils/` holds the cross-domain versions. Files carry their kind as a suffix: `.util.ts`, `.query.ts`,
 `.pipe.ts`, `.decorator.ts`, `.const.ts`, `.enum.ts`,
 `.error.ts`,
@@ -41,15 +42,19 @@ mapper or a service reads (`TitleWithEngagement`, `EngagementRelations`, `Episod
 
 A `.model.ts` is a class over a **database table**, and every one lives in `src/models/` with its spec beside it:
 `Title`, `Season`, `Episode`, `Genre`, `Artist`, `CastCredit`, `User`, `Comment`, `ExternalRating`,
-`VideoTranscodingProgress`. It replaces the `toXView` mapper the domain had: the constructor takes the row the read
+`VideoTranscodingProgress`, `EngagementCounters`, `TitleEngagement`. It replaces the `toXView` mapper the domain had: the constructor takes the row the read
 already loaded (with its relations, and the locale where the entity is translated), names the columns it lets out, and
 is the place for behaviour that table's rows need in more than one caller. The allow-list is the point — `User` is
 built from the full row and still never carries `password`, and a column added to a table reaches no response until
 its model names it.
 
 - `Title<V>` is built from its row with the engagement relations every read loads alongside it, plus the `viewerId`:
-  `new Title(row, viewerId, locale)` computes the block from that row through `titleEngagementViewFromRelations`
-  (`title-engagement.mapper.ts`, a function because it spans three tables and the viewer). A row read without them —
+  `new Title(row, viewerId, locale)` builds the block from that row as a `TitleEngagement`
+  (`models/title-engagement.model.ts`): the score and title-only counts from `TitleEngagement`, likes, dislikes and
+  comments through `EngagementCounters`, and the viewer's own rating, vote and watchlist row. It rounds the average to
+  one decimal and answers `viewer: null` when nobody was in scope. `TitleEngagement.withoutVote` is static rather than
+  a method: the block sits inside `PublicTitle`, and `Fields` strips methods only at the top level, so a method on it
+  would reach the DTO's type. A row read without them —
   the answer to `create` or `delete` — counts nothing and has `viewer: null`, since a write names no viewer. `V` is
   what the viewer sees: `ViewerTitleEngagementView` on a title page, the vote-less `CardViewerTitleEngagementView` on a
   card, which only `title.asCard()` produces. `title.withoutPoster()` is the delete answer once the file is gone.
@@ -71,9 +76,12 @@ its model names it.
 - Getters and methods never reach a JSON response; only own fields do.
 
 A class that is not a table lives beside the code that owns its format. `RawKey` (`s3/raw-key.ts`) parses and prints
-the raw-bucket key and answers `belongsTo(kind, ownerId)`, over the kinds in `s3/enums/raw-object-kind.enum.ts`;
-`VideoLocation` (`s3/video-location.ts`) is built only through `movie` / `episode` and answers its `prefix` and
-`manifestKey`.
+the raw-bucket key — `RawKey.ofVideo(id, type)` is a video's, picking the kind from the `VideoType` — and answers
+`belongsTo(kind, ownerId)`, over the kinds in `s3/enums/raw-object-kind.enum.ts`;
+`VideoLocation` (`s3/video-location.ts`) is built only through `movie` / `episode` / `ofEpisode` and answers its
+`prefix`, `manifestKey` and the `fileKey(file)` of every file the transcoder uploads. Nothing else assembles a
+storage key: the image processor takes the upload's version from `RawKey.parse(rawKey).name`, never by splitting the
+string itself.
 
 A route whose only domain-specific work is "does this id exist" takes an existence pipe on the param — one per domain in
 its `utils/`, for titles, episodes, seasons, artists, genres, users and comments — instead of a service method that wraps the
@@ -99,8 +107,8 @@ title, `EPISODE` for an episode), so no controller names one. Where two names wo
 - The repository is everything that talks to Prisma — reads, writes, transactions, translations. It answers rows, models or `null`, plus `exists(id)` / `findMissing(ids)` for a caller that needs to know
   whether rows are there. The only status it throws is the one only the query knows: `P2002` as 400. No repository answers
   404 — a missing row comes back as `null`, and the service decides. `TitleEngagementRepository` hands back the raw
-  engagement rows its transaction read, and `TitleEngagementService` builds the block with
-  `titleEngagementViewFromRelations` and answers 404. A file owner's repository reads what its row points at in storage
+  engagement rows its transaction read, and `TitleEngagementService` builds the block as a
+  `TitleEngagement` and answers 404. A file owner's repository reads what its row points at in storage
   (`findAssets` on titles and seasons, `findOneDetailed` on episodes) and deletes the row with a plain `delete` that
   answers the deleted model; it neither checks that the row is there nor knows which files follow it. Nor does it fill
   in a default the domain decides: an episode's transcoding status reaching its title is `VideoService.updateStatus`'s
@@ -132,7 +140,9 @@ title, `EPISODE` for an episode), so no controller names one. Where two names wo
 `EngagementCountersRepository` is the exception to "export only the service": `EngagementModule` exports it, because
 it has no rule to wrap and `CommentRepository`, `ReactionService` and the recount processors all write through it. Its
 methods take a transaction client that defaults to the base one — pass `tx` only from inside a transaction. The
-existence pipes and `assert*Exists` utils and the processors stay outside the split. `ReactionReconciler` keeps the
+processors stay outside the split, and the existence pipes sit above it: each asks `XService.exists(id)`, which
+forwards to `XRepository.exists`, so an endpoint module needs the domain module the pipe asks rather than
+`PrismaModule`. `ReactionReconciler` keeps the
 comparison and the repair but reads through `EngagementCountersRepository` (`subjectIdsAfter`,
 `countReactionsBySubject`, `findStoredReactionCounts`), so it holds no `PrismaService`; the video processor asks `VideoService.locate` where an episode's files live rather than reading Prisma. A spec
 for a service composes the real repository over the Prisma mock, so it pins the query and the rule together.
@@ -216,7 +226,7 @@ rather than in `VideoTranscoderModule`, which carries nothing but the queue and 
 
 **A queue is registered by the transcoder that owns it, never by a feature.**
 `VideoTranscodeScheduler.schedule`, `ImageTranscodeScheduler.schedule` and
-`ReactionFlushScheduler.scheduleRecount` are the only producers — the third is not a transcoder, but it follows the rule for
+`ReactionRecountScheduler.scheduleRecount` are the only producers — the third is not a transcoder, but it follows the rule for
 the same reason. A feature injects the scheduler and sees neither a `Queue` nor a job name. Handing out an upload URL
 needs no queue at all — `ImageService` only presigns and checks what was uploaded, and the job is raised by
 `ImagesService` (`app/endpoints/images/`) when the client confirms the upload — so `UserModule`, and `AuthModule`
@@ -229,7 +239,7 @@ vote behind it stays uncounted until the nightly reconciliation. `keepLastIfActi
 follow-up job instead.
 
 The transcoding processors run in one worker process, beside
-`ReactionFlushProcessor` — `worker-main.ts` loads `WorkerModule`
+`ReactionRecountProcessor` — `worker-main.ts` loads `WorkerModule`
 (`src/worker/worker.module.ts`), which registers both queues because converting an image needs the ffmpeg the API image
 does not install. That module is the whole of the process — anything the worker is to do has to be wired there — which
 is why it is named after the process rather than after the video transcoder it started as. They keep **separate queues**
@@ -240,7 +250,8 @@ What both share lives in `common/utils/`: `DEFAULT_JOB_OPTIONS`, `withWorkDir`, 
 Every uploaded image goes through it — avatars, title and season posters, artist photos — and all four share one
 contract and one service in `services/image/`. `IMAGE_TARGETS`, keyed by `ImageKind`, is the one table of what differs
 per kind: the conversion profile, which raw prefix the upload lands on, which column holds the key and how the processed
-key is laid out. `ImageService` presigns, attaches, removes and builds public URLs from it, and the image processor
+key is laid out. Which column holds the key is read and written by `repositories/queries/image.query.ts`, so the
+table holds no Prisma. `ImageService` presigns, attaches, removes and builds public URLs from it, and the image processor
 calls the same service. A new kind is one `ImageKind`, one `RawObjectKind`, one `IMAGE_TARGETS` entry and its pair of
 routes. The processed key is versioned
 (`posters/<titles|seasons|artists>/<id>/<version>.webp`,
@@ -257,8 +268,8 @@ An upload is **confirmed by the client, then processed asynchronously** (ADR-001
 and no SQS: the storage is Cloudflare R2, which has neither. After its PUT the client posts the `rawKey` to
 `upload-url/complete`; `ImageService.assertUploaded` refuses a key that is not this owner's and this kind's, or that
 nothing was uploaded to, and only then is the conversion queued — `image-<rawKey>` makes a repeated confirmation queue
-one job. A video confirms itself the same way through `completeUpload`, and `POST …/transcode` re-queues one by hand,
-which also finds a pre-scheme bare-uuid object. An upload whose client never confirms stays an unprocessed raw object:
+one job. A video confirms itself the same way through `completeUpload`, and `POST …/transcode` re-queues one by hand
+from the scheme's raw key. An upload whose client never confirms stays an unprocessed raw object:
 nothing sweeps the raw bucket yet. Creating or updating the owner never mentions its image. `posterUploaded` / `photoUploaded` are gone, and `forbidNonWhitelisted` answers 400 to anything
 still sending them. Removing an image clears the column before deleting the object, so a row never points at nothing.
 Cleanup goes **by the stored key** (`deleteStoredImage`), never one derived from the id, because the version exists only
@@ -312,7 +323,7 @@ still processing is client work that has not been done.
 - **Reactions, comments, reports and engagement counters hang off their subject by a nullable foreign key per kind** —
   an exclusive arc, with a `CHECK` that exactly one is set (ADR-0015). In TypeScript the subject is a union:
   `{ titleId }` or `{ commentId }`
-  for reactions and counters, `{ titleId }` or `{ parentId }` for comments. Build one with the helpers (`titleTarget`,
+  for reactions and counters — one type, `ReactionTarget`, since both hang off the same arcs — `{ titleId }` or `{ parentId }` for comments. Build one with the helpers (`titleTarget`,
   `commentTarget`, `titleSubject`, `replySubject`), never by hand.
 - **The database cascades them.** Deleting a title or a comment takes the rows under it, replies included — there is no
   cleanup to call and none to forget. The one thing that does not follow is a _count_: `CommentService.remove`
@@ -332,10 +343,10 @@ still processing is client work that has not been done.
   stale or missing read turns into a wrong write. Don't reintroduce a route that infers intent.
 - **The vote is a row, written in the request; the counters follow it** (ADR-0019). `ReactionService` checks the
   subject exists, reads the vote the row held before, writes the viewer's row, and only then asks
-  `ReactionFlushScheduler.scheduleRecount` for a `recount-subject` job. No transaction wraps the three: the write is one
+  `ReactionRecountScheduler.scheduleRecount` for a `recount-subject` job. No transaction wraps the three: the write is one
   statement, and under `READ COMMITTED` the reads before it take no lock, so a transaction would add nothing. Postgres is the
   only place a vote lives: there is no per-viewer key in Redis and nothing for a read to reconcile. The response is the
-  stored counters moved by `withVoteDelta(previous, vote)`, so the voter sees their own change at once while other
+  stored counters moved by `EngagementCounters.withVote(previous, vote)`, so the voter sees their own change at once while other
   viewers see it after the recount. Asking for the recount only after the write is what guarantees the job sees the row.
 - **Likes, dislikes and comment counts are read as a relation, never aggregated.**
   `EngagementCountersRepository` is the only writer. For reactions it runs in that `recount-subject` job, deduplicated per
@@ -349,7 +360,7 @@ still processing is client work that has not been done.
   quietly. A title's score, rating count and watchlist count stay on
   `TitleEngagement` — only a title has those.
 - **A read takes the viewer's vote from the relation it already loads.** `titleQuery.engagement` and
-  `commentQuery.withViewer` include the viewer's own `reactions` row, and the mappers turn it into `reaction` /
+  `commentQuery.withViewer` include the viewer's own `reactions` row, and the models (`TitleEngagement`, `Comment`) turn it into `reaction` /
   `myReaction` directly. Reading a vote costs no query of its own and has no second source to disagree with.
 - `RedisService` extends `ioredis` the way `PrismaService` extends `PrismaClient`, and runs with
   `enableOfflineQueue: false`: a command issued while the socket is down rejects instead of waiting for a reconnect,
@@ -373,7 +384,7 @@ still processing is client work that has not been done.
 - **A card shows no vote.** `TitleService` answers `Title`, whose viewer carries the `reaction` the relation
   holds, and `TitlesService` forwards that vote unchanged. `WatchlistService.findTitles` — the only card
   read — answers `CardTitleView` (`Title<CardViewerTitleEngagementView>`): the repository reads the titles whole and the
-  service turns each into a card with `Title.asCard()`, which drops the vote through `withoutVote`: `GET /watchlist` has its own `WatchlistTitleResponseDto`
+  service turns each into a card with `Title.asCard()`, which drops the vote through `TitleEngagement.withoutVote`: `GET /watchlist` has its own `WatchlistTitleResponseDto`
   without `reaction`, and the client's `CardTitle` matches it. Comments take `myReaction` from the relation the
   same way, in `CommentService`. `create` settles to no vote — a comment nobody has seen yet cannot hold one.
 
@@ -488,7 +499,8 @@ still processing is client work that has not been done.
   the compiler finds a call site that forgot it.
 - **`localize()` is the one rule for served text**: the requested locale's translation when there is one, English
   otherwise, with `content: { locale, fallback }` on every localized view. A translation is complete, so an entity is
-  served wholly in one language. Build the Prisma include with `translationsInclude` / `translationsQuery`: an
+  served wholly in one language. Build the Prisma include with `translationsInclude` / `translationsQuery`
+  (`repositories/queries/translations.query.ts`): an
   English read adds nothing, so it costs what it did before translations existed.
 - **Writes answer in English**, whatever the request locale. An admin form refreshes from the write's response; a
   translation there would be saved back as the English value.
@@ -516,7 +528,7 @@ still processing is client work that has not been done.
     transaction (400, naming the artist), because no concurrent write is involved and decoding it later would be the
     only way to answer.
   - An id **from the body** is checked before the write instead of read back out of `P2003` or `P2025`:
-    the owning service's `findMissing` reads which are gone (`common/utils/find-missing-ids.util.ts` under the
+    the owning service's `findMissing` reads which are gone (`repositories/queries/find-missing-ids.query.ts` under the
     repository), and `assertReferenced` (`common/utils/assert-referenced.util.ts`, a pure function over that list)
     answers 400 naming every one — the genres of a title, the season of a new episode, the artists of a cast. A parent
     that answers 404 today keeps that status (`TitleService.exists` for a new season). One code can mean different rows — `connect`/`set` raise

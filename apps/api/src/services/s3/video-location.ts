@@ -39,6 +39,10 @@ export class VideoLocation {
   }
 
   get manifestKey(): string {
-    return `${this.prefix}${VIDEO_MANIFEST_FILE}`;
+    return this.fileKey(VIDEO_MANIFEST_FILE);
+  }
+
+  fileKey(file: string): string {
+    return `${this.prefix}${file}`;
   }
 }

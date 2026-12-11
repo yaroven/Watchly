@@ -1,13 +1,14 @@
-import { Injectable, PipeTransform } from "@nestjs/common";
-import { PrismaService } from "@services/prisma/prisma.service";
-import assertCommentExists from "./assert-comment-exists.util";
+import { Injectable, NotFoundException, PipeTransform } from "@nestjs/common";
+import { CommentService } from "../comment.service";
 
 @Injectable()
 export class CommentExistsPipe implements PipeTransform<string, Promise<string>> {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly commentService: CommentService) {}
 
   async transform(id: string): Promise<string> {
-    await assertCommentExists(this.prisma, id);
+    if (!(await this.commentService.exists(id))) {
+      throw new NotFoundException(`Comment with id ${id} not found`);
+    }
     return id;
   }
 }

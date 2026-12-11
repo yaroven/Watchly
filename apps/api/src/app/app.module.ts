@@ -29,9 +29,11 @@ import { METRICS_QUEUES, QueueMetricsService } from "@services/metrics/queue-met
 import { PrismaModule } from "@services/prisma/prisma.module";
 import { IMAGE_TRANSCODE_QUEUE_OPTIONS } from "@services/queues/image-transcoder/image-transcode-queue.options";
 import { ImageTranscoderModule } from "@services/queues/image-transcoder/image-transcoder.module";
-import { ReactionDriftModule } from "@services/queues/reaction-flush/reaction-drift.module";
-import { REACTION_FLUSH_QUEUE_OPTIONS } from "@services/queues/reaction-flush/reaction-flush-queue.options";
-import { ReactionFlushModule } from "@services/queues/reaction-flush/reaction-flush.module";
+import { ReactionDriftModule } from "@services/queues/reaction-recount/reaction-drift.module";
+import { REACTION_RECOUNT_QUEUE_OPTIONS } from "@services/queues/reaction-recount/reaction-recount-queue.options";
+import { ReactionRecountModule } from "@services/queues/reaction-recount/reaction-recount.module";
+import { S3_CLEANUP_QUEUE_OPTIONS } from "@services/queues/s3-cleanup/s3-cleanup-queue.options";
+import { S3CleanupModule } from "@services/queues/s3-cleanup/s3-cleanup.module";
 import { VIDEO_TRANSCODE_QUEUE_OPTIONS } from "@services/queues/video-transcoder/video-transcode-queue.options";
 import { VideoTranscoderModule } from "@services/queues/video-transcoder/video-transcoder.module";
 import { RedisModule } from "@services/redis/redis.module";
@@ -94,6 +96,7 @@ import { WatchlistsModule } from "./endpoints/watchlists/watchlists.module";
     ScheduleModule.forRoot(),
     VideoTranscoderModule,
     ImageTranscoderModule,
+    S3CleanupModule,
     TitlesModule,
     TitleCastEndpointModule,
     WatchlistsModule,
@@ -110,7 +113,7 @@ import { WatchlistsModule } from "./endpoints/watchlists/watchlists.module";
     VideoTranscoderEndpointModule,
     FeatureFlagsModule,
     ReactionsModule,
-    ReactionFlushModule,
+    ReactionRecountModule,
     ReactionDriftModule,
     RedisModule,
   ],
@@ -124,12 +127,14 @@ import { WatchlistsModule } from "./endpoints/watchlists/watchlists.module";
       inject: [
         getQueueToken(VIDEO_TRANSCODE_QUEUE_OPTIONS.name),
         getQueueToken(IMAGE_TRANSCODE_QUEUE_OPTIONS.name),
-        getQueueToken(REACTION_FLUSH_QUEUE_OPTIONS.name),
+        getQueueToken(REACTION_RECOUNT_QUEUE_OPTIONS.name),
+        getQueueToken(S3_CLEANUP_QUEUE_OPTIONS.name),
       ],
-      useFactory: (video: Queue, image: Queue, reactions: Queue): Queue[] => [
+      useFactory: (video: Queue, image: Queue, reactions: Queue, s3: Queue): Queue[] => [
         video,
         image,
         reactions,
+        s3,
       ],
     },
     QueueMetricsService,

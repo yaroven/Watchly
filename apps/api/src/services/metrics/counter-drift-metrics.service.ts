@@ -4,7 +4,7 @@ import { Gauge } from "prom-client";
 import {
   ReactionDrift,
   ReactionDriftService,
-} from "../queues/reaction-flush/reaction-drift.service";
+} from "../queues/reaction-recount/reaction-drift.service";
 
 let sampler: (() => Promise<void>) | undefined;
 

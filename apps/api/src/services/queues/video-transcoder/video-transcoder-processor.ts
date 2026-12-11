@@ -44,8 +44,7 @@ export class VideoTranscoderProcessor extends WorkerHost {
   @JobContext()
   @Logged({ failedLevel: abortIsWarning })
   async process(job: Job<TranscodeVideoJob>) {
-    const { type, id } = job.data;
-    const rawKey = (job.data as Partial<TranscodeVideoJob>).rawKey ?? id;
+    const { type, id, rawKey } = job.data;
     const jobId = job.id;
     const stop = duration.startTimer({ kind: VideoType[type].toLowerCase() });
 
@@ -143,7 +142,7 @@ export class VideoTranscoderProcessor extends WorkerHost {
         const localFilePath = path.join(outputDir, file);
         if ((await fs.stat(localFilePath)).isDirectory()) return;
 
-        const s3Key = `${location.prefix}${file}`;
+        const s3Key = location.fileKey(file);
         const contentType = file.endsWith(".m3u8") ? "application/x-mpegURL" : "video/MP2T";
 
         await this.s3Service.uploadStream(

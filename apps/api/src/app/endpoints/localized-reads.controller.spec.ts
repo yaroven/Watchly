@@ -4,8 +4,8 @@ import { ExecutionContext, INestApplication, Type } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { EpisodeService } from "@services/episode/episode.service";
 import { GenreService } from "@services/genre/genre.service";
-import { PrismaService } from "@services/prisma/prisma.service";
 import { VideoTranscodeScheduler } from "@services/queues/video-transcoder/video-transcode-scheduler.service";
+import { SeasonService } from "@services/season/season.service";
 import { VideoService } from "@services/video/video.service";
 import request from "supertest";
 import { EpisodesController } from "./episodes/episodes.controller";
@@ -62,7 +62,12 @@ describe.each(cases)("$name (localized read)", ({ controller, providers, path })
     findOne = jest.fn().mockResolvedValue({ id: ID });
     const moduleRef = await Test.createTestingModule({
       controllers: [controller],
-      providers: [...providers(findOne), { provide: PrismaService, useValue: {} }] as never,
+      providers: [
+        { provide: GenreService, useValue: {} },
+        { provide: SeasonService, useValue: {} },
+        { provide: EpisodeService, useValue: {} },
+        ...providers(findOne),
+      ] as never,
     })
       .overrideGuard(JwtAuthGuard)
       .useValue({ canActivate: (_: ExecutionContext) => true })

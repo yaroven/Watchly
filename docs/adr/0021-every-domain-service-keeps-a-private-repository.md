@@ -32,7 +32,7 @@ comment repository, the reaction service and the recount processor all need it. 
 `EngagementCounters`; the transaction client it takes defaults to the base client, so only a caller already inside a
 transaction passes one.
 
-The existence pipes and `assert*Exists` utils and the processors stay outside it; `ReactionReconciler` keeps its
+The processors stay outside it, and the existence pipes ask `XService.exists(id)` rather than Prisma; `ReactionReconciler` keeps its
 comparison but reads through `EngagementCountersRepository`. They stay outside because they are mechanics shared
 across domains or across the worker, not one domain's data access.
 

@@ -4,11 +4,11 @@ import { ExecutionContext, INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { EpisodeService } from "@services/episode/episode.service";
 import { EpisodeExistsPipe } from "@services/episode/utils/episode-exists.pipe";
-import { PrismaService } from "@services/prisma/prisma.service";
 import { VideoType } from "@services/queues/video-transcoder/enums/video-type.enum";
 import { VideoTranscodeScheduler } from "@services/queues/video-transcoder/video-transcode-scheduler.service";
 import { VideoService } from "@services/video/video.service";
 import request from "supertest";
+import { existsFrom } from "../../../testing/exists-from";
 import { EpisodesController } from "./episodes.controller";
 import { EpisodesService } from "./episodes.service";
 
@@ -26,7 +26,7 @@ describe("EpisodeMediaController", () => {
       startUpload: jest.fn().mockResolvedValue({ uploadId: "upload-1", parts: [] }),
       completeUpload: jest.fn().mockResolvedValue(`episode-video/${EPISODE_ID}`),
       abortUpload: jest.fn().mockResolvedValue(undefined),
-      locateRaw: jest.fn().mockResolvedValue(`episode-video/${EPISODE_ID}`),
+      locateRaw: jest.fn().mockReturnValue(`episode-video/${EPISODE_ID}`),
     };
 
     transcodes = { schedule: jest.fn().mockResolvedValue(undefined) };
@@ -35,17 +35,14 @@ describe("EpisodeMediaController", () => {
       controllers: [EpisodesController],
       providers: [
         EpisodeExistsPipe,
-        { provide: EpisodeService, useValue: {} },
         EpisodesService,
         { provide: VideoService, useValue: videoService },
         { provide: VideoTranscodeScheduler, useValue: transcodes },
         {
-          provide: PrismaService,
-          useValue: {
-            episode: {
-              findUnique: jest.fn(() => Promise.resolve(episodeExists ? { id: EPISODE_ID } : null)),
-            },
-          },
+          provide: EpisodeService,
+          useValue: existsFrom({
+            findUnique: jest.fn(() => Promise.resolve(episodeExists ? { id: EPISODE_ID } : null)),
+          }),
         },
       ],
     })

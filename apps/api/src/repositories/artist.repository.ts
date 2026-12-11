@@ -1,7 +1,4 @@
-import { paginate } from "@common/pagination/paginate.util";
 import { Filter, PageQuery, Sorting } from "@common/pagination/pagination.types";
-import { buildOrderBy, buildWhere } from "@common/pagination/prisma-query.util";
-import findMissingIds from "@common/utils/find-missing-ids.util";
 import { Logged } from "@decorators/logged.decorator";
 import { Artist } from "@models/artist.model";
 import { FilmographyCredit } from "@models/filmography-credit.model";
@@ -9,10 +6,18 @@ import { Injectable } from "@nestjs/common";
 import { Prisma, Artist as PrismaArtist } from "@prisma/client";
 import { ArtistInput } from "@services/artist/artist.types";
 import { PrismaService } from "@services/prisma/prisma.service";
+import findMissingIds from "./queries/find-missing-ids.query";
+import { buildOrderBy, buildWhere, paginate } from "./queries/pagination.query";
 
 @Injectable()
 export class ArtistRepository {
   constructor(private readonly prisma: PrismaService) {}
+
+  @Logged()
+  async exists(id: string): Promise<boolean> {
+    const row = await this.prisma.artist.findUnique({ where: { id }, select: { id: true } });
+    return row !== null;
+  }
 
   @Logged()
   async findMissing(ids: string[] | undefined): Promise<string[]> {

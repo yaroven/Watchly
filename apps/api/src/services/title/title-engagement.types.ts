@@ -1,11 +1,4 @@
 import { ReactionType } from "@prisma/client";
-import { EngagementCounts } from "../engagement/engagement.types";
-
-export interface TitleEngagementCounts extends EngagementCounts {
-  averageScore: number | null;
-  ratingCount: number;
-  watchlistCount: number;
-}
 
 export interface ViewerTitleEngagementView {
   score: number | null;

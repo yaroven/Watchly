@@ -3,8 +3,8 @@ import { Test, TestingModule } from "@nestjs/testing";
 import { TranscodingStatus } from "@prisma/client";
 import { VideoRepository } from "@repositories/video.repository";
 import BucketType from "@services/s3/enums/bucket-type.enum";
+import { RawKey } from "@services/s3/raw-key";
 import { S3Service } from "@services/s3/s3.service";
-import { rawVideoKey } from "@services/video/utils/raw-video-key.util";
 import { VideoService } from "@services/video/video.service";
 import { Job } from "bullmq";
 import * as fs from "fs-extra";
@@ -96,6 +96,7 @@ describe("VideoTranscoderProcessor", () => {
     const videoService = new VideoService(
       s3Mock as never,
       {} as never,
+      {} as never,
       new VideoRepository(prismaMock as never),
     );
     stateMock.locate = jest.fn((id: string, type: VideoType) => videoService.locate(id, type));
@@ -118,7 +119,7 @@ describe("VideoTranscoderProcessor", () => {
         mockJob({
           id: "ep-1",
           type: VideoType.EPISODE,
-          rawKey: rawVideoKey("ep-1", VideoType.EPISODE),
+          rawKey: RawKey.ofVideo("ep-1", VideoType.EPISODE).toString(),
         }),
       );
 
@@ -135,7 +136,7 @@ describe("VideoTranscoderProcessor", () => {
         mockJob({
           id: "ep-1",
           type: VideoType.EPISODE,
-          rawKey: rawVideoKey("ep-1", VideoType.EPISODE),
+          rawKey: RawKey.ofVideo("ep-1", VideoType.EPISODE).toString(),
         }),
       );
 
@@ -152,7 +153,7 @@ describe("VideoTranscoderProcessor", () => {
         mockJob({
           id: "ep-1",
           type: VideoType.EPISODE,
-          rawKey: rawVideoKey("ep-1", VideoType.EPISODE),
+          rawKey: RawKey.ofVideo("ep-1", VideoType.EPISODE).toString(),
         }),
       );
 
@@ -166,7 +167,7 @@ describe("VideoTranscoderProcessor", () => {
         mockJob({
           id: "ep-1",
           type: VideoType.EPISODE,
-          rawKey: rawVideoKey("ep-1", VideoType.EPISODE),
+          rawKey: RawKey.ofVideo("ep-1", VideoType.EPISODE).toString(),
         }),
       );
 
@@ -178,7 +179,7 @@ describe("VideoTranscoderProcessor", () => {
         mockJob({
           id: "vid-1",
           type: VideoType.MOVIE,
-          rawKey: rawVideoKey("vid-1", VideoType.MOVIE),
+          rawKey: RawKey.ofVideo("vid-1", VideoType.MOVIE).toString(),
         }),
       );
 
@@ -208,20 +209,12 @@ describe("VideoTranscoderProcessor", () => {
       );
     });
 
-    it("reads the bare id for a job queued before jobs carried their key", async () => {
-      const legacy = { id: "vid-1", type: VideoType.MOVIE } as TranscodeVideoJob;
-
-      await processor.process(mockJob(legacy));
-
-      expect(s3Mock.get).toHaveBeenCalledWith("vid-1", BucketType.RAW);
-    });
-
     it("uploads a movie under its processed prefix", async () => {
       await processor.process(
         mockJob({
           id: "vid-1",
           type: VideoType.MOVIE,
-          rawKey: rawVideoKey("vid-1", VideoType.MOVIE),
+          rawKey: RawKey.ofVideo("vid-1", VideoType.MOVIE).toString(),
         }),
       );
 
@@ -236,7 +229,7 @@ describe("VideoTranscoderProcessor", () => {
         mockJob({
           id: "ep-1",
           type: VideoType.EPISODE,
-          rawKey: rawVideoKey("ep-1", VideoType.EPISODE),
+          rawKey: RawKey.ofVideo("ep-1", VideoType.EPISODE).toString(),
         }),
       );
 
@@ -251,7 +244,7 @@ describe("VideoTranscoderProcessor", () => {
         mockJob({
           id: "ep-1",
           type: VideoType.EPISODE,
-          rawKey: rawVideoKey("ep-1", VideoType.EPISODE),
+          rawKey: RawKey.ofVideo("ep-1", VideoType.EPISODE).toString(),
         }),
       );
 
@@ -267,7 +260,7 @@ describe("VideoTranscoderProcessor", () => {
         mockJob({
           id: "vid-1",
           type: VideoType.MOVIE,
-          rawKey: rawVideoKey("vid-1", VideoType.MOVIE),
+          rawKey: RawKey.ofVideo("vid-1", VideoType.MOVIE).toString(),
         }),
       );
 
@@ -282,7 +275,7 @@ describe("VideoTranscoderProcessor", () => {
           mockJob({
             id: "ep-1",
             type: VideoType.EPISODE,
-            rawKey: rawVideoKey("ep-1", VideoType.EPISODE),
+            rawKey: RawKey.ofVideo("ep-1", VideoType.EPISODE).toString(),
           }),
         ),
       ).rejects.toThrow(NotFoundException);
@@ -297,7 +290,7 @@ describe("VideoTranscoderProcessor", () => {
         mockJob({
           id: "ep-1",
           type: VideoType.EPISODE,
-          rawKey: rawVideoKey("ep-1", VideoType.EPISODE),
+          rawKey: RawKey.ofVideo("ep-1", VideoType.EPISODE).toString(),
         }),
       );
 
@@ -317,7 +310,7 @@ describe("VideoTranscoderProcessor", () => {
           mockJob({
             id: "ep-1",
             type: VideoType.EPISODE,
-            rawKey: rawVideoKey("ep-1", VideoType.EPISODE),
+            rawKey: RawKey.ofVideo("ep-1", VideoType.EPISODE).toString(),
           }),
         ),
       ).rejects.toThrow("ffmpeg error");
@@ -337,7 +330,7 @@ describe("VideoTranscoderProcessor", () => {
         mockJob({
           id: "vid-1",
           type: VideoType.MOVIE,
-          rawKey: rawVideoKey("vid-1", VideoType.MOVIE),
+          rawKey: RawKey.ofVideo("vid-1", VideoType.MOVIE).toString(),
         }),
       );
 
@@ -353,7 +346,7 @@ describe("VideoTranscoderProcessor", () => {
           mockJob({
             id: "vid-1",
             type: VideoType.MOVIE,
-            rawKey: rawVideoKey("vid-1", VideoType.MOVIE),
+            rawKey: RawKey.ofVideo("vid-1", VideoType.MOVIE).toString(),
           }),
         ),
       ).rejects.toThrow("NoSuchKey");
@@ -366,7 +359,7 @@ describe("VideoTranscoderProcessor", () => {
         mockJob({
           id: "ep-1",
           type: VideoType.EPISODE,
-          rawKey: rawVideoKey("ep-1", VideoType.EPISODE),
+          rawKey: RawKey.ofVideo("ep-1", VideoType.EPISODE).toString(),
         }),
       );
 
@@ -384,7 +377,7 @@ describe("VideoTranscoderProcessor", () => {
           mockJob({
             id: "ep-1",
             type: VideoType.EPISODE,
-            rawKey: rawVideoKey("ep-1", VideoType.EPISODE),
+            rawKey: RawKey.ofVideo("ep-1", VideoType.EPISODE).toString(),
           }),
         ),
       ).rejects.toThrow();
@@ -399,7 +392,7 @@ describe("VideoTranscoderProcessor", () => {
         mockJob({
           id: "ep-1",
           type: VideoType.EPISODE,
-          rawKey: rawVideoKey("ep-1", VideoType.EPISODE),
+          rawKey: RawKey.ofVideo("ep-1", VideoType.EPISODE).toString(),
         }),
       );
 
@@ -418,7 +411,7 @@ describe("VideoTranscoderProcessor", () => {
         mockJob({
           id: "mv-1",
           type: VideoType.MOVIE,
-          rawKey: rawVideoKey("mv-1", VideoType.MOVIE),
+          rawKey: RawKey.ofVideo("mv-1", VideoType.MOVIE).toString(),
         }),
       );
 
@@ -432,7 +425,7 @@ describe("VideoTranscoderProcessor", () => {
         mockJob({
           id: "ep-1",
           type: VideoType.EPISODE,
-          rawKey: rawVideoKey("ep-1", VideoType.EPISODE),
+          rawKey: RawKey.ofVideo("ep-1", VideoType.EPISODE).toString(),
         }),
       );
 
@@ -448,7 +441,7 @@ describe("VideoTranscoderProcessor", () => {
           mockJob({
             id: "ep-1",
             type: VideoType.EPISODE,
-            rawKey: rawVideoKey("ep-1", VideoType.EPISODE),
+            rawKey: RawKey.ofVideo("ep-1", VideoType.EPISODE).toString(),
           }),
         ),
       ).rejects.toThrow();

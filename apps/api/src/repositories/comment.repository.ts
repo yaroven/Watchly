@@ -3,12 +3,12 @@ import { Comment } from "@models/comment.model";
 import { Injectable } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import { CommentSubject, CommentWithAuthor } from "@services/comment/comment.types";
-import { CountersSubject } from "@services/engagement/engagement.types";
 import { PrismaService } from "@services/prisma/prisma.service";
+import { ReactionTarget } from "@services/reaction/reaction.types";
 import { EngagementCountersRepository } from "./engagement-counters.repository";
 import commentQuery from "./queries/comment.query";
 
-const countersSubjectOf = (subject: CommentSubject): CountersSubject =>
+const countersSubjectOf = (subject: CommentSubject): ReactionTarget =>
   "titleId" in subject ? { titleId: subject.titleId } : { commentId: subject.parentId };
 
 @Injectable()
@@ -17,6 +17,12 @@ export class CommentRepository {
     private readonly prisma: PrismaService,
     private readonly counters: EngagementCountersRepository,
   ) {}
+
+  @Logged()
+  async exists(id: string): Promise<boolean> {
+    const row = await this.prisma.comment.findUnique({ where: { id }, select: { id: true } });
+    return row !== null;
+  }
 
   @Logged()
   async countFor(subject: CommentSubject): Promise<number> {

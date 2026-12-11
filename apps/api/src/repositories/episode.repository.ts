@@ -1,8 +1,6 @@
 import { BASE_LOCALE, Locale, TranslationLocale } from "@common/locale.const";
 import { Filter, Sorting } from "@common/pagination/pagination.types";
-import { buildOrderBy, buildWhere } from "@common/pagination/prisma-query.util";
 import { NameDescriptionTranslation, TranslationView } from "@common/translation.types";
-import { translationsQuery } from "@common/utils/localize.util";
 import { isPrismaError } from "@common/utils/prisma-error.util";
 import { Logged } from "@decorators/logged.decorator";
 import { Episode } from "@models/episode.model";
@@ -11,10 +9,18 @@ import { Prisma } from "@prisma/client";
 import { EpisodeInput, EpisodeUpdate, EpisodeWithPath } from "@services/episode/episode.types";
 import { PrismaService } from "@services/prisma/prisma.service";
 import episodeQuery from "./queries/episode.query";
+import { buildOrderBy, buildWhere } from "./queries/pagination.query";
+import { translationsQuery } from "./queries/translations.query";
 
 @Injectable()
 export class EpisodeRepository {
   constructor(private readonly prisma: PrismaService) {}
+
+  @Logged()
+  async exists(id: string): Promise<boolean> {
+    const row = await this.prisma.episode.findUnique({ where: { id }, select: { id: true } });
+    return row !== null;
+  }
 
   @Logged()
   async create(data: EpisodeInput): Promise<Episode> {

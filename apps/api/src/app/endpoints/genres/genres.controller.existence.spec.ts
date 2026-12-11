@@ -4,8 +4,8 @@ import { ExecutionContext, INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { GenreService } from "@services/genre/genre.service";
 import { GenreExistsPipe } from "@services/genre/utils/genre-exists.pipe";
-import { PrismaService } from "@services/prisma/prisma.service";
 import request from "supertest";
+import { existsFrom } from "../../../testing/exists-from";
 import { GenresController } from "./genres.controller";
 
 describe("GenresController (existence pipe)", () => {
@@ -25,14 +25,12 @@ describe("GenresController (existence pipe)", () => {
       controllers: [GenresController],
       providers: [
         GenreExistsPipe,
-        { provide: GenreService, useValue: service },
         {
-          provide: PrismaService,
-          useValue: {
-            genre: {
-              findUnique: jest.fn(() => Promise.resolve(exists ? { id: ID } : null)),
-            },
-          },
+          provide: GenreService,
+          useValue: Object.assign(
+            service,
+            existsFrom({ findUnique: jest.fn(() => Promise.resolve(exists ? { id: ID } : null)) }),
+          ),
         },
       ],
     })

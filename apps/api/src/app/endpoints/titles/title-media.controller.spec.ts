@@ -3,7 +3,6 @@ import { RolesGuard } from "@guards/roles.guard";
 import { ExecutionContext, INestApplication, NotFoundException } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { ImageService } from "@services/image/image.service";
-import { PrismaService } from "@services/prisma/prisma.service";
 import { VideoType } from "@services/queues/video-transcoder/enums/video-type.enum";
 import { VideoTranscodeScheduler } from "@services/queues/video-transcoder/video-transcode-scheduler.service";
 import { TitleEngagementService } from "@services/title/title-engagement.service";
@@ -11,6 +10,7 @@ import { TitleService } from "@services/title/title.service";
 import { TitleExistsPipe } from "@services/title/utils/title-exists.pipe";
 import { VideoService } from "@services/video/video.service";
 import request from "supertest";
+import { existsFrom } from "../../../testing/exists-from";
 import { TitlesController } from "./titles.controller";
 import { TitlesService } from "./titles.service";
 
@@ -28,7 +28,7 @@ describe("TitleMediaController", () => {
       startUpload: jest.fn().mockResolvedValue({ uploadId: "upload-1", parts: [] }),
       completeUpload: jest.fn().mockResolvedValue(`title-video/${TITLE_ID}`),
       abortUpload: jest.fn().mockResolvedValue(undefined),
-      locateRaw: jest.fn().mockResolvedValue(`title-video/${TITLE_ID}`),
+      locateRaw: jest.fn().mockReturnValue(`title-video/${TITLE_ID}`),
       getPlaybackUrl: jest.fn().mockResolvedValue({ url: "https://example.test/m3u8" }),
     };
 
@@ -38,7 +38,6 @@ describe("TitleMediaController", () => {
       controllers: [TitlesController],
       providers: [
         TitleExistsPipe,
-        { provide: TitleService, useValue: {} },
         TitlesService,
         { provide: TitleEngagementService, useValue: {} },
         { provide: VideoService, useValue: videoService },
@@ -51,12 +50,10 @@ describe("TitleMediaController", () => {
           },
         },
         {
-          provide: PrismaService,
-          useValue: {
-            title: {
-              findUnique: jest.fn(() => Promise.resolve(titleExists ? { id: TITLE_ID } : null)),
-            },
-          },
+          provide: TitleService,
+          useValue: existsFrom({
+            findUnique: jest.fn(() => Promise.resolve(titleExists ? { id: TITLE_ID } : null)),
+          }),
         },
       ],
     })

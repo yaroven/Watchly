@@ -2,6 +2,7 @@ import { Logged } from "@decorators/logged.decorator";
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { ImageRepository } from "@repositories/image.repository";
 import { randomUUID } from "node:crypto";
+import { S3CleanupScheduler } from "../queues/s3-cleanup/s3-cleanup-scheduler.service";
 import BucketType from "../s3/enums/bucket-type.enum";
 import { RawKey } from "../s3/raw-key";
 import { S3Service } from "../s3/s3.service";
@@ -16,6 +17,7 @@ export class ImageService {
   constructor(
     private readonly s3Service: S3Service,
     private readonly images: ImageRepository,
+    private readonly cleanup: S3CleanupScheduler,
   ) {}
 
   @Logged({ failedLevel: "warn" })
@@ -104,7 +106,7 @@ export class ImageService {
     if (!key) return;
 
     try {
-      await this.s3Service.deleteObject(key, BucketType.PROCESSED);
+      await this.cleanup.schedule({ bucket: BucketType.PROCESSED, key });
     } catch {
       // @Logged has already logged this failure
     }

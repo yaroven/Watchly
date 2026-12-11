@@ -2,7 +2,7 @@ import { Locale, TranslationLocale } from "@common/locale.const";
 import { Filter, PageQuery, Sorting } from "@common/pagination/pagination.types";
 import { NameDescriptionTranslation, TranslationView } from "@common/translation.types";
 import assertReferenced from "@common/utils/assert-referenced.util";
-import { settleAll } from "@common/utils/settle-all-or-throw.util";
+import { settleAll } from "@common/utils/settle-all.util";
 import { Logged } from "@decorators/logged.decorator";
 import { Title } from "@models/title.model";
 import { Injectable, NotFoundException } from "@nestjs/common";

@@ -1,7 +1,7 @@
 import { Logged } from "@decorators/logged.decorator";
+import { TitleEngagement } from "@models/title-engagement.model";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { TitleEngagementRepository } from "@repositories/title-engagement.repository";
-import { titleEngagementViewFromRelations } from "./title-engagement.mapper";
 import { TitleEngagementView } from "./title-engagement.types";
 import { EngagementRelations } from "./title.types";
 
@@ -48,6 +48,6 @@ export class TitleEngagementService {
   ): TitleEngagementView {
     if (!rows) throw new NotFoundException(`Title with id ${titleId} not found`);
 
-    return titleEngagementViewFromRelations(rows, viewerId);
+    return new TitleEngagement(rows, viewerId);
   }
 }

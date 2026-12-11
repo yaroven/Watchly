@@ -1,6 +1,6 @@
 import { BASE_LOCALE, Locale } from "@common/locale.const";
-import { translationsInclude } from "@common/utils/localize.util";
 import { Prisma } from "@prisma/client";
+import { translationsInclude } from "./translations.query";
 
 const byIds = (ids: string[]) => ids.map((id) => ({ id }));
 

@@ -77,7 +77,7 @@ export class TitlesService {
 
   @Logged()
   async scheduleTranscode(id: string): Promise<void> {
-    const rawKey = await this.videoService.locateRaw(id, VideoType.MOVIE);
+    const rawKey = this.videoService.locateRaw(id, VideoType.MOVIE);
     await this.transcodes.schedule({ id, type: VideoType.MOVIE, rawKey });
   }
 

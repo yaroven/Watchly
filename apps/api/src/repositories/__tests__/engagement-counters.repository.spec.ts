@@ -1,7 +1,7 @@
 import { Test } from "@nestjs/testing";
 import { ReactionType } from "@prisma/client";
-import { commentCounters, titleCounters } from "@services/engagement/utils/engagement-counts.util";
 import { PrismaService } from "@services/prisma/prisma.service";
+import { commentTarget, titleTarget } from "@services/reaction/utils/reaction-target.util";
 import { EngagementCountersRepository } from "../engagement-counters.repository";
 
 describe("EngagementCountersRepository", () => {
@@ -41,7 +41,7 @@ describe("EngagementCountersRepository", () => {
         { type: ReactionType.DISLIKE, _count: { _all: 1 } },
       ]);
 
-      await service.recomputeReactions(titleCounters(titleId), prisma as never);
+      await service.recomputeReactions(titleTarget(titleId), prisma as never);
 
       expect(prisma.reaction.groupBy).toHaveBeenCalledWith(
         expect.objectContaining({ where: { titleId } }),
@@ -58,7 +58,7 @@ describe("EngagementCountersRepository", () => {
         { type: ReactionType.DISLIKE, _count: { _all: 2 } },
       ]);
 
-      await service.recomputeReactions(commentCounters(commentId), prisma as never);
+      await service.recomputeReactions(commentTarget(commentId), prisma as never);
 
       expect(prisma.engagementCounters.upsert).toHaveBeenCalledWith(
         expect.objectContaining({ update: { likes: 0, dislikes: 2 } }),
@@ -70,7 +70,7 @@ describe("EngagementCountersRepository", () => {
     it("counts a title's own comments", async () => {
       prisma.comment.count.mockResolvedValue(9);
 
-      await service.recomputeComments(titleCounters(titleId), prisma as never);
+      await service.recomputeComments(titleTarget(titleId), prisma as never);
 
       expect(prisma.comment.count).toHaveBeenCalledWith({ where: { titleId } });
       expect(prisma.engagementCounters.upsert).toHaveBeenCalledWith(
@@ -79,7 +79,7 @@ describe("EngagementCountersRepository", () => {
     });
 
     it("counts a comment's replies through the parent arc", async () => {
-      await service.recomputeComments(commentCounters(commentId), prisma as never);
+      await service.recomputeComments(commentTarget(commentId), prisma as never);
 
       expect(prisma.comment.count).toHaveBeenCalledWith({ where: { parentId: commentId } });
       expect(prisma.engagementCounters.upsert).toHaveBeenCalledWith(
@@ -88,7 +88,7 @@ describe("EngagementCountersRepository", () => {
     });
 
     it("touches only its own column, leaving the reaction counts standing", async () => {
-      await service.recomputeComments(titleCounters(titleId), prisma as never);
+      await service.recomputeComments(titleTarget(titleId), prisma as never);
 
       const [[call]] = prisma.engagementCounters.upsert.mock.calls as [
         [{ update: Record<string, unknown> }],
@@ -105,7 +105,7 @@ describe("EngagementCountersRepository", () => {
         commentCount: 5,
       });
 
-      await expect(service.countsForOne(titleCounters(titleId), prisma as never)).resolves.toEqual({
+      await expect(service.countsForOne(titleTarget(titleId), prisma as never)).resolves.toEqual({
         likes: 2,
         dislikes: 1,
         commentCount: 5,
@@ -114,7 +114,7 @@ describe("EngagementCountersRepository", () => {
 
     it("answers zeroes for a subject with no row yet", async () => {
       await expect(
-        service.countsForOne(commentCounters(commentId), prisma as never),
+        service.countsForOne(commentTarget(commentId), prisma as never),
       ).resolves.toEqual({
         likes: 0,
         dislikes: 0,

@@ -1,7 +1,7 @@
-import findMissingIds from "@common/utils/find-missing-ids.util";
 import { BadRequestException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Prisma } from "@prisma/client";
+import findMissingIds from "@repositories/queries/find-missing-ids.query";
 import { TitleCastRepository } from "@repositories/title-cast.repository";
 import { ArtistService } from "../artist/artist.service";
 import { PrismaService } from "../prisma/prisma.service";

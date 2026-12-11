@@ -1,7 +1,5 @@
 import { BASE_LOCALE, Locale, TranslationLocale } from "@common/locale.const";
-import { paginate } from "@common/pagination/paginate.util";
 import { Filter, PageQuery, Sorting } from "@common/pagination/pagination.types";
-import { buildOrderBy } from "@common/pagination/prisma-query.util";
 import { NameDescriptionTranslation, TranslationView } from "@common/translation.types";
 import { Logged } from "@decorators/logged.decorator";
 import { Title } from "@models/title.model";
@@ -9,6 +7,7 @@ import { Injectable } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import { PrismaService } from "@services/prisma/prisma.service";
 import { TitleAssets, TitleInput, TitleWithEngagement } from "@services/title/title.types";
+import { buildOrderBy, paginate } from "./queries/pagination.query";
 import { buildTitleWhere } from "./queries/title-filter.query";
 import titleQuery from "./queries/title.query";
 

@@ -11,6 +11,11 @@ export class UserService {
   constructor(private readonly users: UserRepository) {}
 
   @Logged()
+  async exists(id: string): Promise<boolean> {
+    return this.users.exists(id);
+  }
+
+  @Logged()
   async create(data: UserInput): Promise<User> {
     return this.users.create({ ...data, password: await hashPassword(data.password) });
   }

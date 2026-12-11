@@ -1,3 +1,4 @@
+import { VideoType } from "@services/queues/video-transcoder/enums/video-type.enum";
 import { RawObjectKind } from "./enums/raw-object-kind.enum";
 import { RawKey } from "./raw-key";
 
@@ -89,6 +90,19 @@ describe("RawKey", () => {
 
     it("refuses the same owner's key of another kind", () => {
       expect(key.belongsTo(RawObjectKind.SEASON_POSTER, OWNER)).toBe(false);
+    });
+  });
+
+  describe("ofVideo", () => {
+    it("distinguishes an episode's upload from a title's", () => {
+      expect(RawKey.ofVideo(OWNER, VideoType.EPISODE).toString()).toBe(`episode-video/${OWNER}`);
+      expect(RawKey.ofVideo(OWNER, VideoType.MOVIE).toString()).toBe(`title-video/${OWNER}`);
+    });
+
+    it("reads back as a video kind owned by that id", () => {
+      const key = RawKey.parse(RawKey.ofVideo(OWNER, VideoType.EPISODE).toString());
+
+      expect(key?.belongsTo(RawObjectKind.EPISODE_VIDEO, OWNER)).toBe(true);
     });
   });
 });

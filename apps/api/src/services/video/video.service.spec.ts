@@ -2,6 +2,8 @@ import { NotFoundException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
 import { VideoRepository } from "@repositories/video.repository";
 import { PrismaService } from "../prisma/prisma.service";
+import { S3CleanupScheduler } from "../queues/s3-cleanup/s3-cleanup-scheduler.service";
+import { S3CleanupJob } from "../queues/s3-cleanup/s3-cleanup.types";
 import { VideoType } from "../queues/video-transcoder/enums/video-type.enum";
 import { TranscodeAbortedError } from "../queues/video-transcoder/utils/transcode-aborted.error";
 import { VideoTranscodeScheduler } from "../queues/video-transcoder/video-transcode-scheduler.service";
@@ -15,6 +17,7 @@ describe("VideoService", () => {
   let s3ServiceMock: jest.Mocked<S3Service>;
   let schedulerMock: jest.Mocked<VideoTranscodeScheduler>;
   let prismaMock: jest.Mocked<PrismaService>;
+  let cleanupMock: { schedule: jest.Mock };
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -32,6 +35,20 @@ describe("VideoService", () => {
             deleteObject: jest.fn(),
             deleteFolder: jest.fn(),
           },
+        },
+        {
+          provide: S3CleanupScheduler,
+          useFactory: (s3: S3Service) => {
+            cleanupMock = {
+              schedule: jest.fn((job: S3CleanupJob) =>
+                "prefix" in job
+                  ? s3.deleteFolder(job.prefix, job.bucket)
+                  : s3.deleteObject(job.key, job.bucket),
+              ),
+            };
+            return cleanupMock;
+          },
+          inject: [S3Service],
         },
         {
           provide: VideoTranscodeScheduler,
@@ -179,26 +196,9 @@ describe("VideoService", () => {
   });
 
   describe("locateRaw", () => {
-    it("should find the key the upload wrote", async () => {
-      s3ServiceMock.objectExists.mockResolvedValue(true);
-
-      await expect(service.locateRaw("ep-1", VideoType.EPISODE)).resolves.toBe(
-        "episode-video/ep-1",
-      );
-    });
-
-    it("should find the bare id for an upload that predates the key scheme", async () => {
-      s3ServiceMock.objectExists.mockImplementation((key) => Promise.resolve(key === "ep-1"));
-
-      await expect(service.locateRaw("ep-1", VideoType.EPISODE)).resolves.toBe("ep-1");
-    });
-
-    it("should fall back to the scheme's key when neither is there", async () => {
-      s3ServiceMock.objectExists.mockResolvedValue(false);
-
-      await expect(service.locateRaw("ep-1", VideoType.EPISODE)).resolves.toBe(
-        "episode-video/ep-1",
-      );
+    it("should answer the key the upload wrote, without asking the bucket", () => {
+      expect(service.locateRaw("ep-1", VideoType.EPISODE)).toBe("episode-video/ep-1");
+      expect(s3ServiceMock.objectExists).not.toHaveBeenCalled();
     });
   });
 
@@ -214,7 +214,6 @@ describe("VideoService", () => {
       stored = new Set(
         [
           [BucketType.RAW, "title-video/t-1"],
-          [BucketType.RAW, "t-1"],
           [BucketType.RAW, "episode-video/ep-1"],
           [BucketType.RAW, "episode-video/ep-2"],
           [BucketType.RAW, "episode-video/ep-other"],
@@ -267,6 +266,30 @@ describe("VideoService", () => {
         "videos/t-1/s-2/ep-2/master.m3u8",
         "videos/t-other/master.m3u8",
       ]);
+      expect(schedulerMock.cancelScheduled).toHaveBeenCalledWith("ep-1", VideoType.EPISODE);
+    });
+
+    it("should only schedule the deletions, leaving the storage to the queue", async () => {
+      cleanupMock.schedule.mockResolvedValue(undefined);
+
+      await service.removeEpisodeVideo({ id: "ep-1", seasonId: "s-1", season: { titleId: "t-1" } });
+
+      expect(s3ServiceMock.deleteObject).not.toHaveBeenCalled();
+      expect(s3ServiceMock.deleteFolder).not.toHaveBeenCalled();
+      expect(cleanupMock.schedule.mock.calls.map(([job]) => job)).toEqual(
+        expect.arrayContaining([
+          { bucket: BucketType.RAW, key: "episode-video/ep-1" },
+          { bucket: BucketType.PROCESSED, prefix: "videos/t-1/s-1/ep-1/" },
+        ]),
+      );
+      expect(cleanupMock.schedule).toHaveBeenCalledTimes(2);
+    });
+
+    it("should still cancel a transcode that has not started, without waiting for the queue", async () => {
+      cleanupMock.schedule.mockResolvedValue(undefined);
+
+      await service.removeEpisodeVideo({ id: "ep-1", seasonId: "s-1", season: { titleId: "t-1" } });
+
       expect(schedulerMock.cancelScheduled).toHaveBeenCalledWith("ep-1", VideoType.EPISODE);
     });
 

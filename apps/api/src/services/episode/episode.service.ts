@@ -20,6 +20,11 @@ export class EpisodeService {
   ) {}
 
   @Logged()
+  async exists(id: string): Promise<boolean> {
+    return this.episodes.exists(id);
+  }
+
+  @Logged()
   async create(data: EpisodeInput): Promise<Episode> {
     assertReferenced(await this.seasonService.findMissing([data.seasonId]), "Season");
 

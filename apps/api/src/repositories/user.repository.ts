@@ -1,6 +1,4 @@
-import { paginate } from "@common/pagination/paginate.util";
 import { Filter, PageQuery, Sorting } from "@common/pagination/pagination.types";
-import { buildOrderBy, buildWhere } from "@common/pagination/prisma-query.util";
 import { isPrismaError } from "@common/utils/prisma-error.util";
 import { Logged } from "@decorators/logged.decorator";
 import { User } from "@models/user.model";
@@ -8,6 +6,7 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { Prisma, User as PrismaUser } from "@prisma/client";
 import { PrismaService } from "@services/prisma/prisma.service";
 import { UserInput, UserUpdate } from "@services/user/user.types";
+import { buildOrderBy, buildWhere, paginate } from "./queries/pagination.query";
 
 const USER_SAFE_SELECT = {
   id: true,
@@ -21,6 +20,12 @@ const USER_SAFE_SELECT = {
 @Injectable()
 export class UserRepository {
   constructor(private readonly prisma: PrismaService) {}
+
+  @Logged()
+  async exists(id: string): Promise<boolean> {
+    const row = await this.prisma.user.findUnique({ where: { id }, select: { id: true } });
+    return row !== null;
+  }
 
   @Logged()
   async create(data: UserInput & { password: string }): Promise<User> {

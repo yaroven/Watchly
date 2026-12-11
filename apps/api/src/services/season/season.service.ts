@@ -1,7 +1,7 @@
 import { Locale, TranslationLocale } from "@common/locale.const";
 import { Filter, Sorting } from "@common/pagination/pagination.types";
 import { NameDescriptionTranslation, TranslationView } from "@common/translation.types";
-import { settleAll } from "@common/utils/settle-all-or-throw.util";
+import { settleAll } from "@common/utils/settle-all.util";
 import { Logged } from "@decorators/logged.decorator";
 import { Season } from "@models/season.model";
 import { Injectable, NotFoundException } from "@nestjs/common";
@@ -19,6 +19,11 @@ export class SeasonService {
     private readonly imageService: ImageService,
     private readonly videoService: VideoService,
   ) {}
+
+  @Logged()
+  async exists(id: string): Promise<boolean> {
+    return this.seasons.exists(id);
+  }
 
   @Logged()
   async findMissing(ids: string[] | undefined): Promise<string[]> {

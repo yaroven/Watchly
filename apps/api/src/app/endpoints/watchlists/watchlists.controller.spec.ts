@@ -1,9 +1,10 @@
 import { JwtAuthGuard } from "@guards/jwt-auth.guard";
 import { ExecutionContext, INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
-import { PrismaService } from "@services/prisma/prisma.service";
+import { TitleService } from "@services/title/title.service";
 import { TitleExistsPipe } from "@services/title/utils/title-exists.pipe";
 import request from "supertest";
+import { existsFrom } from "../../../testing/exists-from";
 import { WatchlistsController } from "./watchlists.controller";
 import { WatchlistsService } from "./watchlists.service";
 
@@ -27,8 +28,8 @@ describe("WatchlistsController (viewer propagation)", () => {
         TitleExistsPipe,
         { provide: WatchlistsService, useValue: watchlistsService },
         {
-          provide: PrismaService,
-          useValue: { title: { findUnique: jest.fn().mockResolvedValue({ id: TITLE_ID }) } },
+          provide: TitleService,
+          useValue: existsFrom({ findUnique: jest.fn().mockResolvedValue({ id: TITLE_ID }) }),
         },
       ],
     })

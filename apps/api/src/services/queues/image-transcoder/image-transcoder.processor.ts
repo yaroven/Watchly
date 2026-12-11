@@ -4,16 +4,17 @@ import { Processor, WorkerHost } from "@nestjs/bullmq";
 import { ImageService } from "@services/image/image.service";
 import { imageProfile } from "@services/image/utils/image-target.const";
 import BucketType from "@services/s3/enums/bucket-type.enum";
+import { RawKey } from "@services/s3/raw-key";
 import { S3Service } from "@services/s3/s3.service";
 import { Job } from "bullmq";
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import path from "node:path";
 import { Histogram } from "prom-client";
-import streamToFile from "../utils/stream-to-file.util";
 import withWorkDir from "../utils/work-dir.util";
 import { IMAGE_TRANSCODE_QUEUE_NAME, TranscodeImageJob } from "./image-transcode-queue.options";
 import { ImageTranscoderService } from "./image-transcoder.service";
+import streamToFile from "./utils/stream-to-file.util";
 
 const duration = new Histogram({
   name: "image_transcode_duration_seconds",
@@ -56,6 +57,9 @@ export class ImageTranscoderProcessor extends WorkerHost {
     let uploadedKey: string | undefined;
 
     try {
+      const version = RawKey.parse(rawKey)?.name;
+      if (!version) throw new Error(`Raw key ${rawKey} names no upload to version the image by`);
+
       const originalPath = path.join(workDir, "original");
       const convertedPath = path.join(workDir, `converted.${profile.format}`);
 
@@ -64,7 +68,7 @@ export class ImageTranscoderProcessor extends WorkerHost {
       await this.transcoder.assertDecodable(originalPath);
       await this.transcoder.convert(originalPath, convertedPath, profile);
 
-      const key = this.images.buildProcessedKey(kind, ownerId, path.basename(rawKey));
+      const key = this.images.buildProcessedKey(kind, ownerId, version);
       await this.s3Service.uploadStream(
         BucketType.PROCESSED,
         key,

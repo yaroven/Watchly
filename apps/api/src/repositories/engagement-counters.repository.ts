@@ -1,19 +1,15 @@
 import { Logged } from "@decorators/logged.decorator";
+import { EngagementCounters, EngagementCounts } from "@models/engagement-counters.model";
 import { Injectable } from "@nestjs/common";
 import { Prisma, ReactionType } from "@prisma/client";
-import {
-  CountersSubject,
-  EngagementCounts,
-  ReactionCounter,
-} from "@services/engagement/engagement.types";
-import {
-  counterOf,
-  countsOf,
-  REACTION_COUNTERS,
-  zeroCounters,
-} from "@services/engagement/utils/engagement-counts.util";
 import { PrismaService } from "@services/prisma/prisma.service";
 import { ReactionArc } from "@services/reaction/enums/reaction-arc.enum";
+import { ReactionCounts, ReactionTarget } from "@services/reaction/reaction.types";
+import {
+  counterOf,
+  REACTION_COUNTERS,
+  zeroCounters,
+} from "@services/reaction/utils/reaction-counter.util";
 import { arcKey } from "@services/reaction/utils/reaction-target.util";
 import reactionQuery from "./queries/reaction.query";
 
@@ -25,9 +21,9 @@ export class EngagementCountersRepository {
 
   @Logged()
   async recomputeReactions(
-    subject: CountersSubject,
+    subject: ReactionTarget,
     client: CountersClient = this.prisma,
-  ): Promise<EngagementCounts> {
+  ): Promise<EngagementCounters> {
     const grouped = await client.reaction.groupBy({
       by: ["type"],
       where: subject,
@@ -45,9 +41,9 @@ export class EngagementCountersRepository {
 
   @Logged()
   async recomputeComments(
-    subject: CountersSubject,
+    subject: ReactionTarget,
     client: CountersClient = this.prisma,
-  ): Promise<EngagementCounts> {
+  ): Promise<EngagementCounters> {
     const where: Prisma.CommentWhereInput =
       "titleId" in subject ? { titleId: subject.titleId } : { parentId: subject.commentId };
 
@@ -58,26 +54,26 @@ export class EngagementCountersRepository {
 
   @Logged()
   async countsForOne(
-    subject: CountersSubject,
+    subject: ReactionTarget,
     client: CountersClient = this.prisma,
-  ): Promise<EngagementCounts> {
+  ): Promise<EngagementCounters> {
     const row = await client.engagementCounters.findUnique({ where: subject });
-    return countsOf(row);
+    return new EngagementCounters(row);
   }
 
   @Logged()
   private async write(
-    subject: CountersSubject,
+    subject: ReactionTarget,
     counts: Partial<EngagementCounts>,
     client: CountersClient = this.prisma,
-  ): Promise<EngagementCounts> {
+  ): Promise<EngagementCounters> {
     const row = await client.engagementCounters.upsert({
       where: subject,
       create: { ...subject, ...counts },
       update: counts,
     });
 
-    return countsOf(row);
+    return new EngagementCounters(row);
   }
 
   @Logged({ completedLevel: "debug" })
@@ -111,7 +107,7 @@ export class EngagementCountersRepository {
   async findStoredReactionCounts(
     arc: ReactionArc,
     subjectIds: string[],
-  ): Promise<({ subjectId: string } & Record<ReactionCounter, number>)[]> {
+  ): Promise<({ subjectId: string } & ReactionCounts)[]> {
     const key = arcKey(arc);
     const rows = await this.prisma.engagementCounters.findMany({
       where: { [key]: { in: subjectIds } },
@@ -123,7 +119,7 @@ export class EngagementCountersRepository {
 
       const counts = Object.fromEntries(
         REACTION_COUNTERS.map((counter) => [counter, row[counter]]),
-      ) as Record<ReactionCounter, number>;
+      ) as ReactionCounts;
       return [{ subjectId, ...counts }];
     });
   }

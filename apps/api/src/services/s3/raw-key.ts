@@ -1,3 +1,4 @@
+import { VideoType } from "../queues/video-transcoder/enums/video-type.enum";
 import { RawObjectKind } from "./enums/raw-object-kind.enum";
 
 export interface RawObjectKey {
@@ -7,6 +8,11 @@ export interface RawObjectKey {
 }
 
 const KINDS = new Set<string>(Object.values(RawObjectKind));
+
+const VIDEO_KINDS: Record<VideoType, RawObjectKind> = {
+  [VideoType.MOVIE]: RawObjectKind.TITLE_VIDEO,
+  [VideoType.EPISODE]: RawObjectKind.EPISODE_VIDEO,
+};
 
 export class RawKey {
   private constructor(
@@ -21,6 +27,10 @@ export class RawKey {
     }
 
     return new RawKey(kind, ownerId, name || undefined);
+  }
+
+  static ofVideo(ownerId: string, type: VideoType): RawKey {
+    return RawKey.of({ kind: VIDEO_KINDS[type], ownerId });
   }
 
   static parse(key: string): RawKey | null {

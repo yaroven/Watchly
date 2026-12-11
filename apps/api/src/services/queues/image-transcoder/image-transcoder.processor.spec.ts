@@ -87,6 +87,30 @@ describe("ImageTranscoderProcessor", () => {
     expect(result).toEqual({ key: `avatars/${ownerId}/one.webp` });
   });
 
+  it("should version the image by the upload name the raw key carries, nested or not", async () => {
+    const nested = `user-avatar/${ownerId}/batch/two`;
+
+    await processor.process(
+      job({ data: { kind: ImageKind.USER_AVATAR, ownerId, rawKey: nested } }),
+    );
+
+    expect(images.buildProcessedKey).toHaveBeenCalledWith(
+      ImageKind.USER_AVATAR,
+      ownerId,
+      "batch/two",
+    );
+  });
+
+  it("should refuse a raw key that names no upload, uploading nothing", async () => {
+    await expect(
+      processor.process(
+        job({ data: { kind: ImageKind.USER_AVATAR, ownerId, rawKey: `user-avatar/${ownerId}` } }),
+      ),
+    ).rejects.toThrow("names no upload");
+    expect(s3Mock.uploadStream).not.toHaveBeenCalled();
+    expect(images.buildProcessedKey).not.toHaveBeenCalled();
+  });
+
   it("should delete the original once it has been processed", async () => {
     await processor.process(job());
 

@@ -1,10 +1,8 @@
 import { Logged } from "@decorators/logged.decorator";
+import { EngagementCounters } from "@models/engagement-counters.model";
 import { Injectable } from "@nestjs/common";
-import { EngagementCounts } from "@services/engagement/engagement.types";
-import { countsOf } from "@services/engagement/utils/engagement-counts.util";
 import { PrismaService } from "@services/prisma/prisma.service";
-import { ReactionTarget } from "@services/reaction/reaction.types";
-import { Vote } from "@services/reaction/utils/vote.util";
+import { ReactionTarget, Vote } from "@services/reaction/reaction.types";
 import reactionQuery from "./queries/reaction.query";
 
 @Injectable()
@@ -12,9 +10,9 @@ export class ReactionRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   @Logged()
-  async findSubjectCounts(target: ReactionTarget): Promise<EngagementCounts | null> {
+  async findSubjectCounts(target: ReactionTarget): Promise<EngagementCounters | null> {
     const subject = await reactionQuery.subjectWithCounters(this.prisma, target);
-    return subject ? countsOf(subject.counters) : null;
+    return subject ? new EngagementCounters(subject.counters) : null;
   }
 
   @Logged()

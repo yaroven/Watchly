@@ -1,9 +1,20 @@
-import { Locale } from "@common/locale.const";
+import { isTranslationLocale, Locale } from "@common/locale.const";
 import { ContentLocaleView, localize } from "@common/utils/localize.util";
-import { Artist as PrismaArtist, CastCredit as PrismaCastCredit } from "@prisma/client";
+import { Prisma, Artist as PrismaArtist, CastCredit as PrismaCastCredit } from "@prisma/client";
 import type { CharacterTranslations } from "@services/title-cast/title-cast.types";
-import { readCharacterTranslations } from "@services/title-cast/utils/character-translations.util";
 import { Artist } from "./artist.model";
+
+const readCharacterTranslations = (value: Prisma.JsonValue | null): CharacterTranslations => {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+
+  const translations: CharacterTranslations = {};
+  for (const [locale, name] of Object.entries(value)) {
+    if (isTranslationLocale(locale) && typeof name === "string" && name.length > 0) {
+      translations[locale] = name;
+    }
+  }
+  return translations;
+};
 
 export class CastCredit {
   readonly id: string;

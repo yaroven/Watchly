@@ -22,11 +22,13 @@ import { PrismaModule } from "@services/prisma/prisma.module";
 import { IMAGE_TRANSCODE_QUEUE_OPTIONS } from "@services/queues/image-transcoder/image-transcode-queue.options";
 import { ImageTranscoderProcessor } from "@services/queues/image-transcoder/image-transcoder.processor";
 import { ImageTranscoderService } from "@services/queues/image-transcoder/image-transcoder.service";
-import { ReactionDriftModule } from "@services/queues/reaction-flush/reaction-drift.module";
-import { ReactionFlushModule } from "@services/queues/reaction-flush/reaction-flush.module";
-import { ReactionFlushProcessor } from "@services/queues/reaction-flush/reaction-flush.processor";
-import { ReactionReconcileSchedule } from "@services/queues/reaction-flush/reaction-reconcile-schedule.service";
-import { ReactionReconciler } from "@services/queues/reaction-flush/reaction-reconciler.service";
+import { ReactionDriftModule } from "@services/queues/reaction-recount/reaction-drift.module";
+import { ReactionReconcileSchedule } from "@services/queues/reaction-recount/reaction-reconcile-schedule.service";
+import { ReactionReconciler } from "@services/queues/reaction-recount/reaction-reconciler.service";
+import { ReactionRecountModule } from "@services/queues/reaction-recount/reaction-recount.module";
+import { ReactionRecountProcessor } from "@services/queues/reaction-recount/reaction-recount.processor";
+import { S3CleanupProcessor } from "@services/queues/s3-cleanup/s3-cleanup-processor";
+import { S3CleanupModule } from "@services/queues/s3-cleanup/s3-cleanup.module";
 import { HlsTranscoder } from "@services/queues/video-transcoder/hls-transcoder.service";
 import { VIDEO_TRANSCODE_QUEUE_OPTIONS } from "@services/queues/video-transcoder/video-transcode-queue.options";
 import { VideoTranscodeScheduler } from "@services/queues/video-transcoder/video-transcode-scheduler.service";
@@ -54,7 +56,8 @@ import { LoggerModule } from "nestjs-pino";
     BullModule.registerQueue(VIDEO_TRANSCODE_QUEUE_OPTIONS, IMAGE_TRANSCODE_QUEUE_OPTIONS),
     S3Module,
     PrismaModule,
-    ReactionFlushModule,
+    ReactionRecountModule,
+    S3CleanupModule,
     ReactionDriftModule,
     RedisModule,
     EngagementModule,
@@ -65,7 +68,7 @@ import { LoggerModule } from "nestjs-pino";
   ],
   providers: [
     LogRootService,
-    ReactionFlushProcessor,
+    ReactionRecountProcessor,
     ReactionReconciler,
     ReactionReconcileSchedule,
 
@@ -76,6 +79,7 @@ import { LoggerModule } from "nestjs-pino";
     VideoTranscoderProcessor,
     ImageTranscoderService,
     ImageTranscoderProcessor,
+    S3CleanupProcessor,
   ],
 })
 export class WorkerModule {}

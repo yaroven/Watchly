@@ -1,10 +1,6 @@
 import { BASE_LOCALE, Locale, TranslationLocale } from "@common/locale.const";
-import { paginate } from "@common/pagination/paginate.util";
 import { Filter, PageQuery, Sorting } from "@common/pagination/pagination.types";
-import { buildOrderBy, buildWhere } from "@common/pagination/prisma-query.util";
 import { NameTranslation, TranslationView } from "@common/translation.types";
-import findMissingIds from "@common/utils/find-missing-ids.util";
-import { translationsInclude } from "@common/utils/localize.util";
 import { isPrismaError } from "@common/utils/prisma-error.util";
 import { Logged } from "@decorators/logged.decorator";
 import { Genre } from "@models/genre.model";
@@ -12,10 +8,19 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import { GenreInput, GenreWithTranslations } from "@services/genre/genre.types";
 import { PrismaService } from "@services/prisma/prisma.service";
+import findMissingIds from "./queries/find-missing-ids.query";
+import { buildOrderBy, buildWhere, paginate } from "./queries/pagination.query";
+import { translationsInclude } from "./queries/translations.query";
 
 @Injectable()
 export class GenreRepository {
   constructor(private readonly prisma: PrismaService) {}
+
+  @Logged()
+  async exists(id: string): Promise<boolean> {
+    const row = await this.prisma.genre.findUnique({ where: { id }, select: { id: true } });
+    return row !== null;
+  }
 
   @Logged()
   async findMissing(ids: string[] | undefined): Promise<string[]> {

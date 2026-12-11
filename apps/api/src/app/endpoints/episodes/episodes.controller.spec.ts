@@ -3,7 +3,6 @@ import { NotFoundException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
 import { EpisodeService } from "@services/episode/episode.service";
 import { EpisodeExistsPipe } from "@services/episode/utils/episode-exists.pipe";
-import { PrismaService } from "@services/prisma/prisma.service";
 import { VideoType } from "@services/queues/video-transcoder/enums/video-type.enum";
 import { VideoTranscodeScheduler } from "@services/queues/video-transcoder/video-transcode-scheduler.service";
 import { VideoService } from "@services/video/video.service";
@@ -20,7 +19,6 @@ describe("EpisodeController", () => {
       controllers: [EpisodesController],
       providers: [
         EpisodeExistsPipe,
-        { provide: PrismaService, useValue: {} },
         {
           provide: EpisodeService,
           useValue: {
