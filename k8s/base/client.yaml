@@ -27,7 +27,7 @@ spec:
     spec:
       containers:
       - name: client
-        image: docker.io/razanka/watchly-client
+        image: ghcr.io/yaroven/watchly-client
         ports:
         - containerPort: 4000
         envFrom:

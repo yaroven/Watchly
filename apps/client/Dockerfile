@@ -29,7 +29,8 @@ ENV NEXT_PUBLIC_BACKEND_API_URL=$NEXT_PUBLIC_BACKEND_API_URL \
     NEXT_PUBLIC_S3_PUBLIC_BASE_URL=$NEXT_PUBLIC_S3_PUBLIC_BASE_URL
 
 COPY . .
-RUN pnpm --filter client build
+RUN pnpm --filter client build \
+ && rm -rf apps/client/.next/standalone/node_modules/.pnpm/typescript@*
 
 FROM node:22-alpine AS runner
 WORKDIR /app

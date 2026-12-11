@@ -36,32 +36,28 @@ RUN pnpm deploy --filter api --prod --legacy /prod
 RUN cd /prod && /app/apps/api/node_modules/.bin/prisma generate
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# /prod now forks into two flavours. Both start from `builder`, so the work
-# above happens once and neither copies the tree.
-# ─────────────────────────────────────────────────────────────────────────────
 FROM builder AS runtime-tree
-RUN rm -rf /prod/node_modules/.pnpm/prisma@* \
-           /prod/node_modules/.pnpm/typescript@* \
-           /prod/node_modules/.pnpm/@prisma+studio-core@* \
-           /prod/node_modules/.pnpm/@electric-sql+pglite@* \
-           /prod/node_modules/.pnpm/effect@* \
-           /prod/node_modules/prisma \
-           /prod/node_modules/typescript
+RUN node apps/api/scripts/copy-package-closure.cjs /prod/node_modules /runtime/node_modules \
+      $(node -p "Object.keys(require('/prod/package.json').dependencies).filter((name) => name !== 'prisma').join(' ')") \
+      --without prisma --without typescript \
+ && rm -f /runtime/node_modules/.pnpm/@prisma+client@*/node_modules/@prisma/client/runtime/query_compiler_* \
+ && find /runtime/node_modules -name "*.map" -delete \
+ && cp -r /prod/dist /runtime/ \
+ && mkdir /runtime/scripts \
+ && cp apps/api/scripts/check-module-graph.cjs /runtime/scripts/ \
+ && cd /runtime \
+ && node scripts/check-module-graph.cjs \
+ && rm -rf /runtime/scripts
 
 FROM builder AS migrate-tree
-RUN D=$(ls -d /app/node_modules/.pnpm/prisma@* | head -1) \
- && cp -a "$D" /prod/node_modules/.pnpm/ \
- && cd /prod/node_modules \
- && ln -s ".pnpm/$(basename "$D")/node_modules/prisma" prisma
+RUN node apps/api/scripts/copy-package-closure.cjs /prod/node_modules /migrate/node_modules prisma dotenv \
+      --without typescript --without react --without react-dom \
+ && cp -r /prod/prisma /prod/prisma.config.ts /migrate/
 
 FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
-COPY --from=runtime-tree --chown=node:node /prod/node_modules ./node_modules
-COPY --from=runtime-tree --chown=node:node /prod/dist ./dist
-COPY --from=runtime-tree --chown=node:node /prod/prisma ./prisma
-COPY --from=runtime-tree --chown=node:node /prod/prisma.config.ts ./prisma.config.ts
+COPY --from=runtime-tree --chown=node:node /runtime ./
 USER node
 
 EXPOSE 3000
@@ -83,7 +79,7 @@ CMD ["node", "dist/src/worker/worker-main"]
 FROM node:22-alpine AS migrator
 WORKDIR /app
 ENV NODE_ENV=production
-COPY --from=migrate-tree --chown=node:node /prod ./
+COPY --from=migrate-tree --chown=node:node /migrate ./
 USER node
 
-CMD ["node_modules/.bin/prisma", "migrate", "deploy"]
+CMD ["node", "node_modules/prisma/build/index.js", "migrate", "deploy"]

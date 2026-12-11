@@ -234,6 +234,14 @@ find out. The api injects `VideoTranscodeScheduler`
 `VideoModule`
 rather than in `VideoTranscoderModule`, which carries nothing but the queue and its producer.
 
+**The production images carry only what runs.** `pnpm deploy --prod` brings the Prisma CLI along, because
+`@prisma/client` declares it as a peer, and the CLI pulls Studio, React, pglite and TypeScript with it. So the
+`runtime-tree` stage does not copy `/prod/node_modules`: `scripts/copy-package-closure.cjs` copies the store entries
+reachable from the api's `dependencies` (peers included) without `prisma` and `typescript`, the `@prisma/client`
+query compilers for other databases are deleted, and `check:graph` runs against the result inside the build, so a
+package the closure missed fails the image rather than the pod. The migrator gets the closure of `prisma` and
+`dotenv` alone. A package that is `require`d only after boot is the one thing that check cannot see.
+
 `fluent-ffmpeg` is imported in exactly one file, `services/ffmpeg/ffmpeg.runner.ts`, and none of its types leave it:
 `HlsTranscoder` and `ImageTranscoderService` describe a command as an `FfmpegJob` and read files through `probe`'s own
 `MediaInfo`. The package is deprecated upstream, so replacing it means rewriting `FfmpegRunner`
