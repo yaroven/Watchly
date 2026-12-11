@@ -1,5 +1,7 @@
+import { IsIsoDate } from "@decorators/iso-date.decorator";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { AgeRating, TitleType } from "@prisma/client";
+import { TitleInput } from "@services/title/title.types";
 import {
   IsArray,
   IsBoolean,
@@ -11,8 +13,6 @@ import {
   MaxLength,
   Min,
 } from "class-validator";
-import { IsIsoDate } from "../../../../../common/utils/iso-date.decorator";
-import { TitleInput } from "../../../../../services/title/title.types";
 
 export class CreateTitleDto implements TitleInput {
   @ApiProperty({ maxLength: 255 })
@@ -38,7 +38,11 @@ export class CreateTitleDto implements TitleInput {
   @MaxLength(100)
   country: string;
 
-  @ApiProperty({ description: "ISO 8601 date", type: String, format: "date-time" })
+  @ApiProperty({
+    description: "ISO 8601 date (2026-01-01), or a date-time with an offset (2026-01-01T10:00:00Z)",
+    type: String,
+    example: "2026-01-01",
+  })
   @IsIsoDate()
   releaseDate: Date;
 

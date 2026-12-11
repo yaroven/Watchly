@@ -1,13 +1,11 @@
-import { ReactionType } from "@prisma/client";
-import { EngagementCounts } from "../engagement/engagement-counters.service";
-import { ReactionTarget } from "./utils/reaction-target.const";
-import { Vote } from "./utils/vote.util";
+import { Prisma, ReactionType } from "@prisma/client";
 
-export type ReactionResult = EngagementCounts & { myReaction: Vote };
+export type ArcForeignKey = Extract<Prisma.ReactionScalarFieldEnum, "titleId" | "commentId">;
 
-export interface Reactions {
-  setVote(target: ReactionTarget, userId: string, type: ReactionType): Promise<ReactionResult>;
-  clearVote(target: ReactionTarget, userId: string): Promise<ReactionResult>;
-}
+export type ReactionTarget = { titleId: string } | { commentId: string };
 
-export const REACTIONS = Symbol("REACTIONS");
+export type Vote = ReactionType | null;
+
+export type ReactionCounter = "likes" | "dislikes";
+
+export type ReactionCounts = Record<ReactionCounter, number>;

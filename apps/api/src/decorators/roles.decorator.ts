@@ -1,8 +1,8 @@
+import { JwtAuthGuard } from "@guards/jwt-auth.guard";
+import { RolesGuard } from "@guards/roles.guard";
 import { applyDecorators, UseGuards } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { Role } from "@prisma/client";
-import { JwtAuthGuard } from "../guards/jwt-auth.guard";
-import { RolesGuard } from "../guards/roles.guard";
 
 export const ROLES_KEY = Reflector.createDecorator<Role[]>();
 

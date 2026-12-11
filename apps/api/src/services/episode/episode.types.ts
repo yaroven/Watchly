@@ -1,5 +1,9 @@
-import { Episode, EpisodeTranslation, TranscodingStatus } from "@prisma/client";
-import { ContentLocaleView } from "../../common/utils/localize.util";
+import {
+  EpisodeTranslation,
+  Episode as PrismaEpisode,
+  Title as PrismaTitle,
+  Season,
+} from "@prisma/client";
 
 export interface EpisodeInput {
   number: number;
@@ -10,16 +14,6 @@ export interface EpisodeInput {
 
 export type EpisodeUpdate = Omit<EpisodeInput, "seasonId">;
 
-export interface EpisodeView {
-  id: string;
-  createdAt: Date;
-  updatedAt: Date;
-  number: number;
-  name: string;
-  description: string;
-  seasonId: string;
-  transcodingStatus: TranscodingStatus;
-  content: ContentLocaleView;
-}
+export type EpisodeWithTranslations = PrismaEpisode & { translations?: EpisodeTranslation[] };
 
-export type EpisodeWithTranslations = Episode & { translations?: EpisodeTranslation[] };
+export type EpisodeWithPath = PrismaEpisode & { season: Season & { title: PrismaTitle } };

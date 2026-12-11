@@ -1,20 +1,16 @@
+import type { Title } from "@models/title.model";
 import {
   AgeRating,
+  EngagementCounters,
   ExternalRatings,
-  Title,
+  Title as PrismaTitle,
+  ReactionType,
+  TitleEngagement,
   TitleTranslation,
   TitleType,
-  TranscodingStatus,
 } from "@prisma/client";
-import { ContentLocaleView } from "../../common/utils/localize.util";
-import { ExternalRatingView } from "../external-ratings/external-ratings.types";
-import { GenreView, GenreWithTranslations } from "../genre/genre.types";
-import {
-  CardViewerTitleEngagementView,
-  StoredViewerTitleEngagementView,
-  TitleEngagementView,
-  ViewerTitleEngagementView,
-} from "./title-engagement.types";
+import { GenreWithTranslations } from "../genre/genre.types";
+import { CardViewerTitleEngagementView } from "./title-engagement.types";
 
 export interface TitleInput {
   name: string;
@@ -32,36 +28,31 @@ export interface TitleInput {
   genreIds?: string[];
 }
 
-export type TitleWithCatalogueRelations = Title & {
+export type TitleWithCatalogueRelations = PrismaTitle & {
   genres: GenreWithTranslations[];
   externalRatings?: ExternalRatings[];
   translations?: TitleTranslation[];
 };
 
-export interface TitleView<V = ViewerTitleEngagementView> {
+export type CardTitleView = Title<CardViewerTitleEngagementView>;
+
+export interface TitleAssets {
   id: string;
-  createdAt: Date;
-  updatedAt: Date;
-  name: string;
-  description: string;
-  type: TitleType;
-  posterUrl: string | null;
-  ageRating: AgeRating;
-  country: string;
-  releaseDate: Date;
-  language: string;
-  trailerUrl: string;
-  runtime: number;
-  network: string;
-  director: string;
-  closedCaption: boolean;
-  genres: GenreView[];
-  transcodingStatus: TranscodingStatus;
-  engagement: TitleEngagementView<V>;
-  externalRatings: ExternalRatingView[];
-  content: ContentLocaleView;
+  posterKey: string | null;
+  seasons: { id: string; posterKey: string | null; episodes: { id: string }[] }[];
 }
 
-export type StoredTitleView = TitleView<StoredViewerTitleEngagementView>;
+export type EngagementRelations = {
+  engagement: TitleEngagement | null;
+  counters: EngagementCounters | null;
+  ratings?: { score: number }[];
+  reactions?: { type: ReactionType }[];
+  watchlistEntries?: { id: string }[];
+};
 
-export type CardTitleView = TitleView<CardViewerTitleEngagementView>;
+export type TitleWithEngagement = PrismaTitle &
+  EngagementRelations & {
+    genres: GenreWithTranslations[];
+    externalRatings: ExternalRatings[];
+    translations?: TitleTranslation[];
+  };

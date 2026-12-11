@@ -1,15 +1,12 @@
+import { PaginatedQueryDto } from "@app/dto/paginated-query.dto";
 import { ApiPropertyOptional } from "@nestjs/swagger";
-import { IsIn, IsOptional } from "class-validator";
-import { CommentPageQuery } from "../../../../../services/comment/comment.types";
-import {
-  COMMENT_SORT_MODES,
-  CommentSortMode,
-} from "../../../../../services/comment/utils/comment-sort.const";
-import { PaginatedQueryDto } from "../../../../dto/paginated-query.dto";
+import { CommentPageQuery } from "@services/comment/comment.types";
+import { CommentSortMode } from "@services/comment/enums/comment-sort-mode.enum";
+import { IsEnum, IsOptional } from "class-validator";
 
 export class GetCommentsDto extends PaginatedQueryDto implements CommentPageQuery {
-  @ApiPropertyOptional({ enum: COMMENT_SORT_MODES, default: "newest" })
+  @ApiPropertyOptional({ enum: CommentSortMode, default: CommentSortMode.NEWEST })
   @IsOptional()
-  @IsIn(COMMENT_SORT_MODES)
+  @IsEnum(CommentSortMode)
   sort?: CommentSortMode;
 }

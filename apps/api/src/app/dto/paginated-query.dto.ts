@@ -1,7 +1,7 @@
+import { PageQuery } from "@common/pagination/pagination.types";
 import { ApiPropertyOptional } from "@nestjs/swagger";
 import { Transform } from "class-transformer";
 import { IsInt, IsOptional, Max, Min } from "class-validator";
-import { PageQuery } from "../../common/pagination/pagination.types";
 
 export class PaginatedQueryDto implements PageQuery {
   @ApiPropertyOptional({ minimum: 1, default: 1 })

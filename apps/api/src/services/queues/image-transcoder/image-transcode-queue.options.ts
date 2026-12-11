@@ -1,5 +1,5 @@
 import { RegisterQueueOptions } from "@nestjs/bullmq";
-import { ImageKind } from "../../image/enums/image-kind.enum";
+import { ImageKind } from "@services/image/enums/image-kind.enum";
 import { DEFAULT_JOB_OPTIONS } from "../utils/job-queue.const";
 
 export const IMAGE_TRANSCODE_QUEUE_NAME = "image-transcode";

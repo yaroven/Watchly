@@ -1,4 +1,4 @@
 {
   "extends": "./tsconfig.json",
-  "include": ["src/**/*.spec.ts", "src/jest.setup.ts", "src/jest.d.ts", "src"]
+  "include": ["src/**/*.spec.ts", "src/testing/jest.setup.ts", "src/testing/jest.d.ts", "src"]
 }

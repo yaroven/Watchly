@@ -1,40 +1,42 @@
-import { BullModule } from "@nestjs/bullmq";
-import { Module } from "@nestjs/common";
-import { ConfigModule, ConfigService } from "@nestjs/config";
-import { ScheduleModule } from "@nestjs/schedule";
-import { LoggerModule } from "nestjs-pino";
+import { LogRootService } from "@common/logging/log-root.service";
 import loggerConfig, {
   buildLoggerParams,
   LoggerConfig,
   LoggerConfigName,
-} from "../config/logger.config";
+} from "@config/logger.config";
 import redisConfig, {
   RedisConfig,
   RedisConfigName,
   redisConnectionOptions,
-} from "../config/redis.config";
-import s3Config from "../config/s3.config";
-import { EngagementModule } from "../services/engagement/engagement.module";
-import { FfmpegModule } from "../services/ffmpeg/ffmpeg.module";
-import { ImageModule } from "../services/image/image.module";
-import { LogRootService } from "../services/logging/log-root.service";
-import { PrismaModule } from "../services/prisma/prisma.module";
-import { IMAGE_TRANSCODE_QUEUE_OPTIONS } from "../services/queues/image-transcoder/image-transcode-queue.options";
-import { ImageTranscoderProcessor } from "../services/queues/image-transcoder/image-transcoder.processor";
-import { ImageTranscoderService } from "../services/queues/image-transcoder/image-transcoder.service";
-import { ReactionDriftModule } from "../services/queues/reaction-flush/reaction-drift.module";
-import { ReactionFlushModule } from "../services/queues/reaction-flush/reaction-flush.module";
-import { ReactionFlushProcessor } from "../services/queues/reaction-flush/reaction-flush.processor";
-import { ReactionReconcileSchedule } from "../services/queues/reaction-flush/reaction-reconcile-schedule.service";
-import { ReactionReconciler } from "../services/queues/reaction-flush/reaction-reconciler.service";
-import { HlsTranscoder } from "../services/queues/video-transcoder/hls-transcoder.service";
-import { VIDEO_TRANSCODE_QUEUE_OPTIONS } from "../services/queues/video-transcoder/video-transcode-queue.options";
-import { VideoTranscodeStateService } from "../services/queues/video-transcoder/video-transcode-state.service";
-import { VideoTranscoderProcessor } from "../services/queues/video-transcoder/video-transcoder-processor";
-import { ReactionModule } from "../services/reaction/reaction.module";
-import { RedisModule } from "../services/redis/redis.module";
-import { S3Module } from "../services/s3/s3.module";
-import { VoteCacheModule } from "../services/vote-cache/vote-cache.module";
+} from "@config/redis.config";
+import s3Config from "@config/s3.config";
+import { BullModule } from "@nestjs/bullmq";
+import { Module } from "@nestjs/common";
+import { ConfigModule, ConfigService } from "@nestjs/config";
+import { ScheduleModule } from "@nestjs/schedule";
+import { VideoRepository } from "@repositories/video.repository";
+import { EngagementModule } from "@services/engagement/engagement.module";
+import { FfmpegModule } from "@services/ffmpeg/ffmpeg.module";
+import { ImageModule } from "@services/image/image.module";
+import { PrismaModule } from "@services/prisma/prisma.module";
+import { IMAGE_TRANSCODE_QUEUE_OPTIONS } from "@services/queues/image-transcoder/image-transcode-queue.options";
+import { ImageTranscoderProcessor } from "@services/queues/image-transcoder/image-transcoder.processor";
+import { ImageTranscoderService } from "@services/queues/image-transcoder/image-transcoder.service";
+import { ReactionDriftModule } from "@services/queues/reaction-recount/reaction-drift.module";
+import { ReactionReconcileSchedule } from "@services/queues/reaction-recount/reaction-reconcile-schedule.service";
+import { ReactionReconciler } from "@services/queues/reaction-recount/reaction-reconciler.service";
+import { ReactionRecountModule } from "@services/queues/reaction-recount/reaction-recount.module";
+import { ReactionRecountProcessor } from "@services/queues/reaction-recount/reaction-recount.processor";
+import { S3CleanupModule } from "@services/queues/s3-cleanup/s3-cleanup.module";
+import { S3CleanupProcessor } from "@services/queues/s3-cleanup/s3-cleanup.processor";
+import { HlsTranscoder } from "@services/queues/video-transcoder/hls-transcoder.service";
+import { VIDEO_TRANSCODE_QUEUE_OPTIONS } from "@services/queues/video-transcoder/video-transcode-queue.options";
+import { VideoTranscodeScheduler } from "@services/queues/video-transcoder/video-transcode.scheduler";
+import { VideoTranscoderProcessor } from "@services/queues/video-transcoder/video-transcoder.processor";
+import { RedisModule } from "@services/redis/redis.module";
+import { S3Module } from "@services/s3/s3.module";
+import { VideoService } from "@services/video/video.service";
+import { LoggerModule } from "nestjs-pino";
 
 @Module({
   imports: [
@@ -54,10 +56,9 @@ import { VoteCacheModule } from "../services/vote-cache/vote-cache.module";
     BullModule.registerQueue(VIDEO_TRANSCODE_QUEUE_OPTIONS, IMAGE_TRANSCODE_QUEUE_OPTIONS),
     S3Module,
     PrismaModule,
-    ReactionFlushModule,
+    ReactionRecountModule,
+    S3CleanupModule,
     ReactionDriftModule,
-    ReactionModule,
-    VoteCacheModule,
     RedisModule,
     EngagementModule,
     FfmpegModule,
@@ -67,15 +68,18 @@ import { VoteCacheModule } from "../services/vote-cache/vote-cache.module";
   ],
   providers: [
     LogRootService,
-    ReactionFlushProcessor,
+    ReactionRecountProcessor,
     ReactionReconciler,
     ReactionReconcileSchedule,
 
     HlsTranscoder,
-    VideoTranscodeStateService,
+    VideoTranscodeScheduler,
+    VideoRepository,
+    VideoService,
     VideoTranscoderProcessor,
     ImageTranscoderService,
     ImageTranscoderProcessor,
+    S3CleanupProcessor,
   ],
 })
 export class WorkerModule {}

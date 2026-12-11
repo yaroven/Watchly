@@ -15,14 +15,14 @@ import {
 } from "@aws-sdk/client-s3";
 import { Upload } from "@aws-sdk/lib-storage";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { S3Config, S3ConfigName } from "@config/s3.config";
+import { Logged } from "@decorators/logged.decorator";
 import { Injectable, InternalServerErrorException, OnModuleInit } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import pMap from "p-map";
 import { Readable } from "stream";
-import { S3Config, S3ConfigName } from "../../config/s3.config";
-import { Logged } from "../../decorators/logged.decorator";
 import BucketType from "./enums/bucket-type.enum";
-import { MULTIPART_PART_SIZE, MultipartUploadPart } from "./multipart.constants";
+import { MULTIPART_PART_SIZE, MultipartUploadPart } from "./multipart.const";
 
 @Injectable()
 export class S3Service implements OnModuleInit {

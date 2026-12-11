@@ -1,14 +1,14 @@
 import { Module } from "@nestjs/common";
-import { MediaAssetModule } from "../../../services/media-asset/media-asset.module";
-import { PrismaModule } from "../../../services/prisma/prisma.module";
-import { TitleModule } from "../../../services/title/title.module";
-import { TitleExistsPipe } from "../../../services/title/utils/title-exists.pipe";
-import { VoteCacheModule } from "../../../services/vote-cache/vote-cache.module";
+import { ImageModule } from "@services/image/image.module";
+import { VideoTranscoderModule } from "@services/queues/video-transcoder/video-transcoder.module";
+import { TitleModule } from "@services/title/title.module";
+import { TitleExistsPipe } from "@services/title/utils/title-exists.pipe";
+import { VideoModule } from "@services/video/video.module";
 import { TitlesController } from "./titles.controller";
 import { TitlesService } from "./titles.service";
 
 @Module({
-  imports: [TitleModule, MediaAssetModule, PrismaModule, VoteCacheModule],
+  imports: [TitleModule, VideoModule, VideoTranscoderModule, ImageModule],
   controllers: [TitlesController],
   providers: [TitlesService, TitleExistsPipe],
 })

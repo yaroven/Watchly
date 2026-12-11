@@ -1,7 +1,7 @@
+import type { ArtistResponseView } from "@app/endpoints/artists/artists.service";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { ArtistView } from "../../../../../services/artist/artist.types";
 
-export class ArtistResponseDto implements ArtistView {
+export class ArtistResponseDto implements ArtistResponseView {
   @ApiProperty({ format: "uuid" })
   id: string;
 

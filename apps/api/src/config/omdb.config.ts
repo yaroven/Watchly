@@ -1,5 +1,5 @@
+import { requireInProduction } from "@config/env.util";
 import { registerAs } from "@nestjs/config";
-import { requireInProduction } from "../common/utils/env.util";
 
 export const OmdbConfigName = "omdb";
 

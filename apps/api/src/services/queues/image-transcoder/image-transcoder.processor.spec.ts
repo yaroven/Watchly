@@ -1,11 +1,11 @@
 import { Test, TestingModule } from "@nestjs/testing";
+import { ImageKind } from "@services/image/enums/image-kind.enum";
+import { ImageService } from "@services/image/image.service";
+import BucketType from "@services/s3/enums/bucket-type.enum";
+import { S3Service } from "@services/s3/s3.service";
 import { Job } from "bullmq";
 import { writeFile } from "node:fs/promises";
 import { Readable } from "node:stream";
-import { ImageKind } from "../../image/enums/image-kind.enum";
-import { ImageService } from "../../image/image.service";
-import BucketType from "../../s3/enums/bucket-type.enum";
-import { S3Service } from "../../s3/s3.service";
 import { TranscodeImageJob } from "./image-transcode-queue.options";
 import { ImageTranscoderProcessor } from "./image-transcoder.processor";
 import { ImageTranscoderService } from "./image-transcoder.service";
@@ -85,6 +85,30 @@ describe("ImageTranscoderProcessor", () => {
       `avatars/${ownerId}/one.webp`,
     );
     expect(result).toEqual({ key: `avatars/${ownerId}/one.webp` });
+  });
+
+  it("should version the image by the upload name the raw key carries, nested or not", async () => {
+    const nested = `user-avatar/${ownerId}/batch/two`;
+
+    await processor.process(
+      job({ data: { kind: ImageKind.USER_AVATAR, ownerId, rawKey: nested } }),
+    );
+
+    expect(images.buildProcessedKey).toHaveBeenCalledWith(
+      ImageKind.USER_AVATAR,
+      ownerId,
+      "batch/two",
+    );
+  });
+
+  it("should refuse a raw key that names no upload, uploading nothing", async () => {
+    await expect(
+      processor.process(
+        job({ data: { kind: ImageKind.USER_AVATAR, ownerId, rawKey: `user-avatar/${ownerId}` } }),
+      ),
+    ).rejects.toThrow("names no upload");
+    expect(s3Mock.uploadStream).not.toHaveBeenCalled();
+    expect(images.buildProcessedKey).not.toHaveBeenCalled();
   });
 
   it("should delete the original once it has been processed", async () => {

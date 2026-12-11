@@ -1,12 +1,14 @@
 import { Module } from "@nestjs/common";
-import { PrismaModule } from "../../../services/prisma/prisma.module";
-import { TitleCastModule } from "../../../services/title-cast/title-cast.module";
-import { TitleExistsPipe } from "../../../services/title/utils/title-exists.pipe";
+import { ImageModule } from "@services/image/image.module";
+import { TitleCastModule } from "@services/title-cast/title-cast.module";
+import { TitleModule } from "@services/title/title.module";
+import { TitleExistsPipe } from "@services/title/utils/title-exists.pipe";
+import { TitleCastEndpointService } from "./title-cast-endpoint.service";
 import { TitleCastController } from "./title-cast.controller";
 
 @Module({
-  imports: [TitleCastModule, PrismaModule],
+  imports: [TitleCastModule, ImageModule, TitleModule],
   controllers: [TitleCastController],
-  providers: [TitleExistsPipe],
+  providers: [TitleCastEndpointService, TitleExistsPipe],
 })
 export class TitleCastEndpointModule {}

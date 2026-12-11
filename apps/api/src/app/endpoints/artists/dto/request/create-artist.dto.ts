@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
+import { ArtistInput } from "@services/artist/artist.types";
 import { IsString, MaxLength } from "class-validator";
-import { ArtistInput } from "../../../../../services/artist/artist.types";
 
 export class CreateArtistDto implements ArtistInput {
   @ApiProperty({ maxLength: 255 })

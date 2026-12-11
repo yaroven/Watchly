@@ -1,19 +1,20 @@
+import { JwtConfig, JwtConfigName } from "@config/jwt.config";
+import { Auth } from "@decorators/auth.decorator";
+import { CurrentUserId } from "@decorators/current-user-id.decorator";
 import { Body, Controller, Get, Post, Req, Res, UnauthorizedException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { AuthTokens } from "@services/auth/auth.service";
 import type { Request, Response } from "express";
-import { JwtConfig, JwtConfigName } from "../../../config/jwt.config";
-import { Auth } from "../../../decorators/auth.decorator";
-import { CurrentUserId } from "../../../decorators/current-user-id.decorator";
-import { AuthService, AuthTokens } from "../../../services/auth/auth.service";
 import { UserResponseDto } from "../users/dto/response/user-response.dto";
+import { AuthEndpointService } from "./auth-endpoint.service";
 import { LoginRequestDto } from "./dto/request/login.dto";
 import { RegistrationRequestDto } from "./dto/request/registration.dto";
-import { REFRESH_COOKIE_NAME, setRefreshCookie } from "./refresh-cookie.util";
+import { REFRESH_COOKIE_NAME, setRefreshCookie } from "./utils/refresh-cookie.util";
 
 @Controller("auth")
 export class AuthController {
   constructor(
-    private readonly authService: AuthService,
+    private readonly authService: AuthEndpointService,
     private readonly configService: ConfigService,
   ) {}
 

@@ -1,4 +1,4 @@
-import { Request, RequestHandler } from "express";
+import type { Request, RequestHandler } from "express";
 import { Histogram } from "prom-client";
 
 const duration = new Histogram({

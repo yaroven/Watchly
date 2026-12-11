@@ -1,13 +1,14 @@
+import { JwtAuthGuard } from "@guards/jwt-auth.guard";
+import { OptionalJwtAuthGuard } from "@guards/optional-jwt-auth.guard";
 import { ExecutionContext, INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
+import { VideoTranscodeScheduler } from "@services/queues/video-transcoder/video-transcode.scheduler";
+import { TitleEngagementService } from "@services/title/title-engagement.service";
+import { TitleService } from "@services/title/title.service";
+import { TitleExistsPipe } from "@services/title/utils/title-exists.pipe";
+import { VideoService } from "@services/video/video.service";
 import request from "supertest";
-import { JwtAuthGuard } from "../../../guards/jwt-auth.guard";
-import { OptionalJwtAuthGuard } from "../../../guards/optional-jwt-auth.guard";
-import { MediaAssetService } from "../../../services/media-asset/media-asset.service";
-import { PrismaService } from "../../../services/prisma/prisma.service";
-import { TitleEngagementService } from "../../../services/title/title-engagement.service";
-import { TitleService } from "../../../services/title/title.service";
-import { TitleExistsPipe } from "../../../services/title/utils/title-exists.pipe";
+import { existsFrom } from "../../../testing/exists-from";
 import { TitlesController } from "./titles.controller";
 import { TitlesService } from "./titles.service";
 
@@ -33,17 +34,15 @@ describe("TitlesController (viewer propagation)", () => {
       controllers: [TitlesController],
       providers: [
         TitleExistsPipe,
-        { provide: TitleService, useValue: titleService },
         { provide: TitlesService, useValue: titleService },
         { provide: TitleEngagementService, useValue: titleService },
-        { provide: MediaAssetService, useValue: {} },
+        { provide: VideoService, useValue: {} },
+        { provide: VideoTranscodeScheduler, useValue: {} },
         {
-          provide: PrismaService,
-          useValue: {
-            title: {
-              findUnique: jest.fn(() => Promise.resolve(titleExists ? { id: TITLE_ID } : null)),
-            },
-          },
+          provide: TitleService,
+          useValue: existsFrom({
+            findUnique: jest.fn(() => Promise.resolve(titleExists ? { id: TITLE_ID } : null)),
+          }),
         },
       ],
     })

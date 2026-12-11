@@ -1,6 +1,6 @@
+import { requireInProduction } from "@config/env.util";
 import { registerAs } from "@nestjs/config";
-import { DEV_DEFAULTS } from "../common/dev-defaults.const";
-import { requireInProduction } from "../common/utils/env.util";
+import { DEV_DEFAULTS } from "./dev-defaults.const";
 
 export const JwtConfigName = "jwt";
 

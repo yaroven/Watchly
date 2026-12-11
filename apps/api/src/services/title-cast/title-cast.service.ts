@@ -1,51 +1,38 @@
-import { BadRequestException, Injectable } from "@nestjs/common";
-import { Prisma } from "@prisma/client";
-import { BASE_LOCALE, Locale } from "../../common/locale.const";
-import { Logged } from "../../decorators/logged.decorator";
-import { ImageService } from "../image/image.service";
-import { PrismaService } from "../prisma/prisma.service";
-import { toCastCreditView } from "./title-cast.mapper";
-import { CastCreditInput, CastCreditView } from "./title-cast.types";
-import titleCastQuery from "./utils/title-cast.query";
+import { BASE_LOCALE, Locale } from "@common/i18n/locale.const";
+import assertReferenced from "@common/utils/assert-referenced.util";
+import { Logged } from "@decorators/logged.decorator";
+import { CastCredit } from "@models/cast-credit.model";
+import { Injectable } from "@nestjs/common";
+import { TitleCastRepository } from "@repositories/title-cast.repository";
+import { ArtistService } from "../artist/artist.service";
+import { CastCreditInput } from "./title-cast.types";
+import assertEachArtistOnce from "./utils/assert-each-artist-once.util";
 
 @Injectable()
 export class TitleCastService {
   constructor(
-    private readonly prisma: PrismaService,
-    private readonly imageService: ImageService,
+    private readonly cast: TitleCastRepository,
+    private readonly artistService: ArtistService,
   ) {}
 
   @Logged()
-  async findForTitle(titleId: string, locale: Locale): Promise<CastCreditView[]> {
-    const credits = await this.prisma.castCredit.findMany(titleCastQuery.forTitle(titleId));
-
-    return credits.map((credit) =>
-      toCastCreditView(credit, this.imageService.toPublicUrl(credit.artist.photoKey), locale),
-    );
+  async findForTitle(titleId: string, locale: Locale): Promise<CastCredit[]> {
+    return this.cast.findForTitle(titleId, locale);
   }
 
   @Logged()
-  async replaceForTitle(titleId: string, credits: CastCreditInput[]): Promise<CastCreditView[]> {
-    try {
-      await this.prisma.$transaction([
-        this.prisma.castCredit.deleteMany({ where: { titleId } }),
-        this.prisma.castCredit.createMany({
-          data: credits.map((credit, index) => ({
-            titleId,
-            artistId: credit.artistId,
-            character: credit.character,
-            characterTranslations: credit.characterTranslations ?? Prisma.DbNull,
-            order: credit.order ?? index,
-          })),
-        }),
-      ]);
-    } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003") {
-        throw new BadRequestException("One or more artistId values do not exist");
-      }
-      throw error;
-    }
+  async replaceForTitle(titleId: string, credits: CastCreditInput[]): Promise<CastCredit[]> {
+    assertEachArtistOnce(credits);
+    assertReferenced(
+      await this.artistService.findMissing(credits.map((credit) => credit.artistId)),
+      "Artists",
+    );
 
-    return this.findForTitle(titleId, BASE_LOCALE);
+    await this.cast.replaceForTitle(
+      titleId,
+      credits.map((credit, index) => ({ ...credit, order: credit.order ?? index })),
+    );
+
+    return this.cast.findForTitle(titleId, BASE_LOCALE);
   }
 }

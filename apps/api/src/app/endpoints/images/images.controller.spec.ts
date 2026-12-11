@@ -1,3 +1,5 @@
+import { JwtAuthGuard } from "@guards/jwt-auth.guard";
+import { RolesGuard } from "@guards/roles.guard";
 import {
   BadRequestException,
   ExecutionContext,
@@ -5,16 +7,17 @@ import {
   ValidationPipe,
 } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
+import { ArtistService } from "@services/artist/artist.service";
+import { ArtistExistsPipe } from "@services/artist/utils/artist-exists.pipe";
+import { ImageKind } from "@services/image/enums/image-kind.enum";
+import { ImageService } from "@services/image/image.service";
+import { ImageTranscodeScheduler } from "@services/queues/image-transcoder/image-transcode.scheduler";
+import { SeasonService } from "@services/season/season.service";
+import { SeasonExistsPipe } from "@services/season/utils/season-exists.pipe";
+import { TitleService } from "@services/title/title.service";
+import { TitleExistsPipe } from "@services/title/utils/title-exists.pipe";
 import request from "supertest";
-import { JwtAuthGuard } from "../../../guards/jwt-auth.guard";
-import { RolesGuard } from "../../../guards/roles.guard";
-import { ArtistExistsPipe } from "../../../services/artist/utils/artist-exists.pipe";
-import { ImageKind } from "../../../services/image/enums/image-kind.enum";
-import { ImageService } from "../../../services/image/image.service";
-import { PrismaService } from "../../../services/prisma/prisma.service";
-import { ImageTranscodeScheduler } from "../../../services/queues/image-transcoder/image-transcode-scheduler.service";
-import { SeasonExistsPipe } from "../../../services/season/utils/season-exists.pipe";
-import { TitleExistsPipe } from "../../../services/title/utils/title-exists.pipe";
+import { existsFrom } from "../../../testing/exists-from";
 import {
   ArtistPhotoController,
   SeasonPosterController,
@@ -60,7 +63,9 @@ describe("Image routes", () => {
         ImagesService,
         { provide: ImageService, useValue: images },
         { provide: ImageTranscodeScheduler, useValue: scheduler },
-        { provide: PrismaService, useValue: { title: lookup, season: lookup, artist: lookup } },
+        { provide: TitleService, useValue: existsFrom(lookup) },
+        { provide: SeasonService, useValue: existsFrom(lookup) },
+        { provide: ArtistService, useValue: existsFrom(lookup) },
       ],
     })
       .overrideGuard(JwtAuthGuard)

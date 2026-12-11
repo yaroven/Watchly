@@ -1,114 +1,180 @@
+import { Title } from "@models/title.model";
 import { Test } from "@nestjs/testing";
 import { ReactionType } from "@prisma/client";
-import { MediaAssetService } from "../../../services/media-asset/media-asset.service";
-import { VideoType } from "../../../services/queues/video-transcoder/enums/video-type.enum";
-import { TitleEngagementService } from "../../../services/title/title-engagement.service";
-import { TitleService } from "../../../services/title/title.service";
-import { StoredTitleView } from "../../../services/title/title.types";
-import { VoteStateService } from "../../../services/vote-cache/vote-state.service";
+import { ImageService } from "@services/image/image.service";
+import { VideoType } from "@services/queues/video-transcoder/enums/video-type.enum";
+import { VideoTranscodeScheduler } from "@services/queues/video-transcoder/video-transcode.scheduler";
+import { TitleEngagementService } from "@services/title/title-engagement.service";
+import { TitleService } from "@services/title/title.service";
+import { TitleWithCatalogueRelations } from "@services/title/title.types";
+import { VideoService } from "@services/video/video.service";
 import { TitlesService } from "./titles.service";
 
-const stored = (id: string, storedReaction: ReactionType | null, viewer = true): StoredTitleView =>
-  ({
-    id,
-    engagement: {
-      averageScore: null,
-      ratingCount: 0,
-      likes: 0,
-      dislikes: 0,
-      watchlistCount: 0,
-      commentCount: 0,
-      viewer: viewer ? { score: 7, storedReaction, inWatchlist: true } : null,
-    },
-  }) as StoredTitleView;
+const view = (id: string, reaction: ReactionType | null, posterKey: string | null = null): Title =>
+  new Title(
+    {
+      id,
+      posterKey,
+      genres: [],
+      ratings: [{ score: 7 }],
+      reactions: reaction ? [{ type: reaction }] : [],
+      watchlistEntries: [{ id: "w-1" }],
+    } as unknown as TitleWithCatalogueRelations,
+    "viewer-1",
+    "en",
+  );
 
 describe("TitlesService", () => {
   let service: TitlesService;
-  let titleService: { findAll: jest.Mock; findOne: jest.Mock; update: jest.Mock };
-  let voteState: { forTitles: jest.Mock };
-  let mediaAssets: { startUpload: jest.Mock; getPlaybackUrl: jest.Mock };
+  let titleService: {
+    findAll: jest.Mock;
+    findOne: jest.Mock;
+    update: jest.Mock;
+    delete: jest.Mock;
+  };
+  let images: { toPublicUrl: jest.Mock; deleteStoredImage: jest.Mock };
+  let videos: {
+    startUpload: jest.Mock;
+    getPlaybackUrl: jest.Mock;
+    completeUpload: jest.Mock;
+    locateRaw: jest.Mock;
+    removeTitleVideos: jest.Mock;
+  };
+  let transcodes: { schedule: jest.Mock };
 
   beforeEach(async () => {
-    titleService = { findAll: jest.fn(), findOne: jest.fn(), update: jest.fn() };
-    voteState = { forTitles: jest.fn().mockResolvedValue(new Map()) };
-    mediaAssets = { startUpload: jest.fn(), getPlaybackUrl: jest.fn() };
+    titleService = { findAll: jest.fn(), findOne: jest.fn(), update: jest.fn(), delete: jest.fn() };
+    images = {
+      toPublicUrl: jest.fn((key: string | null) => (key ? `https://cdn.test/${key}` : null)),
+      deleteStoredImage: jest.fn(),
+    };
+    videos = {
+      startUpload: jest.fn(),
+      getPlaybackUrl: jest.fn(),
+      completeUpload: jest.fn().mockResolvedValue("title-video/t-1"),
+      locateRaw: jest.fn().mockReturnValue("title-video/t-1"),
+      removeTitleVideos: jest.fn(),
+    };
+    transcodes = { schedule: jest.fn() };
 
     const moduleRef = await Test.createTestingModule({
       providers: [
         TitlesService,
         { provide: TitleService, useValue: titleService },
-        { provide: VoteStateService, useValue: voteState },
         { provide: TitleEngagementService, useValue: {} },
-        { provide: MediaAssetService, useValue: mediaAssets },
+        { provide: VideoService, useValue: videos },
+        { provide: VideoTranscodeScheduler, useValue: transcodes },
+        { provide: ImageService, useValue: images },
       ],
     }).compile();
 
     service = moduleRef.get(TitlesService);
   });
 
-  it("should hand the cache what Postgres holds, so a miss falls back to it", async () => {
-    titleService.findAll.mockResolvedValue({
-      items: [stored("t-1", ReactionType.LIKE), stored("t-2", null)],
-      totalCount: 2,
-    });
+  it("should forward the viewer to the list read, or every vote renders as unknown", async () => {
+    titleService.findAll.mockResolvedValue({ items: [], totalCount: 0 });
 
     await service.findAll({ page: 1, limit: 10 }, "en", undefined, [], "viewer-1");
 
-    expect(voteState.forTitles).toHaveBeenCalledWith(
-      [
-        { id: "t-1", storedVote: ReactionType.LIKE },
-        { id: "t-2", storedVote: null },
-      ],
+    expect(titleService.findAll).toHaveBeenCalledWith(
+      { page: 1, limit: 10 },
+      "en",
+      undefined,
+      [],
       "viewer-1",
     );
   });
 
-  it("should render the vote the cache settled on, not the stored one", async () => {
-    titleService.findOne.mockResolvedValue(stored("t-1", ReactionType.LIKE));
-    voteState.forTitles.mockResolvedValue(new Map([["t-1", ReactionType.DISLIKE]]));
+  it("should answer the vote Postgres holds, unchanged", async () => {
+    titleService.findOne.mockResolvedValue(view("t-1", ReactionType.DISLIKE));
 
     const result = await service.findOne("t-1", "en", "viewer-1");
 
-    expect(result?.engagement.viewer).toEqual({
-      score: 7,
-      reaction: ReactionType.DISLIKE,
-      inWatchlist: true,
-    });
+    expect(titleService.findOne).toHaveBeenCalledWith("t-1", "en", "viewer-1");
+    expect(result?.engagement.viewer?.reaction).toBe(ReactionType.DISLIKE);
   });
 
-  it("should render a settled withdrawal as no vote", async () => {
-    titleService.update.mockResolvedValue(stored("t-1", ReactionType.LIKE));
-    voteState.forTitles.mockResolvedValue(new Map([["t-1", null]]));
+  it("should forward the viewer from update, so an admin's echo is not blank", async () => {
+    titleService.update.mockResolvedValue(view("t-1", null));
 
-    const result = await service.update("t-1", {} as never, "viewer-1");
+    await service.update("t-1", {} as never, "viewer-1");
 
-    expect(result.engagement.viewer?.reaction).toBeNull();
-  });
-
-  it("should keep an unknown viewer unknown and ask the cache for nobody", async () => {
-    titleService.findOne.mockResolvedValue(stored("t-1", null, false));
-
-    const result = await service.findOne("t-1", "en");
-
-    expect(result?.engagement.viewer).toBeNull();
-    expect(voteState.forTitles).toHaveBeenCalledWith(expect.anything(), null);
+    expect(titleService.update).toHaveBeenCalledWith("t-1", {}, "viewer-1");
   });
 
   it("should answer null for a title that does not exist", async () => {
     titleService.findOne.mockResolvedValue(null);
 
     await expect(service.findOne("gone", "en", "viewer-1")).resolves.toBeNull();
-    expect(voteState.forTitles).not.toHaveBeenCalled();
   });
 
   it("should treat a title's video as the movie", async () => {
     await service.startUpload("t-1", 1024);
     await service.getPlaybackUrl("t-1");
 
-    expect(mediaAssets.startUpload).toHaveBeenCalledWith("t-1", 1024, VideoType.MOVIE);
-    expect(mediaAssets.getPlaybackUrl).toHaveBeenCalledWith({
+    expect(videos.startUpload).toHaveBeenCalledWith("t-1", 1024, VideoType.MOVIE);
+    expect(videos.getPlaybackUrl).toHaveBeenCalledWith({
       type: VideoType.MOVIE,
       titleId: "t-1",
     });
+  });
+
+  it("should queue the transcode for the key the upload completed, once it has completed", async () => {
+    const calls: string[] = [];
+    videos.completeUpload.mockImplementation(() => {
+      calls.push("complete");
+      return Promise.resolve("title-video/t-1");
+    });
+    transcodes.schedule.mockImplementation(() => {
+      calls.push("schedule");
+      return Promise.resolve();
+    });
+
+    await service.completeUpload("t-1", "upload-1", []);
+
+    expect(transcodes.schedule).toHaveBeenCalledWith({
+      id: "t-1",
+      type: VideoType.MOVIE,
+      rawKey: "title-video/t-1",
+    });
+    expect(calls).toEqual(["complete", "schedule"]);
+  });
+
+  it("should queue nothing when the upload could not be completed", async () => {
+    videos.completeUpload.mockRejectedValue(new Error("bad parts"));
+
+    await expect(service.completeUpload("t-1", "upload-1", [])).rejects.toThrow("bad parts");
+    expect(transcodes.schedule).not.toHaveBeenCalled();
+  });
+
+  it("should queue a transcode by hand for the raw key the scheme gives the movie", async () => {
+    await service.scheduleTranscode("t-1");
+
+    expect(videos.locateRaw).toHaveBeenCalledWith("t-1", VideoType.MOVIE);
+    expect(transcodes.schedule).toHaveBeenCalledWith({
+      id: "t-1",
+      type: VideoType.MOVIE,
+      rawKey: "title-video/t-1",
+    });
+  });
+
+  it("should answer the poster as a url, never the stored key", async () => {
+    titleService.findOne.mockResolvedValue(view("t-1", null, "posters/t-1/v1.webp"));
+
+    const result = await service.findOne("t-1", "en");
+
+    expect(result?.posterUrl).toBe("https://cdn.test/posters/t-1/v1.webp");
+    expect(result).not.toHaveProperty("posterKey");
+  });
+
+  it("should leave a title's stored files to TitleService and answer its poster as a url", async () => {
+    titleService.delete.mockResolvedValue(view("t-1", null, "posters/t-1/v1.webp"));
+
+    const result = await service.delete("t-1");
+
+    expect(titleService.delete).toHaveBeenCalledWith("t-1");
+    expect(videos.removeTitleVideos).not.toHaveBeenCalled();
+    expect(images.deleteStoredImage).not.toHaveBeenCalled();
+    expect(result.posterUrl).toBe("https://cdn.test/posters/t-1/v1.webp");
   });
 });

@@ -1,6 +1,6 @@
+import { Logged } from "@decorators/logged.decorator";
 import { Injectable } from "@nestjs/common";
-import { Logged } from "../../../decorators/logged.decorator";
-import { FfmpegRunner } from "../../ffmpeg/ffmpeg.runner";
+import { FfmpegRunner } from "@services/ffmpeg/ffmpeg.runner";
 import { buildHlsJob } from "./utils/hls-job.util";
 import { abortIsWarning, TranscodeAbortedError } from "./utils/transcode-aborted.error";
 import { PROGRESS_INTERVAL_MS } from "./video-profile.const";

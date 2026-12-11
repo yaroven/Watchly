@@ -11,7 +11,15 @@ const __dirname = dirname(__filename);
 
 export default tseslint.config(
   {
-    ignores: ["eslint.config.mjs", "commitlint.config.js", "prisma.config.ts", "**/*.spec.ts"],
+    ignores: [
+      "eslint.config.mjs",
+      "commitlint.config.js",
+      "prisma.config.ts",
+      "**/*.spec.ts",
+      "dist/**",
+      "coverage/**",
+      "scripts/**",
+    ],
   },
   eslint.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,

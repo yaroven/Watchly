@@ -1,15 +1,16 @@
+import { JwtAuthGuard } from "@guards/jwt-auth.guard";
+import { RolesGuard } from "@guards/roles.guard";
 import { ExecutionContext, INestApplication, NotFoundException } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
+import { ImageService } from "@services/image/image.service";
+import { VideoType } from "@services/queues/video-transcoder/enums/video-type.enum";
+import { VideoTranscodeScheduler } from "@services/queues/video-transcoder/video-transcode.scheduler";
+import { TitleEngagementService } from "@services/title/title-engagement.service";
+import { TitleService } from "@services/title/title.service";
+import { TitleExistsPipe } from "@services/title/utils/title-exists.pipe";
+import { VideoService } from "@services/video/video.service";
 import request from "supertest";
-import { JwtAuthGuard } from "../../../guards/jwt-auth.guard";
-import { RolesGuard } from "../../../guards/roles.guard";
-import { MediaAssetService } from "../../../services/media-asset/media-asset.service";
-import { PrismaService } from "../../../services/prisma/prisma.service";
-import { VideoType } from "../../../services/queues/video-transcoder/enums/video-type.enum";
-import { TitleEngagementService } from "../../../services/title/title-engagement.service";
-import { TitleService } from "../../../services/title/title.service";
-import { TitleExistsPipe } from "../../../services/title/utils/title-exists.pipe";
-import { VoteStateService } from "../../../services/vote-cache/vote-state.service";
+import { existsFrom } from "../../../testing/exists-from";
 import { TitlesController } from "./titles.controller";
 import { TitlesService } from "./titles.service";
 
@@ -17,35 +18,42 @@ describe("TitleMediaController", () => {
   const TITLE_ID = "11111111-1111-4111-8111-111111111111";
 
   let app: INestApplication;
-  let mediaAssetService: Record<string, jest.Mock>;
+  let videoService: Record<string, jest.Mock>;
+  let transcodes: { schedule: jest.Mock };
   let titleExists: boolean;
 
   beforeEach(async () => {
     titleExists = true;
-    mediaAssetService = {
+    videoService = {
       startUpload: jest.fn().mockResolvedValue({ uploadId: "upload-1", parts: [] }),
-      completeUpload: jest.fn().mockResolvedValue(undefined),
+      completeUpload: jest.fn().mockResolvedValue(`title-video/${TITLE_ID}`),
       abortUpload: jest.fn().mockResolvedValue(undefined),
-      scheduleTranscode: jest.fn().mockResolvedValue(undefined),
+      locateRaw: jest.fn().mockReturnValue(`title-video/${TITLE_ID}`),
       getPlaybackUrl: jest.fn().mockResolvedValue({ url: "https://example.test/m3u8" }),
     };
+
+    transcodes = { schedule: jest.fn().mockResolvedValue(undefined) };
 
     const moduleRef = await Test.createTestingModule({
       controllers: [TitlesController],
       providers: [
         TitleExistsPipe,
-        { provide: TitleService, useValue: {} },
         TitlesService,
-        { provide: VoteStateService, useValue: {} },
         { provide: TitleEngagementService, useValue: {} },
-        { provide: MediaAssetService, useValue: mediaAssetService },
+        { provide: VideoService, useValue: videoService },
+        { provide: VideoTranscodeScheduler, useValue: transcodes },
         {
-          provide: PrismaService,
+          provide: ImageService,
           useValue: {
-            title: {
-              findUnique: jest.fn(() => Promise.resolve(titleExists ? { id: TITLE_ID } : null)),
-            },
+            toPublicUrl: (key: string | null) => (key ? `https://cdn.test/${key}` : null),
+            deleteStoredImage: jest.fn(),
           },
+        },
+        {
+          provide: TitleService,
+          useValue: existsFrom({
+            findUnique: jest.fn(() => Promise.resolve(titleExists ? { id: TITLE_ID } : null)),
+          }),
         },
       ],
     })
@@ -71,7 +79,7 @@ describe("TitleMediaController", () => {
         .send({ fileSize: 1000 })
         .expect(201);
 
-      expect(mediaAssetService.startUpload).toHaveBeenCalledWith(TITLE_ID, 1000, VideoType.MOVIE);
+      expect(videoService.startUpload).toHaveBeenCalledWith(TITLE_ID, 1000, VideoType.MOVIE);
     });
 
     it("should answer 404 for a title that does not exist, without starting an upload", async () => {
@@ -82,7 +90,7 @@ describe("TitleMediaController", () => {
         .send({ fileSize: 1000 })
         .expect(404);
 
-      expect(mediaAssetService.startUpload).not.toHaveBeenCalled();
+      expect(videoService.startUpload).not.toHaveBeenCalled();
     });
   });
 
@@ -95,12 +103,17 @@ describe("TitleMediaController", () => {
         .send({ uploadId: "upload-1", parts })
         .expect(201);
 
-      expect(mediaAssetService.completeUpload).toHaveBeenCalledWith(
+      expect(videoService.completeUpload).toHaveBeenCalledWith(
         TITLE_ID,
         "upload-1",
         parts,
         VideoType.MOVIE,
       );
+      expect(transcodes.schedule).toHaveBeenCalledWith({
+        id: TITLE_ID,
+        type: VideoType.MOVIE,
+        rawKey: `title-video/${TITLE_ID}`,
+      });
     });
 
     it("should answer 404 for a title that does not exist", async () => {
@@ -111,7 +124,8 @@ describe("TitleMediaController", () => {
         .send({ uploadId: "upload-1", parts: [{ partNumber: 1, eTag: "etag-1" }] })
         .expect(404);
 
-      expect(mediaAssetService.completeUpload).not.toHaveBeenCalled();
+      expect(videoService.completeUpload).not.toHaveBeenCalled();
+      expect(transcodes.schedule).not.toHaveBeenCalled();
     });
   });
 
@@ -123,11 +137,7 @@ describe("TitleMediaController", () => {
         .delete(`/titles/${TITLE_ID}/upload-url/upload-1`)
         .expect(200);
 
-      expect(mediaAssetService.abortUpload).toHaveBeenCalledWith(
-        TITLE_ID,
-        "upload-1",
-        VideoType.MOVIE,
-      );
+      expect(videoService.abortUpload).toHaveBeenCalledWith(TITLE_ID, "upload-1", VideoType.MOVIE);
     });
   });
 
@@ -135,7 +145,12 @@ describe("TitleMediaController", () => {
     it("should schedule transcoding for the movie", async () => {
       await request(app.getHttpServer()).post(`/titles/${TITLE_ID}/transcode`).expect(201);
 
-      expect(mediaAssetService.scheduleTranscode).toHaveBeenCalledWith(TITLE_ID, VideoType.MOVIE);
+      expect(videoService.locateRaw).toHaveBeenCalledWith(TITLE_ID, VideoType.MOVIE);
+      expect(transcodes.schedule).toHaveBeenCalledWith({
+        id: TITLE_ID,
+        type: VideoType.MOVIE,
+        rawKey: `title-video/${TITLE_ID}`,
+      });
     });
 
     it("should answer 404 for a title that does not exist, without scheduling", async () => {
@@ -143,7 +158,7 @@ describe("TitleMediaController", () => {
 
       await request(app.getHttpServer()).post(`/titles/${TITLE_ID}/transcode`).expect(404);
 
-      expect(mediaAssetService.scheduleTranscode).not.toHaveBeenCalled();
+      expect(transcodes.schedule).not.toHaveBeenCalled();
     });
   });
 
@@ -153,14 +168,14 @@ describe("TitleMediaController", () => {
 
       await request(app.getHttpServer()).get(`/titles/${TITLE_ID}/video`).expect(200);
 
-      expect(mediaAssetService.getPlaybackUrl).toHaveBeenCalledWith({
+      expect(videoService.getPlaybackUrl).toHaveBeenCalledWith({
         type: VideoType.MOVIE,
         titleId: TITLE_ID,
       });
     });
 
     it("should surface the 404 the media service raises", async () => {
-      mediaAssetService.getPlaybackUrl.mockRejectedValue(
+      videoService.getPlaybackUrl.mockRejectedValue(
         new NotFoundException("This title has no playable media yet"),
       );
 

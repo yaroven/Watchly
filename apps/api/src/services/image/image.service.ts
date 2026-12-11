@@ -1,9 +1,10 @@
+import { Logged } from "@decorators/logged.decorator";
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
+import { ImageRepository } from "@repositories/image.repository";
 import { randomUUID } from "node:crypto";
-import { Logged } from "../../decorators/logged.decorator";
-import { PrismaService } from "../prisma/prisma.service";
+import { S3CleanupScheduler } from "../queues/s3-cleanup/s3-cleanup.scheduler";
 import BucketType from "../s3/enums/bucket-type.enum";
-import { buildRawKey, parseRawKey } from "../s3/raw-key";
+import { RawKey } from "../s3/raw-key";
 import { S3Service } from "../s3/s3.service";
 import { ImageKind } from "./enums/image-kind.enum";
 import { ImageUploadInput, ImageUploadUrl } from "./image.types";
@@ -15,15 +16,16 @@ const UPLOAD_URL_TTL_SECONDS = 120;
 export class ImageService {
   constructor(
     private readonly s3Service: S3Service,
-    private readonly prisma: PrismaService,
+    private readonly images: ImageRepository,
+    private readonly cleanup: S3CleanupScheduler,
   ) {}
 
   @Logged({ failedLevel: "warn" })
   async assertUploaded(kind: ImageKind, ownerId: string, rawKey: string): Promise<void> {
     const target = IMAGE_TARGETS[kind];
-    const parsed = parseRawKey(rawKey);
+    const key = RawKey.parse(rawKey);
 
-    if (!parsed?.name || parsed.kind !== target.rawKind || parsed.ownerId !== ownerId) {
+    if (!key?.name || !key.belongsTo(target.rawKind, ownerId)) {
       throw new BadRequestException(
         `That upload is not a ${target.label.toLowerCase()} image for ${ownerId}`,
       );
@@ -48,11 +50,11 @@ export class ImageService {
       );
     }
 
-    const rawKey = buildRawKey({
+    const rawKey = RawKey.of({
       kind: IMAGE_TARGETS[kind].rawKind,
       ownerId,
       name: randomUUID(),
-    });
+    }).toString();
 
     const uploadUrl = await this.s3Service.getUploadPresignedUrl(
       rawKey,
@@ -71,7 +73,7 @@ export class ImageService {
   @Logged()
   async attachProcessed(kind: ImageKind, ownerId: string, newKey: string): Promise<void> {
     const target = IMAGE_TARGETS[kind];
-    const previous = await target.read(this.prisma, ownerId);
+    const previous = await this.images.readKey(kind, ownerId);
 
     if (!previous) {
       try {
@@ -82,7 +84,7 @@ export class ImageService {
       throw new NotFoundException(`${target.label} with id ${ownerId} not found`);
     }
 
-    await target.write(this.prisma, ownerId, newKey);
+    await this.images.writeKey(kind, ownerId, newKey);
 
     if (previous.key && previous.key !== newKey) {
       await this.deleteStoredImage(previous.key);
@@ -91,12 +93,11 @@ export class ImageService {
 
   @Logged()
   async remove(kind: ImageKind, ownerId: string): Promise<void> {
-    const target = IMAGE_TARGETS[kind];
-    const stored = await target.read(this.prisma, ownerId);
+    const stored = await this.images.readKey(kind, ownerId);
 
     if (!stored?.key) return;
 
-    await target.write(this.prisma, ownerId, null);
+    await this.images.writeKey(kind, ownerId, null);
     await this.deleteStoredImage(stored.key);
   }
 
@@ -105,7 +106,7 @@ export class ImageService {
     if (!key) return;
 
     try {
-      await this.s3Service.deleteObject(key, BucketType.PROCESSED);
+      await this.cleanup.schedule({ bucket: BucketType.PROCESSED, key });
     } catch {
       // @Logged has already logged this failure
     }

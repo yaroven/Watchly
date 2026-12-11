@@ -1,3 +1,4 @@
+import { LogRootService } from "@common/logging/log-root.service";
 import { BullModule, getQueueToken } from "@nestjs/bullmq";
 import { Module } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
@@ -7,36 +8,36 @@ import { ScheduleModule } from "@nestjs/schedule";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { Queue } from "bullmq";
 import { LoggerModule } from "nestjs-pino";
-import { LogRootService } from "../services/logging/log-root.service";
 import { AppController } from "./app.controller";
 
-import featureFlagConfig from "../config/feature-flag.config";
-import jwtConfig, { JwtConfig, JwtConfigName } from "../config/jwt.config";
+import featureFlagConfig from "@config/feature-flag.config";
+import jwtConfig, { JwtConfig, JwtConfigName } from "@config/jwt.config";
 import loggerConfig, {
   buildLoggerParams,
   LoggerConfig,
   LoggerConfigName,
-} from "../config/logger.config";
-import omdbConfig from "../config/omdb.config";
+} from "@config/logger.config";
+import omdbConfig from "@config/omdb.config";
 import redisConfig, {
   queueProducerConnectionOptions,
   RedisConfig,
   RedisConfigName,
-} from "../config/redis.config";
-import s3Config from "../config/s3.config";
-import { MediaAssetModule } from "../services/media-asset/media-asset.module";
-import { METRICS_QUEUES, QueueMetricsService } from "../services/metrics/queue-metrics.service";
-import { VoteDriftMetricsService } from "../services/metrics/vote-drift-metrics.service";
-import { PrismaModule } from "../services/prisma/prisma.module";
-import { IMAGE_TRANSCODE_QUEUE_OPTIONS } from "../services/queues/image-transcoder/image-transcode-queue.options";
-import { ImageTranscoderModule } from "../services/queues/image-transcoder/image-transcoder.module";
-import { ReactionDriftModule } from "../services/queues/reaction-flush/reaction-drift.module";
-import { REACTION_FLUSH_QUEUE_OPTIONS } from "../services/queues/reaction-flush/reaction-flush-queue.options";
-import { ReactionFlushModule } from "../services/queues/reaction-flush/reaction-flush.module";
-import { VIDEO_TRANSCODE_QUEUE_OPTIONS } from "../services/queues/video-transcoder/video-transcode-queue.options";
-import { VideoTranscoderModule } from "../services/queues/video-transcoder/video-transcoder.module";
-import { RedisModule } from "../services/redis/redis.module";
-import { S3Module } from "../services/s3/s3.module";
+} from "@config/redis.config";
+import s3Config from "@config/s3.config";
+import { CounterDriftMetricsService } from "@services/metrics/counter-drift-metrics.service";
+import { METRICS_QUEUES, QueueMetricsService } from "@services/metrics/queue-metrics.service";
+import { PrismaModule } from "@services/prisma/prisma.module";
+import { IMAGE_TRANSCODE_QUEUE_OPTIONS } from "@services/queues/image-transcoder/image-transcode-queue.options";
+import { ImageTranscoderModule } from "@services/queues/image-transcoder/image-transcoder.module";
+import { ReactionDriftModule } from "@services/queues/reaction-recount/reaction-drift.module";
+import { REACTION_RECOUNT_QUEUE_OPTIONS } from "@services/queues/reaction-recount/reaction-recount-queue.options";
+import { ReactionRecountModule } from "@services/queues/reaction-recount/reaction-recount.module";
+import { S3_CLEANUP_QUEUE_OPTIONS } from "@services/queues/s3-cleanup/s3-cleanup-queue.options";
+import { S3CleanupModule } from "@services/queues/s3-cleanup/s3-cleanup.module";
+import { VIDEO_TRANSCODE_QUEUE_OPTIONS } from "@services/queues/video-transcoder/video-transcode-queue.options";
+import { VideoTranscoderModule } from "@services/queues/video-transcoder/video-transcoder.module";
+import { RedisModule } from "@services/redis/redis.module";
+import { S3Module } from "@services/s3/s3.module";
 import { ArtistsModule } from "./endpoints/artists/artists.module";
 import { AuthEndpointModule } from "./endpoints/auth/auth.module";
 import { CommentsModule } from "./endpoints/comments/comments.module";
@@ -52,7 +53,7 @@ import { TitleCastEndpointModule } from "./endpoints/title-cast/title-cast.modul
 import { TitlesModule } from "./endpoints/titles/titles.module";
 import { UsersModule } from "./endpoints/users/users.module";
 import { VideoTranscoderEndpointModule } from "./endpoints/video-transcoder/video-transcoder.module";
-import { WatchlistEndpointModule } from "./endpoints/watchlist/watchlist.module";
+import { WatchlistsModule } from "./endpoints/watchlists/watchlists.module";
 
 @Module({
   imports: [
@@ -95,9 +96,10 @@ import { WatchlistEndpointModule } from "./endpoints/watchlist/watchlist.module"
     ScheduleModule.forRoot(),
     VideoTranscoderModule,
     ImageTranscoderModule,
+    S3CleanupModule,
     TitlesModule,
     TitleCastEndpointModule,
-    WatchlistEndpointModule,
+    WatchlistsModule,
     PrismaModule,
     EpisodesModule,
     SeasonsModule,
@@ -105,14 +107,13 @@ import { WatchlistEndpointModule } from "./endpoints/watchlist/watchlist.module"
     UsersModule,
     ArtistsModule,
     GenresModule,
-    MediaAssetModule,
     ExternalRatingsEndpointModule,
     CommentsModule,
     ImagesModule,
     VideoTranscoderEndpointModule,
     FeatureFlagsModule,
     ReactionsModule,
-    ReactionFlushModule,
+    ReactionRecountModule,
     ReactionDriftModule,
     RedisModule,
   ],
@@ -126,16 +127,18 @@ import { WatchlistEndpointModule } from "./endpoints/watchlist/watchlist.module"
       inject: [
         getQueueToken(VIDEO_TRANSCODE_QUEUE_OPTIONS.name),
         getQueueToken(IMAGE_TRANSCODE_QUEUE_OPTIONS.name),
-        getQueueToken(REACTION_FLUSH_QUEUE_OPTIONS.name),
+        getQueueToken(REACTION_RECOUNT_QUEUE_OPTIONS.name),
+        getQueueToken(S3_CLEANUP_QUEUE_OPTIONS.name),
       ],
-      useFactory: (video: Queue, image: Queue, reactions: Queue): Queue[] => [
+      useFactory: (video: Queue, image: Queue, reactions: Queue, s3: Queue): Queue[] => [
         video,
         image,
         reactions,
+        s3,
       ],
     },
     QueueMetricsService,
-    VoteDriftMetricsService,
+    CounterDriftMetricsService,
   ],
 })
 export class AppModule {}

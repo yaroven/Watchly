@@ -49,6 +49,14 @@ jobs:
         if: steps.changes.outputs.api == 'true'
         run: pnpm --filter api exec prisma generate
 
+      - name: Lint API
+        if: steps.changes.outputs.api == 'true'
+        run: pnpm --filter api lint
+
       - name: Build API
         if: steps.changes.outputs.api == 'true'
         run: pnpm --filter api build
+
+      - name: Check the API module graph
+        if: steps.changes.outputs.api == 'true'
+        run: pnpm --filter api check:graph

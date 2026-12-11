@@ -1,3 +1,8 @@
+import { Paginated, PaginatedResponseOf } from "@app/dto/paginated-response-of.util";
+import { Filter, Sorting } from "@common/pagination/pagination.types";
+import { FilteringParams } from "@decorators/filtering-params.decorator";
+import { AdminOnly } from "@decorators/roles.decorator";
+import { SortingParams } from "@decorators/sorting-params.decorator";
 import {
   Body,
   Controller,
@@ -15,21 +20,16 @@ import {
   ApiParam,
   ApiTags,
 } from "@nestjs/swagger";
-import { Filter, Sorting } from "../../../common/pagination/pagination.types";
-import { FilteringParams } from "../../../decorators/filtering-params.decorator";
-import { AdminOnly } from "../../../decorators/roles.decorator";
-import { SortingParams } from "../../../decorators/sorting-params.decorator";
-import { UserService } from "../../../services/user/user.service";
-import { UserExistsPipe } from "../../../services/user/utils/user-exists.pipe";
-import { Paginated, PaginatedResponseOf } from "../../dto/paginated-response-of.util";
+import { UserExistsPipe } from "@services/user/utils/user-exists.pipe";
 import { GetAllUserDto } from "./dto/request/get-all-user.dto";
 import { UpdateUserRoleDto } from "./dto/request/update-user-role.dto";
 import { UserResponseDto } from "./dto/response/user-response.dto";
+import { UsersService } from "./users.service";
 
 @ApiTags("users")
 @Controller("users")
 export class UsersController {
-  constructor(private readonly userService: UserService) {}
+  constructor(private readonly userService: UsersService) {}
 
   @ApiOperation({
     summary: "List users with filter, sort, and pagination",

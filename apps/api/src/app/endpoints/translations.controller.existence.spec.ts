@@ -1,19 +1,22 @@
+import { JwtAuthGuard } from "@guards/jwt-auth.guard";
+import { RolesGuard } from "@guards/roles.guard";
 import { ExecutionContext, INestApplication, Type, ValidationPipe } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
+import { EpisodeService } from "@services/episode/episode.service";
+import { EpisodeExistsPipe } from "@services/episode/utils/episode-exists.pipe";
+import { GenreService } from "@services/genre/genre.service";
+import { GenreExistsPipe } from "@services/genre/utils/genre-exists.pipe";
+import { SeasonService } from "@services/season/season.service";
+import { SeasonExistsPipe } from "@services/season/utils/season-exists.pipe";
+import { TitleService } from "@services/title/title.service";
+import { TitleExistsPipe } from "@services/title/utils/title-exists.pipe";
 import request from "supertest";
-import { JwtAuthGuard } from "../../guards/jwt-auth.guard";
-import { RolesGuard } from "../../guards/roles.guard";
-import { EpisodeExistsPipe } from "../../services/episode/utils/episode-exists.pipe";
-import { GenreService } from "../../services/genre/genre.service";
-import { GenreExistsPipe } from "../../services/genre/utils/genre-exists.pipe";
-import { PrismaService } from "../../services/prisma/prisma.service";
-import { SeasonService } from "../../services/season/season.service";
-import { SeasonExistsPipe } from "../../services/season/utils/season-exists.pipe";
-import { TitleExistsPipe } from "../../services/title/utils/title-exists.pipe";
+import { existsFrom } from "../../testing/exists-from";
 import { EpisodesController } from "./episodes/episodes.controller";
 import { EpisodesService } from "./episodes/episodes.service";
 import { GenresController } from "./genres/genres.controller";
 import { SeasonsController } from "./seasons/seasons.controller";
+import { SeasonsService } from "./seasons/seasons.service";
 import { TitlesController } from "./titles/titles.controller";
 import { TitlesService } from "./titles/titles.service";
 
@@ -25,7 +28,7 @@ type Case = {
   controller: Type<unknown>;
   service: Type<unknown>;
   pipe: Type<unknown>;
-  delegate: string;
+  owner: Type<unknown>;
   body: Record<string, string>;
   incomplete: Record<string, string>;
 };
@@ -39,7 +42,7 @@ const cases: Case[] = [
     controller: TitlesController,
     service: TitlesService,
     pipe: TitleExistsPipe,
-    delegate: "title",
+    owner: TitleService,
     body: nameDescription,
     incomplete: { name: "Назва" },
   },
@@ -47,9 +50,9 @@ const cases: Case[] = [
     name: "seasons",
     path: "seasons",
     controller: SeasonsController,
-    service: SeasonService,
+    service: SeasonsService,
     pipe: SeasonExistsPipe,
-    delegate: "season",
+    owner: SeasonService,
     body: nameDescription,
     incomplete: { name: "Назва" },
   },
@@ -59,7 +62,7 @@ const cases: Case[] = [
     controller: EpisodesController,
     service: EpisodesService,
     pipe: EpisodeExistsPipe,
-    delegate: "episode",
+    owner: EpisodeService,
     body: nameDescription,
     incomplete: { name: "Назва" },
   },
@@ -69,7 +72,7 @@ const cases: Case[] = [
     controller: GenresController,
     service: GenreService,
     pipe: GenreExistsPipe,
-    delegate: "genre",
+    owner: GenreService,
     body: { name: "Драма" },
     incomplete: {},
   },
@@ -88,19 +91,20 @@ describe.each(cases)("$name translation routes", (testCase) => {
       removeTranslation: jest.fn().mockResolvedValue(undefined),
     };
 
+    const existence = existsFrom({
+      findUnique: jest.fn(() => Promise.resolve(exists ? { id: ID } : null)),
+    });
+
     const moduleRef = await Test.createTestingModule({
       controllers: [testCase.controller],
       providers: [
         testCase.pipe,
-        { provide: testCase.service, useValue: service },
-        {
-          provide: PrismaService,
-          useValue: {
-            [testCase.delegate]: {
-              findUnique: jest.fn(() => Promise.resolve(exists ? { id: ID } : null)),
-            },
-          },
-        },
+        ...(testCase.owner === testCase.service
+          ? [{ provide: testCase.service, useValue: Object.assign(service, existence) }]
+          : [
+              { provide: testCase.service, useValue: service },
+              { provide: testCase.owner, useValue: existence },
+            ]),
       ],
     })
       .overrideGuard(JwtAuthGuard)

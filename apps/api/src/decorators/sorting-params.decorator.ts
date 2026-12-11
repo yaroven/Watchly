@@ -1,6 +1,6 @@
+import { Sorting } from "@common/pagination/pagination.types";
 import { BadRequestException, createParamDecorator, ExecutionContext } from "@nestjs/common";
 import type { Request } from "express";
-import { Sorting } from "../common/pagination/pagination.types";
 
 export const SortingParams = (validParams: string[]) =>
   createParamDecorator((_data: unknown, ctx: ExecutionContext): Sorting | undefined => {

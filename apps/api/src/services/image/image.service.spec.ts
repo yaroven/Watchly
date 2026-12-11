@@ -1,6 +1,8 @@
 import { BadRequestException, NotFoundException } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
+import { ImageRepository } from "@repositories/image.repository";
 import { PrismaService } from "../prisma/prisma.service";
+import { S3CleanupScheduler } from "../queues/s3-cleanup/s3-cleanup.scheduler";
 import BucketType from "../s3/enums/bucket-type.enum";
 import { S3Service } from "../s3/s3.service";
 import { ImageKind } from "./enums/image-kind.enum";
@@ -17,6 +19,7 @@ describe("ImageService", () => {
     getPublicUrl: jest.Mock;
     objectExists: jest.Mock;
   };
+  let cleanup: { schedule: jest.Mock };
   let prisma: Record<
     "title" | "season" | "artist" | "user",
     { findUnique: jest.Mock; update: jest.Mock }
@@ -31,12 +34,15 @@ describe("ImageService", () => {
       getPublicUrl: jest.fn((key: string) => `https://cdn.example.com/content/${key}`),
       objectExists: jest.fn().mockResolvedValue(true),
     };
+    cleanup = { schedule: jest.fn().mockResolvedValue(undefined) };
     prisma = { title: table(), season: table(), artist: table(), user: table() };
 
     const moduleRef = await Test.createTestingModule({
       providers: [
         ImageService,
         { provide: S3Service, useValue: s3 },
+        { provide: S3CleanupScheduler, useValue: cleanup },
+        ImageRepository,
         { provide: PrismaService, useValue: prisma },
       ],
     }).compile();
@@ -185,7 +191,10 @@ describe("ImageService", () => {
 
       await service.attachProcessed(ImageKind.TITLE_POSTER, OWNER, "new.webp");
 
-      expect(s3.deleteObject).toHaveBeenCalledWith("old.webp", BucketType.PROCESSED);
+      expect(cleanup.schedule).toHaveBeenCalledWith({
+        bucket: BucketType.PROCESSED,
+        key: "old.webp",
+      });
     });
 
     it("keeps the object when the key has not moved", async () => {
@@ -193,6 +202,7 @@ describe("ImageService", () => {
 
       await service.attachProcessed(ImageKind.USER_AVATAR, OWNER, "same.webp");
 
+      expect(cleanup.schedule).not.toHaveBeenCalled();
       expect(s3.deleteObject).not.toHaveBeenCalled();
     });
 
@@ -224,7 +234,7 @@ describe("ImageService", () => {
         calls.push("clear");
         return Promise.resolve({});
       });
-      s3.deleteObject.mockImplementation(() => {
+      cleanup.schedule.mockImplementation(() => {
         calls.push("delete");
         return Promise.resolve();
       });
@@ -235,7 +245,10 @@ describe("ImageService", () => {
         where: { id: OWNER },
         data: { posterKey: null },
       });
-      expect(s3.deleteObject).toHaveBeenCalledWith("stored.webp", BucketType.PROCESSED);
+      expect(cleanup.schedule).toHaveBeenCalledWith({
+        bucket: BucketType.PROCESSED,
+        key: "stored.webp",
+      });
       expect(calls).toEqual(["clear", "delete"]);
     });
 
@@ -245,7 +258,7 @@ describe("ImageService", () => {
       await service.remove(ImageKind.USER_AVATAR, OWNER);
 
       expect(prisma.user.update).not.toHaveBeenCalled();
-      expect(s3.deleteObject).not.toHaveBeenCalled();
+      expect(cleanup.schedule).not.toHaveBeenCalled();
     });
 
     it("does nothing for an owner that is gone", async () => {
@@ -261,11 +274,21 @@ describe("ImageService", () => {
     it("ignores an owner that never had an image", async () => {
       await service.deleteStoredImage(null);
 
+      expect(cleanup.schedule).not.toHaveBeenCalled();
+    });
+
+    it("schedules the stored key for deletion rather than deleting it inline", async () => {
+      await service.deleteStoredImage("k.webp");
+
+      expect(cleanup.schedule).toHaveBeenCalledWith({
+        bucket: BucketType.PROCESSED,
+        key: "k.webp",
+      });
       expect(s3.deleteObject).not.toHaveBeenCalled();
     });
 
-    it("swallows a storage failure", async () => {
-      s3.deleteObject.mockRejectedValue(new Error("S3 down"));
+    it("swallows a failure to schedule", async () => {
+      cleanup.schedule.mockRejectedValue(new Error("Redis down"));
 
       await expect(service.deleteStoredImage("k.webp")).resolves.toBeUndefined();
     });

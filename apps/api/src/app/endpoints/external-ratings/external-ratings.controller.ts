@@ -1,3 +1,4 @@
+import { AdminOnly } from "@decorators/roles.decorator";
 import { Controller, Param, ParseUUIDPipe, Post } from "@nestjs/common";
 import {
   ApiCreatedResponse,
@@ -7,8 +8,7 @@ import {
   ApiTags,
 } from "@nestjs/swagger";
 import { Throttle } from "@nestjs/throttler";
-import { AdminOnly } from "../../../decorators/roles.decorator";
-import { ExternalRatingsService } from "../../../services/external-ratings/external-ratings.service";
+import { ExternalRatingsService } from "@services/external-ratings/external-ratings.service";
 import { ExternalRatingResponseDto } from "../titles/dto/response/external-rating-response.dto";
 import { SyncExternalRatingsResponseDto } from "./dto/response/sync-external-ratings-response.dto";
 

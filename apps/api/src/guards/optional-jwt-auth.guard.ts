@@ -1,13 +1,13 @@
+import { User } from "@models/user.model";
 import { ExecutionContext, Injectable, Logger } from "@nestjs/common";
 import { AuthGuard } from "@nestjs/passport";
 import type { Request } from "express";
-import { UserView } from "../services/user/user.types";
 
 @Injectable()
 export class OptionalJwtAuthGuard extends AuthGuard("jwt") {
   private readonly logger = new Logger(OptionalJwtAuthGuard.name);
 
-  handleRequest<TUser = UserView>(
+  handleRequest<TUser = User>(
     err: unknown,
     user: TUser,
     info: unknown,
@@ -33,7 +33,7 @@ export class OptionalJwtAuthGuard extends AuthGuard("jwt") {
       return undefined as TUser;
     }
 
-    const authenticated = user as unknown as UserView;
+    const authenticated = user as unknown as User;
     request.userId = authenticated.id;
     request.role = authenticated.role;
 

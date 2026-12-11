@@ -1,35 +1,47 @@
+import { Locale, TranslationLocale } from "@common/i18n/locale.const";
+import { NameDescriptionTranslation, TranslationView } from "@common/i18n/translation.types";
+import { Filter, PageQuery, Sorting } from "@common/pagination/pagination.types";
+import { Logged } from "@decorators/logged.decorator";
+import { PublicTitle, Title } from "@models/title.model";
 import { Injectable } from "@nestjs/common";
-import { Locale, TranslationLocale } from "../../../common/locale.const";
-import { Filter, PageQuery, Sorting } from "../../../common/pagination/pagination.types";
-import { NameDescriptionTranslation, TranslationView } from "../../../common/translation.types";
-import { Logged } from "../../../decorators/logged.decorator";
-import { MediaAssetService } from "../../../services/media-asset/media-asset.service";
-import { VideoType } from "../../../services/queues/video-transcoder/enums/video-type.enum";
-import { MultipartUploadPart } from "../../../services/s3/multipart.constants";
-import { withVote } from "../../../services/title/title-engagement.mapper";
-import { TitleEngagementService } from "../../../services/title/title-engagement.service";
-import { TitleEngagementView } from "../../../services/title/title-engagement.types";
-import { TitleService } from "../../../services/title/title.service";
-import { StoredTitleView, TitleInput, TitleView } from "../../../services/title/title.types";
-import { VoteStateService } from "../../../services/vote-cache/vote-state.service";
+import { ImageService } from "@services/image/image.service";
+import { VideoType } from "@services/queues/video-transcoder/enums/video-type.enum";
+import { VideoTranscodeScheduler } from "@services/queues/video-transcoder/video-transcode.scheduler";
+import { MultipartUploadPart } from "@services/s3/multipart.const";
+import { VideoLocation } from "@services/s3/video-location";
+import { TitleEngagementService } from "@services/title/title-engagement.service";
+import {
+  TitleEngagementView,
+  ViewerTitleEngagementView,
+} from "@services/title/title-engagement.types";
+import { TitleService } from "@services/title/title.service";
+import { TitleInput } from "@services/title/title.types";
+import { VideoService } from "@services/video/video.service";
+
+export type TitleResponseView<V = ViewerTitleEngagementView> = PublicTitle<V>;
 
 @Injectable()
 export class TitlesService {
   constructor(
     private readonly titleService: TitleService,
     private readonly engagementService: TitleEngagementService,
-    private readonly mediaAssetService: MediaAssetService,
-    private readonly voteState: VoteStateService,
+    private readonly videoService: VideoService,
+    private readonly transcodes: VideoTranscodeScheduler,
+    private readonly imageService: ImageService,
   ) {}
 
-  @Logged()
-  async create(data: TitleInput): Promise<TitleView> {
-    return this.titleService.create(data);
+  private toResponse(title: Title): TitleResponseView {
+    return title.withPublicUrls((key) => this.imageService.toPublicUrl(key));
   }
 
   @Logged()
-  async delete(id: string): Promise<TitleView> {
-    return this.titleService.delete(id);
+  async create(data: TitleInput): Promise<TitleResponseView> {
+    return this.toResponse(await this.titleService.create(data));
+  }
+
+  @Logged()
+  async delete(id: string): Promise<TitleResponseView> {
+    return this.toResponse(await this.titleService.delete(id));
   }
 
   @Logged()
@@ -49,27 +61,29 @@ export class TitlesService {
 
   @Logged()
   async startUpload(id: string, fileSize: number) {
-    return this.mediaAssetService.startUpload(id, fileSize, VideoType.MOVIE);
+    return this.videoService.startUpload(id, fileSize, VideoType.MOVIE);
   }
 
   @Logged()
   async completeUpload(id: string, uploadId: string, parts: MultipartUploadPart[]): Promise<void> {
-    await this.mediaAssetService.completeUpload(id, uploadId, parts, VideoType.MOVIE);
+    const rawKey = await this.videoService.completeUpload(id, uploadId, parts, VideoType.MOVIE);
+    await this.transcodes.schedule({ id, type: VideoType.MOVIE, rawKey });
   }
 
   @Logged()
   async abortUpload(id: string, uploadId: string): Promise<void> {
-    await this.mediaAssetService.abortUpload(id, uploadId, VideoType.MOVIE);
+    await this.videoService.abortUpload(id, uploadId, VideoType.MOVIE);
   }
 
   @Logged()
   async scheduleTranscode(id: string): Promise<void> {
-    await this.mediaAssetService.scheduleTranscode(id, VideoType.MOVIE);
+    const rawKey = this.videoService.locateRaw(id, VideoType.MOVIE);
+    await this.transcodes.schedule({ id, type: VideoType.MOVIE, rawKey });
   }
 
   @Logged()
   async getPlaybackUrl(id: string): Promise<{ url: string }> {
-    return this.mediaAssetService.getPlaybackUrl({ type: VideoType.MOVIE, titleId: id });
+    return this.videoService.getPlaybackUrl(VideoLocation.movie(id));
   }
 
   @Logged()
@@ -79,7 +93,7 @@ export class TitlesService {
     sort?: Sorting,
     filters?: Filter[],
     viewerId?: string,
-  ): Promise<{ items: TitleView[]; totalCount: number }> {
+  ): Promise<{ items: TitleResponseView[]; totalCount: number }> {
     const { items, totalCount } = await this.titleService.findAll(
       query,
       locale,
@@ -87,26 +101,18 @@ export class TitlesService {
       filters,
       viewerId,
     );
-
-    return { items: await this.withVotes(items, viewerId), totalCount };
+    return { items: items.map((title) => this.toResponse(title)), totalCount };
   }
 
   @Logged()
-  async findOne(id: string, locale: Locale, viewerId?: string): Promise<TitleView | null> {
+  async findOne(id: string, locale: Locale, viewerId?: string): Promise<TitleResponseView | null> {
     const title = await this.titleService.findOne(id, locale, viewerId);
-    if (!title) return null;
-
-    const [view] = await this.withVotes([title], viewerId);
-    return view;
+    return title && this.toResponse(title);
   }
 
   @Logged()
-  async update(id: string, data: TitleInput, viewerId?: string): Promise<TitleView> {
-    const [view] = await this.withVotes(
-      [await this.titleService.update(id, data, viewerId)],
-      viewerId,
-    );
-    return view;
+  async update(id: string, data: TitleInput, viewerId?: string): Promise<TitleResponseView> {
+    return this.toResponse(await this.titleService.update(id, data, viewerId));
   }
 
   @Logged()
@@ -126,21 +132,5 @@ export class TitlesService {
   @Logged()
   async removeTranslation(id: string, locale: TranslationLocale): Promise<void> {
     return this.titleService.removeTranslation(id, locale);
-  }
-
-  @Logged({ completedLevel: "debug" })
-  private async withVotes(titles: StoredTitleView[], viewerId?: string): Promise<TitleView[]> {
-    const votes = await this.voteState.forTitles(
-      titles.map((title) => ({
-        id: title.id,
-        storedVote: title.engagement.viewer?.storedReaction ?? null,
-      })),
-      viewerId ?? null,
-    );
-
-    return titles.map((title) => ({
-      ...title,
-      engagement: withVote(title.engagement, votes.get(title.id) ?? null),
-    }));
   }
 }

@@ -1,8 +1,8 @@
+import { ContentLocaleDto } from "@app/dto/response/content-locale.dto";
+import { Genre } from "@models/genre.model";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { GenreView } from "../../../../../services/genre/genre.types";
-import { ContentLocaleDto } from "../../../../dto/response/content-locale.dto";
 
-export class GenreResponseDto implements GenreView {
+export class GenreResponseDto implements Genre {
   @ApiProperty({ format: "uuid" })
   id: string;
 

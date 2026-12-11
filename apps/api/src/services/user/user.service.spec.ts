@@ -1,8 +1,8 @@
+import { FilterRule } from "@common/pagination/filter-rule.enum";
 import { BadRequestException, NotFoundException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Prisma, Role } from "@prisma/client";
-import { FilterRule } from "../../common/pagination/filter-rule.enum";
-import { ImageService } from "../image/image.service";
+import { UserRepository } from "@repositories/user.repository";
 import { PrismaService } from "../prisma/prisma.service";
 import { UserService } from "./user.service";
 import { hashPassword, verifyPassword } from "./utils/password.util";
@@ -31,19 +31,14 @@ describe("UserService", () => {
     role: safeUser.role,
     createdAt: safeUser.createdAt,
     displayName: null,
-    avatarUrl: null,
+    avatarKey: null,
   };
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         UserService,
-        {
-          provide: ImageService,
-          useValue: {
-            toPublicUrl: jest.fn((key: string | null) => (key ? `https://cdn.test/${key}` : null)),
-          },
-        },
+        UserRepository,
         {
           provide: PrismaService,
           useValue: {
@@ -81,7 +76,7 @@ describe("UserService", () => {
 
         expect(hashPassword).toHaveBeenCalledWith("plaintext-pw");
         expect(prismaMock.user.create).toHaveBeenCalledWith({
-          data: { email: createData.email, password: "salt:hash", role: Role.USER },
+          data: { email: createData.email, password: "salt:hash" },
           select: {
             id: true,
             email: true,
@@ -95,15 +90,16 @@ describe("UserService", () => {
       });
     });
 
-    describe("should default role to USER", () => {
+    describe("should leave the role to the column's default", () => {
       it("if no role is provided", async () => {
         (prismaMock.user.create as jest.Mock).mockResolvedValue(safeUser);
 
         await service.create(createData);
 
-        expect(prismaMock.user.create).toHaveBeenCalledWith(
-          expect.objectContaining({ data: expect.objectContaining({ role: Role.USER }) }),
-        );
+        const [[{ data }]] = (prismaMock.user.create as jest.Mock).mock.calls as [
+          [{ data: Record<string, unknown> }],
+        ];
+        expect(data).not.toHaveProperty("role");
       });
     });
 

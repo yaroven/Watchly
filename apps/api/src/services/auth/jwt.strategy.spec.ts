@@ -1,10 +1,10 @@
+import { JwtConfigName } from "@config/jwt.config";
 import { UnauthorizedException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Role } from "@prisma/client";
-import { JwtConfigName } from "../../config/jwt.config";
 import { UserService } from "../user/user.service";
-import { JwtPayload } from "./interfaces/jwt-payload.interface";
+import { JwtPayload } from "./auth.types";
 import { JwtStrategy } from "./jwt.strategy";
 
 describe("JwtStrategy", () => {

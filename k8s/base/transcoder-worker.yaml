@@ -26,8 +26,10 @@ spec:
           value: "2"
         - name: IMAGE_TRANSCODE_CONCURRENCY
           value: "4"
-        - name: REACTION_FLUSH_CONCURRENCY
+        - name: REACTION_RECOUNT_CONCURRENCY
           value: "8"
+        - name: S3_CLEANUP_CONCURRENCY
+          value: "2"
         resources:
           requests:
             cpu: 500m

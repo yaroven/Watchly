@@ -4,17 +4,17 @@
 
 Defined in `config/dev/docker-compose.yml`, started with `pnpm dev:up`.
 
-| Service | What it is | Dev port (host→container) |
-| --- | --- | --- |
-| `nginx` | Dev edge; this is the origin the browser uses | 4000 |
-| `client` | Next.js 16 App Router | behind nginx |
-| `api` | NestJS HTTP API — `src/main.ts` | 3000 |
-| `transcoder-worker` | Same image, `src/worker-main.ts` entrypoint | — |
-| `db` | Postgres | 5433→5432 |
-| `redis` | BullMQ backend | 6379 |
-| `localstack` | S3 stand-in | 4566 |
-| `grafana` | Log UI | 3001→3000 |
-| `loki` | Log store | 3100 |
+| Service             | What it is                                         | Dev port (host→container) |
+| ------------------- | -------------------------------------------------- | ------------------------- |
+| `nginx`             | Dev edge; this is the origin the browser uses      | 4000                      |
+| `client`            | Next.js 16 App Router                              | behind nginx              |
+| `api`               | NestJS HTTP API — `src/main.ts`                    | 3000                      |
+| `transcoder-worker` | Same image, `src/worker/worker-main.ts` entrypoint | —                         |
+| `db`                | Postgres                                           | 5433→5432                 |
+| `redis`             | BullMQ backend                                     | 6379                      |
+| `localstack`        | S3 stand-in                                        | 4566                      |
+| `grafana`           | Log UI                                             | 3001→3000                 |
+| `loki`              | Log store                                          | 3100                      |
 
 The api and the worker are the same build with different entrypoints and different
 Dockerfile targets (`runner`, `worker-runner`, plus `migrator` for schema jobs).
@@ -27,19 +27,17 @@ confirms it: `completeUpload` for a multipart video, `POST …/upload-url/comple
 **worker process** — not a thread in the API — picks it up, runs ffmpeg and writes its
 output to the processed bucket. Nothing listens to the bucket itself (ADR-0018).
 
-Every raw object carries a kind prefix. `src/services/s3/raw-key/` owns the scheme:
+Every raw object carries a kind prefix. `RawKey` (`src/services/s3/raw-key.ts`) owns the scheme, and the kinds are
+`RawObjectKind` (`src/services/s3/enums/raw-object-kind.enum.ts`):
 
-| Prefix | Queue | Output |
-| --- | --- | --- |
-| `title-video/<titleId>` | `video-transcode` | HLS, plus `transcodingStatus` and the `VideoTranscodingProgress` row the client polls |
-| `episode-video/<episodeId>` | `video-transcode` | as above, on the episode |
-| `user-avatar/<userId>/<uploadId>` | `image-transcode` | a 256×256 webp, plus `User.avatarKey` |
-| `title-poster/<titleId>/<uploadId>` | `image-transcode` | a 600×900 webp, plus `Title.posterKey` |
-| `season-poster/<seasonId>/<uploadId>` | `image-transcode` | a 600×900 webp, plus `Season.posterKey` |
-| `artist-photo/<artistId>/<uploadId>` | `image-transcode` | a 400×600 webp, plus `Artist.photoKey` |
-
-Objects uploaded before the scheme sit under a bare entity uuid; the manual
-`POST …/transcode` still finds them.
+| Prefix                                | Queue             | Output                                                                                |
+| ------------------------------------- | ----------------- | ------------------------------------------------------------------------------------- |
+| `title-video/<titleId>`               | `video-transcode` | HLS, plus `transcodingStatus` and the `VideoTranscodingProgress` row the client polls |
+| `episode-video/<episodeId>`           | `video-transcode` | as above, on the episode                                                              |
+| `user-avatar/<userId>/<uploadId>`     | `image-transcode` | a 256×256 webp, plus `User.avatarKey`                                                 |
+| `title-poster/<titleId>/<uploadId>`   | `image-transcode` | a 600×900 webp, plus `Title.posterKey`                                                |
+| `season-poster/<seasonId>/<uploadId>` | `image-transcode` | a 600×900 webp, plus `Season.posterKey`                                               |
+| `artist-photo/<artistId>/<uploadId>`  | `image-transcode` | a 400×600 webp, plus `Artist.photoKey`                                                |
 
 Playback is hls.js against a presigned URL. Avatars are served unsigned, since a public
 avatar gains nothing from an expiring link and loses browser caching.
@@ -90,7 +88,7 @@ that needs them. See ADR-0007 and ADR-0008.
 `deploy-kubernetes`, `backport`.
 
 Read the "What the gates actually check" section of the root `CLAUDE.md` before trusting
-a green run — in particular, the `lint` check is the PR *title* linter, ESLint never runs
+a green run — in particular, the `lint` check is the PR _title_ linter, ESLint never runs
 in CI, and the paths-filter wrappers let a job report success having built nothing.
 
 `deploy-kubernetes` is `workflow_dispatch` only, deliberately: it holds cluster

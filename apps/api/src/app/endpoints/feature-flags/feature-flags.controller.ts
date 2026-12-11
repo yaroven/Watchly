@@ -1,9 +1,9 @@
+import { OptionalAuth } from "@decorators/optional-auth.decorator";
 import { Controller, Get, Req } from "@nestjs/common";
 import { ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
+import { FeatureFlagService } from "@services/feature-flag/feature-flag.service";
+import { viewerContextOf } from "@services/feature-flag/utils/viewer-context.util";
 import type { Request } from "express";
-import { OptionalAuth } from "../../../decorators/optional-auth.decorator";
-import { FeatureFlagService } from "../../../services/feature-flag/feature-flag.service";
-import { viewerContextOf } from "../../../services/feature-flag/utils/viewer-context.util";
 import { FeatureFlagsDto } from "./dto/response/feature-flags.dto";
 
 @ApiTags("feature-flags")

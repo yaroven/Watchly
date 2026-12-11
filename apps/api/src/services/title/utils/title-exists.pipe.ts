@@ -1,13 +1,14 @@
-import { Injectable, PipeTransform } from "@nestjs/common";
-import { PrismaService } from "../../prisma/prisma.service";
-import assertTitleExists from "./assert-title-exists.util";
+import { Injectable, NotFoundException, PipeTransform } from "@nestjs/common";
+import { TitleService } from "../title.service";
 
 @Injectable()
 export class TitleExistsPipe implements PipeTransform<string, Promise<string>> {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly titleService: TitleService) {}
 
   async transform(id: string): Promise<string> {
-    await assertTitleExists(this.prisma, id);
+    if (!(await this.titleService.exists(id))) {
+      throw new NotFoundException(`Title with id ${id} not found`);
+    }
     return id;
   }
 }

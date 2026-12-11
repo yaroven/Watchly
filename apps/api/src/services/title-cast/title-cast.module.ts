@@ -1,11 +1,12 @@
 import { Module } from "@nestjs/common";
-import { ImageModule } from "../image/image.module";
+import { TitleCastRepository } from "@repositories/title-cast.repository";
+import { ArtistModule } from "../artist/artist.module";
 import { PrismaModule } from "../prisma/prisma.module";
 import { TitleCastService } from "./title-cast.service";
 
 @Module({
-  imports: [PrismaModule, ImageModule],
-  providers: [TitleCastService],
+  imports: [PrismaModule, ArtistModule],
+  providers: [TitleCastRepository, TitleCastService],
   exports: [TitleCastService],
 })
 export class TitleCastModule {}
