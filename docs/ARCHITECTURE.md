@@ -18,6 +18,9 @@ Defined in `config/dev/docker-compose.yml`, started with `pnpm dev:up`.
 
 The api and the worker are the same build with different entrypoints and different
 Dockerfile targets (`runner`, `worker-runner`, plus `migrator` for schema jobs).
+`deploy-kubernetes` pushes them, with the client, to GitHub Container Registry as
+`ghcr.io/yaroven/watchly-{api,transcoder-worker,migrator,client}`. The packages are public,
+so the cluster pulls them without credentials.
 
 ## Media pipeline
 

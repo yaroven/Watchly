@@ -12,7 +12,7 @@ resources:
   - external-secret.yaml
 
 images:
-  - name: docker.io/razanka/watchly-client
+  - name: ghcr.io/yaroven/watchly-client
     newTag: set-by-deploy-kubernetes
 
 patches:

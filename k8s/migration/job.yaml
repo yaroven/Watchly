@@ -10,7 +10,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: migrate
-          image: docker.io/razanka/watchly-migrator:latest
+          image: ghcr.io/yaroven/watchly-migrator:latest
           envFrom:
             - secretRef:
                 name: watchly-secrets

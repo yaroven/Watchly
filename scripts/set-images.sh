@@ -23,14 +23,14 @@ import sys
 env, sha = sys.argv[1], sys.argv[2]
 targets = {
     "k8s/base/kustomization.yaml": {
-        "docker.io/razanka/watchly-api": sha,
-        "docker.io/razanka/watchly-transcoder-worker": sha,
+        "ghcr.io/yaroven/watchly-api": sha,
+        "ghcr.io/yaroven/watchly-transcoder-worker": sha,
     },
     f"k8s/{env}/kustomization.yaml": {
-        "docker.io/razanka/watchly-client": f"{env}-{sha}",
+        "ghcr.io/yaroven/watchly-client": f"{env}-{sha}",
     },
     "k8s/migration/kustomization.yaml": {
-        "docker.io/razanka/watchly-migrator": sha,
+        "ghcr.io/yaroven/watchly-migrator": sha,
     },
 }
 
