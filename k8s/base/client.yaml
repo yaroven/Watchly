@@ -25,6 +25,8 @@ spec:
       labels:
         app.kubernetes.io/name: client
     spec:
+      imagePullSecrets:
+      - name: ghcr-pull
       containers:
       - name: client
         image: ghcr.io/yaroven/watchly-client

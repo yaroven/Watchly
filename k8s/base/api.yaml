@@ -28,6 +28,8 @@ spec:
         prometheus.io/scrape: "true"
         prometheus.io/port: "3000"
     spec:
+      imagePullSecrets:
+      - name: ghcr-pull
       containers:
       - name: api
         image: ghcr.io/yaroven/watchly-api

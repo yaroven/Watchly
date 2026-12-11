@@ -10,6 +10,7 @@ resources:
   - postgres.yaml
   - redis.yaml
   - external-secret.yaml
+  - ghcr-pull-secret.yaml
 
 images:
   - name: ghcr.io/yaroven/watchly-client
