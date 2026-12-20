@@ -11,11 +11,14 @@ import MenuItem from "@mui/material/MenuItem";
 import MuiSelect, { SelectChangeEvent } from "@mui/material/Select";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
+import { isMissing } from "@shared/api/not-found";
 import { useApiErrorMessage } from "@shared/api/use-api-error-message";
 import { INLINE_ERROR } from "@shared/api/write-errors";
-import { inputVariants, tokens } from "@shared/mui/theme";
+import { selectMenuProps, selectSx } from "@shared/mui/select";
+import { tokens } from "@shared/mui/theme";
 import Button from "@shared/ui/Button";
 import ConfirmDialog from "@shared/ui/ConfirmDialog";
+import ErrorScreen from "@shared/ui/ErrorScreen";
 import GradientCard from "@shared/ui/GradientCard";
 import Loader from "@shared/ui/Loader";
 import { useFormatter, useTranslations } from "next-intl";
@@ -25,35 +28,13 @@ interface UserDetailProps {
   id: string;
 }
 
-const selectSx = {
-  ...inputVariants.pill,
-  height: 44,
-  width: 220,
-  display: "flex",
-  alignItems: "center",
-  "& .MuiSelect-select": { padding: 0, minHeight: "unset", display: "flex", alignItems: "center" },
-  "& .MuiSelect-icon": { color: tokens.text.secondary, right: "12px" },
-};
-
-const menuProps = {
-  slotProps: {
-    paper: {
-      sx: {
-        mt: "4px",
-        borderRadius: "12px",
-        backgroundColor: tokens.surface.fill,
-        backgroundImage: "none",
-        border: `1px solid ${tokens.border.faint}`,
-      },
-    },
-  },
-};
+const roleSelectSx = { ...selectSx, height: 44, width: 220 };
 
 export default function UserDetail({ id }: UserDetailProps) {
   const t = useTranslations("user");
   const format = useFormatter();
   const currentUserId = useAuthStore((s) => s.userId);
-  const { data: user, isPending: isLoadingUser, isError } = useUser(id);
+  const { data: user, isPending: isLoadingUser, error, refetch, isFetching } = useUser(id);
 
   const [pendingRole, setPendingRole] = useState<Role | null>(null);
   const describeError = useApiErrorMessage();
@@ -72,7 +53,11 @@ export default function UserDetail({ id }: UserDetailProps) {
     );
   }
 
-  if (isError || !user) {
+  if (error && !user && !isMissing(error)) {
+    return <ErrorScreen onRetry={() => void refetch()} isRetrying={isFetching} homeHref={ADMIN.USERS} />;
+  }
+
+  if (!user) {
     return (
       <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "60vh", padding: "40px" }}>
         <GradientCard sx={{ p: "48px", display: "flex", flexDirection: "column", alignItems: "center", gap: "20px", textAlign: "center" }}>
@@ -87,7 +72,7 @@ export default function UserDetail({ id }: UserDetailProps) {
   }
 
   const isSelf = currentUserId === user.id;
-  const createdLabel = format.dateTime(new Date(user.createdAt), { year: "numeric", month: "long", day: "numeric" });
+  const createdLabel = format.dateTime(user.createdAt, { year: "numeric", month: "long", day: "numeric" });
 
   const handleRoleChange = (event: SelectChangeEvent<unknown>) => {
     const nextRole = event.target.value as Role;
@@ -99,7 +84,7 @@ export default function UserDetail({ id }: UserDetailProps) {
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: "28px", padding: { xs: "24px 16px 40px", md: "40px 36px 56px" } }}>
       <Box sx={{ display: "flex", flexDirection: "column" }}>
-        <Typography component="h1" variant="h2" sx={{ color: tokens.text.primary }}>
+        <Typography component="h1" variant="h2" sx={{ color: tokens.text.primary, overflowWrap: "anywhere" }}>
           {user.email}
         </Typography>
         <Typography sx={{ mt: "14px", maxWidth: "680px", color: "text.secondary" }}>{t("detail.subtitle")}</Typography>
@@ -108,7 +93,7 @@ export default function UserDetail({ id }: UserDetailProps) {
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: { xs: "1fr", md: "minmax(0, 1.15fr) minmax(0, 1fr)" },
+          gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1.15fr) minmax(0, 1fr)" },
           gap: "24px",
           alignItems: "start",
         }}
@@ -123,7 +108,13 @@ export default function UserDetail({ id }: UserDetailProps) {
           <Box sx={{ display: "flex", alignItems: "center", gap: "16px", flexWrap: "wrap" }}>
             <Tooltip title={isSelf ? t("detail.cannotChangeOwnRole") : ""} disableHoverListener={!isSelf}>
               <Box>
-                <MuiSelect value={user.role} onChange={handleRoleChange} disabled={isSelf || isPending} MenuProps={menuProps} sx={selectSx}>
+                <MuiSelect
+                  value={user.role}
+                  onChange={handleRoleChange}
+                  disabled={isSelf || isPending}
+                  MenuProps={selectMenuProps}
+                  sx={roleSelectSx}
+                >
                   <MenuItem value={Role.ADMIN}>{t(`role.${Role.ADMIN}`)}</MenuItem>
                   <MenuItem value={Role.USER}>{t(`role.${Role.USER}`)}</MenuItem>
                 </MuiSelect>
@@ -166,7 +157,16 @@ export default function UserDetail({ id }: UserDetailProps) {
 function InfoRow({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
     <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "16px", py: "10px" }}>
-      <Typography sx={{ color: "text.secondary", fontWeight: 700, fontSize: "13px", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+      <Typography
+        sx={{
+          color: "text.secondary",
+          fontWeight: 700,
+          fontSize: "13px",
+          textTransform: "uppercase",
+          letterSpacing: "0.06em",
+          flexShrink: 0,
+        }}
+      >
         {label}
       </Typography>
       <Typography
@@ -175,6 +175,7 @@ function InfoRow({ label, value, mono }: { label: string; value: string; mono?: 
           fontFamily: mono ? "monospace" : "inherit",
           fontSize: mono ? "13px" : "15px",
           textAlign: "right",
+          overflowWrap: "anywhere",
         }}
       >
         {value}

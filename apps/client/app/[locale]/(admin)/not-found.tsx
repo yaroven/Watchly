@@ -1,6 +1,7 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { ADMIN } from "@shared/lib/routes";
+import { tokens } from "@shared/mui/theme";
 import Button from "@shared/ui/Button";
 import GradientCard from "@shared/ui/GradientCard";
 import { getTranslations } from "next-intl/server";
@@ -19,7 +20,7 @@ export default async function NotFound() {
           >
             {t("header.panel")}
           </Typography>
-          <Typography component="h1" variant="h4" sx={{ color: "#ffffff" }}>
+          <Typography component="h1" variant="h4" sx={{ color: tokens.text.primary }}>
             {t("notFound.title")}
           </Typography>
           <Typography sx={{ color: "text.secondary", maxWidth: "420px" }}>{t("notFound.description")}</Typography>

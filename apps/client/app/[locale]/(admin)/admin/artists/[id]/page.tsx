@@ -1,5 +1,5 @@
 import { ArtistDetail, ArtistService } from "@features/artist";
-import { notFound } from "next/navigation";
+import { notFoundIfMissing } from "@shared/api/not-found";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -8,12 +8,7 @@ interface PageProps {
 export default async function Page({ params }: PageProps) {
   const { id } = await params;
 
-  const artist = await ArtistService.getById(id).catch((error) => {
-    console.error("Failed to fetch artist details", error);
-    return null;
-  });
-
-  if (!artist) return notFound();
+  const artist = await ArtistService.getById(id).catch(notFoundIfMissing);
 
   return <ArtistDetail artist={artist} />;
 }

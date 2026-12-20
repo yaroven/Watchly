@@ -13,7 +13,6 @@ import {
   useSetCommentReaction,
 } from "@/features/comment";
 import { FeatureGate } from "@/features/feature-flags";
-import { useRouter } from "@/i18n/navigation";
 import Role from "@/types/role";
 import { ThumbDown as DislikeIcon, ThumbUp as LikeIcon, ChatBubble as ReplyIcon } from "@mui/icons-material";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlineOutlined";
@@ -22,13 +21,14 @@ import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { useApiErrorMessage } from "@shared/api/use-api-error-message";
+import { useRouter } from "@shared/i18n/navigation";
 import { formatCount } from "@shared/lib/format-count";
 import { useViewer } from "@shared/lib/use-viewer";
 import { nextVote, viewerControl } from "@shared/lib/viewer-control";
 import { tokens } from "@shared/mui/theme";
 import Avatar from "@shared/ui/Avatar";
 import Button from "@shared/ui/Button";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 interface CommentCardProps {
@@ -37,8 +37,6 @@ interface CommentCardProps {
   depth?: number;
   listRefreshFailed?: boolean;
 }
-
-const FALLBACK_AVATAR = "https://picsum.photos/id/1074/120/120";
 
 function relativeTimeArgs(postedAt: Date): [Date, { now: Date; unit: "minute" | "hour" | "day" }] {
   const now = new Date();
@@ -52,6 +50,7 @@ function relativeTimeArgs(postedAt: Date): [Date, { now: Date; unit: "minute" | 
 }
 
 export default function CommentCard({ comment, titleId, depth = 0, listRefreshFailed = false }: CommentCardProps) {
+  const locale = useLocale();
   const t = useTranslations("title.reviews.comment");
   const format = useFormatter();
   const router = useRouter();
@@ -132,7 +131,7 @@ export default function CommentCard({ comment, titleId, depth = 0, listRefreshFa
           </Box>
         )}
 
-        <Avatar src={comment.author.avatarUrl ?? FALLBACK_AVATAR} alt={comment.author.name} size={isReply ? 36 : 48} />
+        <Avatar src={comment.author.avatarUrl} alt={comment.author.name} size={isReply ? 36 : 48} />
         <Box sx={{ flex: 1, display: "flex", flexDirection: "column", gap: "8px", minWidth: 0 }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
             <Typography sx={{ fontSize: isReply ? "15px" : "16px", fontWeight: 600 }}>{comment.author.name}</Typography>
@@ -165,7 +164,7 @@ export default function CommentCard({ comment, titleId, depth = 0, listRefreshFa
               >
                 <LikeIcon sx={{ fontSize: "18px" }} />
                 <Typography component="span" sx={{ fontSize: "13px" }}>
-                  {formatCount(comment.likes)}
+                  {formatCount(comment.likes, locale)}
                 </Typography>
               </Box>
               <Box
@@ -179,7 +178,7 @@ export default function CommentCard({ comment, titleId, depth = 0, listRefreshFa
               >
                 <DislikeIcon sx={{ fontSize: "18px" }} />
                 <Typography component="span" sx={{ fontSize: "13px" }}>
-                  {formatCount(comment.dislikes)}
+                  {formatCount(comment.dislikes, locale)}
                 </Typography>
               </Box>
             </FeatureGate>
@@ -194,7 +193,7 @@ export default function CommentCard({ comment, titleId, depth = 0, listRefreshFa
               >
                 <ReplyIcon sx={{ fontSize: "18px" }} />
                 <Typography component="span" sx={{ fontSize: "13px" }}>
-                  {formatCount(comment.replyCount)}
+                  {formatCount(comment.replyCount, locale)}
                 </Typography>
               </Box>
             )}

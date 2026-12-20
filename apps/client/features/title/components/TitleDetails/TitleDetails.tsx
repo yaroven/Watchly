@@ -12,6 +12,7 @@ import { castCoverage, toCastRows } from "@/features/title/components/TitleCastM
 import TitleForm from "@/features/title/components/TitleForm";
 import type { TitleEditStatus } from "@/features/title/components/TitleForm/TitleForm";
 import { Title } from "@/features/title/schemas/title";
+import { releaseYear } from "@features/title/lib/release-date";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Tab from "@mui/material/Tab";
@@ -24,7 +25,7 @@ import { EditingLanguageProvider, useEditingLanguage } from "@shared/lib/editing
 import { useTabA11y } from "@shared/lib/use-tab-a11y";
 import { tokens } from "@shared/mui/theme";
 import ContentTranslationEditor from "@shared/ui/TranslationEditor/ContentTranslationEditor";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import DeleteModal from "./components/DeleteModal";
 import TitleEditorBar from "./components/TitleEditorBar";
@@ -75,7 +76,6 @@ function TitleDetailsScreen({ title, initialSeasons }: TitleDetailsProps) {
 
   const t = useTranslations("title.details");
   const tEditor = useTranslations("title.editor");
-  const format = useFormatter();
   const describeError = useApiErrorMessage();
   const [ratingsSync, setRatingsSync] = useState<{ severity: "info" | "error"; text: string } | null>(null);
   const { mutate: syncRatings, isPending: isSyncingRatings } = useSyncTitleRatings({
@@ -106,7 +106,7 @@ function TitleDetailsScreen({ title, initialSeasons }: TitleDetailsProps) {
 
   const meta = [
     tEditor(`meta.${currentTitle.type}`),
-    currentTitle.releaseDate ? format.dateTime(new Date(currentTitle.releaseDate), { year: "numeric" }) : null,
+    releaseYear(currentTitle) || null,
     isSeries
       ? tEditor("meta.seasons", { count: seasons.length })
       : currentTitle.runtime

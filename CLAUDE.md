@@ -22,6 +22,7 @@ pnpm test                   # api (jest) + client (vitest)
 pnpm --filter api test      # jest; rootDir=src, *.spec.ts only
 pnpm --filter api test --testPathPattern=title-engagement # one suite (no `--`)
 pnpm --filter client test   # vitest; unit only, no DOM environment
+pnpm contract               # openapi.json and the client's api types, after a DTO change
 ```
 
 Swagger: `http://localhost:3000/docs`. Deploys go through the `deploy-kubernetes` workflow (manual dispatch).
@@ -48,10 +49,9 @@ Swagger: `http://localhost:3000/docs`. Deploys go through the `deploy-kubernetes
 
 Worth knowing before trusting a green build:
 
-- **ESLint runs on `apps/api` only.** The "Build API" job runs `pnpm --filter api lint` over
-  the whole api before building. `apps/client` is still linted only in the pre-commit hook, on
-  staged files. The check named `lint` is `pr-title-lint` — it lints the pull request _title_,
-  not the code.
+- **ESLint runs over both apps.** "Build API" and "Build Client" lint the whole app before
+  building, and the client allows no warnings. The check named `lint` is `pr-title-lint` — it
+  lints the pull request _title_, not the code.
 - **There is no typecheck job.** Types are checked as a side effect of `nest build` and
   `next build`. For the api that holds only because `nest-cli.json` sets
   `"typeCheck": true` — the SWC builder does not check types without it, and until that
@@ -64,6 +64,13 @@ Worth knowing before trusting a green build:
   explicitly off; `strictNullChecks` is on. `apps/client` is `strict: true`.
 - **CI jobs are wrapped in `dorny/paths-filter`.** A PR touching only `apps/api` still
   reports a green "Build Client" that built nothing.
+- **The client's zod schemas are checked against the api's DTOs.** `apps/api/openapi.json` is
+  exported from the built api, the client's types are generated from it, and
+  `apps/client/types/api-contract.ts` fails the type check when a response schema would reject
+  what the DTO describes. After changing a response DTO run `pnpm contract` and commit both
+  generated files; CI fails when either is stale. It trusts the decorators, so a field that can
+  be `null` needs `@ApiProperty({ type: String, nullable: true })`. Query strings and request
+  bodies are not covered.
 - **`apps/client` tests are unit-only.** vitest, no DOM environment, and coverage is
   limited to the auth plumbing in `shared/`. Nothing renders a component, so component
   behaviour is still only verified by hand.

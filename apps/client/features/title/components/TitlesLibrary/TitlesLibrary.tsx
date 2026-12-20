@@ -3,12 +3,12 @@
 import { useSyncAllRatings } from "@/features/title/api/use-title-mutations";
 import useTitles from "@/features/title/api/use-titles";
 import { transcodingPollInterval } from "@/features/transcoding";
-import { useRouter } from "@/i18n/navigation";
 import { ADMIN } from "@/shared/lib/routes";
 import Pagination from "@/shared/ui/Pagination";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import { useApiErrorMessage } from "@shared/api/use-api-error-message";
+import { useRouter } from "@shared/i18n/navigation";
 import { useClampedPage } from "@shared/lib/list-state";
 import { useTranslations } from "next-intl";
 import { useState } from "react";

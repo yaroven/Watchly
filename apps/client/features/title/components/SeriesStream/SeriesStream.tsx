@@ -1,17 +1,17 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
 import type { Episode } from "@features/episodes";
-import { CustomVideoPlayer, VideoPlayerSkeleton } from "@features/player";
+import { StreamPlayer } from "@features/player";
 import type { Season } from "@features/season";
 import StreamEpisodesSidebar from "@features/title/components/StreamEpisodesSidebar";
 import StreamFilmInfo from "@features/title/components/StreamFilmInfo";
-import StreamPhotos from "@features/title/components/StreamPhotos";
 import TitleReviews from "@features/title/components/TitleReviews";
 import type { Title } from "@features/title/schemas/title";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import { useRouter } from "@shared/i18n/navigation";
 import { APP } from "@shared/lib/routes";
+import { VideoPlayerSkeleton } from "@shared/ui/VideoPlayer";
 import { useTranslations } from "next-intl";
 import { useSeriesPlayback } from "./use-series-playback";
 
@@ -30,6 +30,7 @@ export default function SeriesStream({ title, season, episodes, initialEpisodeUr
     episode: activeEpisode,
     streamUrl,
     startAt,
+    autoPlay,
     isLoading: isStreamLoading,
     select,
     playNext,
@@ -47,16 +48,12 @@ export default function SeriesStream({ title, season, episodes, initialEpisodeUr
           sx={{
             flex: "2 1 500px",
             minWidth: 0,
-            borderRadius: "20px",
-            border: "1px solid",
-            borderColor: "primary.main",
-            overflow: "hidden",
           }}
         >
           {isStreamLoading ? (
             <VideoPlayerSkeleton />
           ) : streamUrl ? (
-            <CustomVideoPlayer key={activeEpisodeId} src={streamUrl} startAt={startAt} onEnded={playNext} />
+            <StreamPlayer key={activeEpisodeId} src={streamUrl} startAt={startAt} autoPlay={autoPlay} onEnded={playNext} />
           ) : (
             <Typography sx={{ color: "text.secondary", p: "24px" }}>{t("streamUnavailable")}</Typography>
           )}
@@ -78,7 +75,6 @@ export default function SeriesStream({ title, season, episodes, initialEpisodeUr
         title={title}
         episodeLabel={activeEpisode ? t("streamLabel", { season: season.number, episode: activeEpisode.number }) : undefined}
       />
-      <StreamPhotos title={title} />
       <TitleReviews title={title} />
     </Box>
   );

@@ -1,4 +1,4 @@
-import { routing } from "@/i18n/routing";
+import { routing } from "@shared/i18n/routing";
 import { hasLocale } from "next-intl";
 
 export async function resolveRequestLocale(): Promise<string | undefined> {

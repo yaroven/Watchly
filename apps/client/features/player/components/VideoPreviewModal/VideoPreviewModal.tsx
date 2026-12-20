@@ -1,11 +1,11 @@
 "use client";
 
-import CustomVideoPlayer from "@/features/player/components/CustomVideoPlayer";
 import Modal from "@/shared/ui/Modal";
 import AutorenewIcon from "@mui/icons-material/Autorenew";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { tokens } from "@shared/mui/theme";
+import VideoPlayer from "@shared/ui/VideoPlayer";
 import { useTranslations } from "next-intl";
 
 interface VideoPreviewModalProps {
@@ -28,8 +28,8 @@ export default function VideoPreviewModal({ isOpen, onClose, streamUrl, title, i
 
         <Box
           sx={{
+            "--media-border-radius": "12px",
             borderRadius: "12px",
-            overflow: "hidden",
             backgroundColor: tokens.surface.dropzone,
             minHeight: 260,
             display: "flex",
@@ -52,7 +52,7 @@ export default function VideoPreviewModal({ isOpen, onClose, streamUrl, title, i
               <Typography sx={{ fontSize: "14px" }}>{t("preview.loading")}</Typography>
             </Box>
           ) : streamUrl ? (
-            <CustomVideoPlayer src={streamUrl} />
+            <VideoPlayer src={streamUrl} />
           ) : (
             <Typography sx={{ fontSize: "14px", color: tokens.feedback.error }}>{t("preview.error")}</Typography>
           )}

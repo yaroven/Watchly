@@ -1,46 +1,42 @@
-import { parseApiDate } from "@/shared/lib/parse-api-date";
-import api from "@shared/api/axios";
-import { GetAllUsersDto, UpdateUserRoleDto, User } from "../schemas/user";
+import { createOperation } from "@shared/api/client";
+import parseResponse from "@shared/api/client/parseResponse";
+import { pageSchema } from "@shared/api/response-schemas";
+import { GetAllUsersDto, UpdateUserRoleDto, User, userSchema } from "../schemas/user";
 
 const prefix = "users";
 
-interface ApiUser extends Omit<User, "createdAt"> {
-  createdAt: string;
-}
-
-const mapUser = (user: ApiUser): User => ({
-  ...user,
-  createdAt: parseApiDate(user.createdAt),
-});
+const userPageSchema = pageSchema(userSchema);
 
 const UserService = {
-  getAll: async ({ page = 1, limit = 20, searchString = "", role }: GetAllUsersDto = {}): Promise<{
-    items: User[];
-    totalCount: number;
-  }> => {
-    const filter: string[] = [];
-    if (searchString) filter.push(`email:like:${searchString}`);
-    if (role) filter.push(`role:eq:${role}`);
+  getAll: createOperation(
+    async (
+      client,
+      { page = 1, limit = 20, searchString = "", role }: GetAllUsersDto = {},
+    ): Promise<{
+      items: User[];
+      totalCount: number;
+    }> => {
+      const filter: string[] = [];
+      if (searchString) filter.push(`email:like:${searchString}`);
+      if (role) filter.push(`role:eq:${role}`);
 
-    const { data } = await api.get<{ items: ApiUser[]; totalCount: number }>(`/${prefix}`, {
-      params: { page, limit, filter: filter.length ? filter : undefined },
-      paramsSerializer: { indexes: null },
-    });
-    return {
-      ...data,
-      items: data.items.map(mapUser),
-    };
-  },
+      return parseResponse(
+        userPageSchema,
+        await client.get(`/${prefix}`, {
+          params: { page, limit, filter: filter.length ? filter : undefined },
+          paramsSerializer: { indexes: null },
+        }),
+      );
+    },
+  ),
 
-  getById: async (id: string): Promise<User> => {
-    const { data } = await api.get<ApiUser>(`/${prefix}/${id}`);
-    return mapUser(data);
-  },
+  getById: createOperation(async (client, id: string): Promise<User> => {
+    return parseResponse(userSchema, await client.get(`/${prefix}/${id}`));
+  }),
 
-  updateRole: async (id: string, data: UpdateUserRoleDto): Promise<User> => {
-    const { data: user } = await api.patch<ApiUser>(`/${prefix}/${id}/role`, data);
-    return mapUser(user);
-  },
+  updateRole: createOperation(async (client, id: string, data: UpdateUserRoleDto): Promise<User> => {
+    return parseResponse(userSchema, await client.patch(`/${prefix}/${id}/role`, data));
+  }),
 };
 
 export default UserService;

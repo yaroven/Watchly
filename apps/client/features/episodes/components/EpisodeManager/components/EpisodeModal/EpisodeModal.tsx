@@ -52,7 +52,7 @@ export default function EpisodeModal() {
 
   return (
     <Modal isOpen={isModalOpen} onClose={handleClose} onExited={clearEditor}>
-      <Box sx={{ display: "flex", flexDirection: "column", gap: "20px", minWidth: 300 }}>
+      <Box sx={{ display: "flex", flexDirection: "column", gap: "20px", minWidth: { xs: 0, sm: 300 } }}>
         <Box sx={{ display: "flex", flexDirection: "column", gap: "6px", pr: "44px" }}>
           <Typography component="h2" sx={{ fontSize: "22px", fontWeight: 700, color: tokens.text.primary }}>
             {editingEpisode ? t("form.editTitle") : t("form.addTitle")}

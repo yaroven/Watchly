@@ -4,6 +4,7 @@ import { episodeKeys } from "@/features/episodes/api/episode.keys";
 import genreKeys from "@/features/genre/api/genre.keys";
 import seasonKeys from "@/features/season/api/season.keys";
 import titleEngagementKeys from "@/features/title-engagement/api/title-engagement.keys";
+import watchlistKeys from "@/features/watchlist/api/watchlist.keys";
 import type { ViewerKey } from "@shared/lib/use-viewer";
 import { partialMatchKey, type QueryKey } from "@tanstack/react-query";
 import { describe, expect, it } from "vitest";
@@ -23,7 +24,7 @@ describe("catalogueCopies.title", () => {
     ["the title's detail, in either language", titleKeys.detailFor(TITLE, VIEWER, "uk")],
     ["the title's translations", titleKeys.translations(TITLE)],
     ["every rail the title may sit in", titleKeys.listFor({ genreId: "g-1" } as never, VIEWER, "uk")],
-    ["every watchlist page, whose cards carry the title's name", titleEngagementKeys.watchlist({ page: 2 }, VIEWER, "en")],
+    ["every watchlist page, whose cards carry the title's name", watchlistKeys.listFor({ page: 2 }, VIEWER, "en")],
   ])("should refresh %s", (_what, key) => {
     expect(covers(copies, key)).toBe(true);
   });
@@ -42,7 +43,7 @@ describe("catalogueCopies.titleEngagement", () => {
 
   it.each([
     ["the title's engagement block", titleEngagementKeys.detail(TITLE, VIEWER)],
-    ["every watchlist page, in either language", titleEngagementKeys.watchlist({ page: 2 }, VIEWER, "uk")],
+    ["every watchlist page, in either language", watchlistKeys.listFor({ page: 2 }, VIEWER, "uk")],
     ["the title's detail", titleKeys.detailFor(TITLE, VIEWER, "en")],
     ["the title's detail in Ukrainian", titleKeys.detailFor(TITLE, VIEWER, "uk")],
     ["every rail the title may sit in", titleKeys.listFor({ genreId: "g-1" } as never, VIEWER, "uk")],
@@ -71,7 +72,7 @@ describe("catalogueCopies.anyGenre", () => {
     ["a genre's translations", genreKeys.translations("g-1")],
     ["every title detail, which embeds its genres", titleKeys.detailFor(TITLE, VIEWER, "uk")],
     ["every title rail", titleKeys.listFor({}, VIEWER, "en")],
-    ["every watchlist page, whose cards show genre names", titleEngagementKeys.watchlist({ page: 1 }, VIEWER, "uk")],
+    ["every watchlist page, whose cards show genre names", watchlistKeys.listFor({ page: 1 }, VIEWER, "uk")],
   ])("should refresh %s", (_what, key) => {
     expect(covers(copies, key)).toBe(true);
   });

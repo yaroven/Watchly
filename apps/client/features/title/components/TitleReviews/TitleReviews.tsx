@@ -3,7 +3,6 @@
 import { type CommentSortMode, useComments, useCreateComment } from "@/features/comment";
 import { useRemoveTitleRating, useSetTitleRating, useTitleEngagement } from "@/features/title-engagement";
 import type { Title } from "@/features/title/schemas/title";
-import { useRouter } from "@/i18n/navigation";
 import ExpandMore from "@mui/icons-material/ExpandMore";
 import ForumIcon from "@mui/icons-material/Forum";
 import SortIcon from "@mui/icons-material/Sort";
@@ -14,13 +13,14 @@ import Switch from "@mui/material/Switch";
 import Typography from "@mui/material/Typography";
 import { useApiErrorMessage } from "@shared/api/use-api-error-message";
 import { INLINE_ERROR } from "@shared/api/write-errors";
+import { useRouter } from "@shared/i18n/navigation";
 import { formatCount } from "@shared/lib/format-count";
 import { useLoginPath } from "@shared/lib/use-login-path";
 import { useViewer } from "@shared/lib/use-viewer";
 import { viewerControl } from "@shared/lib/viewer-control";
 import { tokens } from "@shared/mui/theme";
 import Button from "@shared/ui/Button";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import CommentCard from "./components/CommentCard";
 
@@ -33,6 +33,7 @@ const SORT_OPTIONS: CommentSortMode[] = ["newest", "oldest", "hottest"];
 const PAGE_SIZE = 5;
 
 export default function TitleReviews({ title }: TitleReviewsProps) {
+  const locale = useLocale();
   const t = useTranslations("title.reviews");
   const describeError = useApiErrorMessage();
   const viewer = useViewer();
@@ -103,7 +104,7 @@ export default function TitleReviews({ title }: TitleReviewsProps) {
             : t("averageScore", {
                 score: engagement.averageScore,
                 count: engagement.ratingCount,
-                formatted: formatCount(engagement.ratingCount),
+                formatted: formatCount(engagement.ratingCount, locale),
               })}
         </Typography>
       </Box>
@@ -213,7 +214,8 @@ export default function TitleReviews({ title }: TitleReviewsProps) {
         sx={{
           display: "flex",
           alignItems: "center",
-          gap: "16px",
+          flexWrap: "wrap",
+          gap: { xs: "8px", sm: "16px" },
           borderRadius: "12px",
           border: "1px solid",
           borderColor: "divider",
@@ -234,8 +236,8 @@ export default function TitleReviews({ title }: TitleReviewsProps) {
               font: "inherit",
               cursor: "pointer",
               borderRadius: "999px",
-              px: "16px",
-              py: "6px",
+              px: { xs: "12px", sm: "16px" },
+              py: { xs: "8px", sm: "6px" },
               fontSize: "14px",
               fontWeight: 600,
               color: sortMode === key ? "primary.contrastText" : "text.secondary",
@@ -245,7 +247,7 @@ export default function TitleReviews({ title }: TitleReviewsProps) {
             {t(`sort.${key}`)}
           </Box>
         ))}
-        <Typography sx={{ fontSize: "14px", color: "text.secondary", ml: "auto" }}>({formatCount(totalCount)})</Typography>
+        <Typography sx={{ fontSize: "14px", color: "text.secondary", ml: "auto" }}>({formatCount(totalCount, locale)})</Typography>
       </Box>
 
       <Box sx={{ display: "flex", flexDirection: "column", gap: "16px" }}>

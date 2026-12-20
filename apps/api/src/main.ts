@@ -3,12 +3,13 @@ import { DEV_DEFAULTS } from "@config/dev-defaults.const";
 import { requireInProduction } from "@config/env.util";
 import { ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
-import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import { SwaggerModule } from "@nestjs/swagger";
 import { httpMetricsMiddleware } from "@services/metrics/http-metrics.middleware";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import { Logger, LoggerErrorInterceptor } from "nestjs-pino";
 import { collectDefaultMetrics } from "prom-client";
+import { createApiDocument } from "./swagger";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
@@ -39,13 +40,7 @@ async function bootstrap() {
   const allowedOrigins = corsAllowedOrigins.split(",").map((origin) => origin.trim());
   app.enableCors({ origin: allowedOrigins, credentials: true });
 
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle("Watchly API")
-    .setDescription("Titles, seasons, episodes, and video transcoding pipeline")
-    .setVersion("1.0")
-    .build();
-  const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup("docs", app, swaggerDocument);
+  SwaggerModule.setup("docs", app, createApiDocument(app));
 
   await app.listen(process.env.PORT ?? 3000, "0.0.0.0");
 }

@@ -1,5 +1,4 @@
-import { Comment, CommentReaction } from "../schemas/comment";
-import { CommentPage } from "./comment.service";
+import { Comment, CommentPage, CommentReaction } from "../schemas/comment";
 
 export interface InfiniteComments {
   pages: CommentPage[];

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
+import { useRouter } from "@shared/i18n/navigation";
 import { isValidTimeZone, TIME_ZONE_COOKIE } from "@shared/lib/time-zone";
 import { useTimeZone } from "next-intl";
 import { useEffect } from "react";

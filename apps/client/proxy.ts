@@ -1,6 +1,6 @@
-import { routing } from "@/i18n/routing";
 import { authProxy } from "@/proxies/auth.proxy";
 import i18nProxy from "@/proxies/i18n.proxy";
+import { routing } from "@shared/i18n/routing";
 import type { NextRequest } from "next/server";
 
 const adminRoute = new RegExp(`^(/(${routing.locales.join("|")}))?/admin(/|$)`);

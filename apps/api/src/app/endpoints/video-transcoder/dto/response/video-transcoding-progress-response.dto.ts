@@ -1,5 +1,5 @@
 import { VideoTranscodingProgress } from "@models/video-transcoding-progress.model";
-import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { ApiProperty } from "@nestjs/swagger";
 
 export class VideoTranscodingProgressResponseDto implements VideoTranscodingProgress {
   @ApiProperty({ format: "uuid" })
@@ -14,9 +14,9 @@ export class VideoTranscodingProgressResponseDto implements VideoTranscodingProg
   @ApiProperty()
   progressPercentage: number;
 
-  @ApiPropertyOptional({ format: "uuid" })
+  @ApiProperty({ type: String, nullable: true, format: "uuid" })
   titleId: string | null;
 
-  @ApiPropertyOptional({ format: "uuid" })
+  @ApiProperty({ type: String, nullable: true, format: "uuid" })
   episodeId: string | null;
 }

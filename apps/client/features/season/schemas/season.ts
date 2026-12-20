@@ -1,21 +1,23 @@
-import type { ContentLocaleInfo, ContentTranslation } from "@shared/lib/content-locale";
+import { apiDateSchema, contentLocaleSchema } from "@shared/api/response-schemas";
+import type { ContentTranslation } from "@shared/lib/content-locale";
 import type { useTranslations } from "next-intl";
 import { z } from "zod";
 
 export const SEASON_CONTENT_LIMITS = { name: 255, description: 2000 } as const;
 
-export interface Season {
-  id: string;
-  createdAt: Date;
-  updatedAt: Date;
-  number: number;
-  name: string;
-  description: string;
-  posterUrl?: string;
-  titleId: string;
-  episodes: string[];
-  content: ContentLocaleInfo;
-}
+export const seasonSchema = z.object({
+  id: z.string(),
+  createdAt: apiDateSchema,
+  updatedAt: apiDateSchema,
+  number: z.number(),
+  name: z.string(),
+  description: z.string(),
+  posterUrl: z.string().nullable(),
+  titleId: z.string(),
+  content: contentLocaleSchema,
+});
+
+export type Season = z.infer<typeof seasonSchema>;
 
 type SeasonTranslator = ReturnType<typeof useTranslations<"season">>;
 

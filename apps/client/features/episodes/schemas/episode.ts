@@ -1,21 +1,24 @@
 import TranscodingStatus from "@/types/transcoding-status";
-import type { ContentLocaleInfo, ContentTranslation } from "@shared/lib/content-locale";
+import { apiDateSchema, contentLocaleSchema } from "@shared/api/response-schemas";
+import type { ContentTranslation } from "@shared/lib/content-locale";
 import type { useTranslations } from "next-intl";
 import { z } from "zod";
 
 export const EPISODE_CONTENT_LIMITS = { name: 255, description: 2000 } as const;
 
-export interface Episode {
-  id: string;
-  createdAt: Date;
-  updatedAt: Date;
-  number: number;
-  name: string;
-  description: string;
-  seasonId: string;
-  transcodingStatus: TranscodingStatus;
-  content: ContentLocaleInfo;
-}
+export const episodeSchema = z.object({
+  id: z.string(),
+  createdAt: apiDateSchema,
+  updatedAt: apiDateSchema,
+  number: z.number(),
+  name: z.string(),
+  description: z.string(),
+  seasonId: z.string(),
+  transcodingStatus: z.enum(TranscodingStatus),
+  content: contentLocaleSchema,
+});
+
+export type Episode = z.infer<typeof episodeSchema>;
 
 type EpisodesTranslator = ReturnType<typeof useTranslations<"episodes">>;
 

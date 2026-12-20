@@ -1,9 +1,9 @@
 "use client";
 
 import { FeatureGate } from "@/features/feature-flags";
-import { ReactionType, useSetTitleReaction, useSetTitleWatchlist, useTitleEngagement } from "@/features/title-engagement";
+import { ReactionType, useSetTitleReaction, useTitleEngagement } from "@/features/title-engagement";
 import type { Title } from "@/features/title/schemas/title";
-import { useRouter } from "@/i18n/navigation";
+import { useSetTitleWatchlist } from "@/features/watchlist/api/use-watchlist-mutations";
 import { getOptimizedImageSrc } from "@/shared/lib/get-optimized-image-src";
 import AddIcon from "@mui/icons-material/Add";
 import IosShareIcon from "@mui/icons-material/IosShare";
@@ -15,13 +15,14 @@ import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
 import Typography from "@mui/material/Typography";
 import { INLINE_ERROR } from "@shared/api/write-errors";
+import { useRouter } from "@shared/i18n/navigation";
 import { formatCount } from "@shared/lib/format-count";
 import { useLoginPath } from "@shared/lib/use-login-path";
 import { useViewer } from "@shared/lib/use-viewer";
 import { nextVote, viewerControl } from "@shared/lib/viewer-control";
 import { tokens } from "@shared/mui/theme";
 import Button from "@shared/ui/Button";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
@@ -32,6 +33,7 @@ interface StreamFilmInfoProps {
 }
 
 export default function StreamFilmInfo({ title, episodeLabel, rating }: StreamFilmInfoProps) {
+  const locale = useLocale();
   const t = useTranslations("title.engagement");
   const router = useRouter();
   const signInPath = useLoginPath();
@@ -121,7 +123,7 @@ export default function StreamFilmInfo({ title, episodeLabel, rating }: StreamFi
             >
               <ThumbUpIcon sx={{ fontSize: "18px" }} />
               <Typography component="span" sx={{ fontSize: "13px" }}>
-                {formatCount(engagement.likes)}
+                {formatCount(engagement.likes, locale)}
               </Typography>
             </Box>
             <Box
@@ -210,7 +212,7 @@ export default function StreamFilmInfo({ title, episodeLabel, rating }: StreamFi
               {viewerEngagement ? (viewerEngagement.inWatchlist ? t("inWatchlist") : t("addToWatchlist")) : t("watchlist")}
             </Typography>
             <Typography sx={{ fontSize: "11px", color: tokens.surface.default, opacity: 0.75, lineHeight: 1.2 }}>
-              {t("addedBy", { count: engagement.watchlistCount, formatted: formatCount(engagement.watchlistCount) })}
+              {t("addedBy", { count: engagement.watchlistCount, formatted: formatCount(engagement.watchlistCount, locale) })}
             </Typography>
           </Box>
         </Box>

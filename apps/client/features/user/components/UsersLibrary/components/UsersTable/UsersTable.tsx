@@ -10,6 +10,7 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
+import { headCellSx, wideCellSx, wideHeadCellSx } from "@shared/mui/table";
 import { tokens } from "@shared/mui/theme";
 import GradientCard from "@shared/ui/GradientCard";
 import { useTranslations } from "next-intl";
@@ -19,14 +20,6 @@ interface UsersTableProps {
   users: User[];
   loading?: boolean;
 }
-
-const HEAD_CELL_SX = {
-  color: "text.secondary",
-  fontWeight: 700,
-  textTransform: "uppercase",
-  letterSpacing: "0.06em",
-  fontSize: "12px",
-};
 
 const SKELETON_ROWS = Array.from({ length: 6 }, (_, index) => index);
 
@@ -39,10 +32,10 @@ export default function UsersTable({ users, loading }: UsersTableProps) {
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell sx={HEAD_CELL_SX}>{t("fields.email")}</TableCell>
-              <TableCell sx={HEAD_CELL_SX}>{t("fields.role")}</TableCell>
-              <TableCell sx={HEAD_CELL_SX}>{t("fields.joined")}</TableCell>
-              <TableCell sx={HEAD_CELL_SX}>{t("table.actions")}</TableCell>
+              <TableCell sx={headCellSx}>{t("fields.email")}</TableCell>
+              <TableCell sx={wideHeadCellSx}>{t("fields.role")}</TableCell>
+              <TableCell sx={wideHeadCellSx}>{t("fields.joined")}</TableCell>
+              <TableCell sx={headCellSx}>{t("table.actions")}</TableCell>
             </TableRow>
           </TableHead>
 
@@ -54,10 +47,10 @@ export default function UsersTable({ users, loading }: UsersTableProps) {
                     <Skeleton variant="text" width="60%" height={26} />
                     <Skeleton variant="text" width="30%" height={16} sx={{ mt: "4px" }} />
                   </TableCell>
-                  <TableCell>
+                  <TableCell sx={wideCellSx}>
                     <Skeleton variant="rounded" width={70} height={24} sx={{ borderRadius: "999px" }} />
                   </TableCell>
-                  <TableCell>
+                  <TableCell sx={wideCellSx}>
                     <Skeleton variant="text" width={90} height={22} />
                   </TableCell>
                   <TableCell>

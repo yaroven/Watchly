@@ -1,6 +1,6 @@
 import type { PublicCommentAuthor } from "@models/comment-author.model";
 import type { PublicComment } from "@models/comment.model";
-import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { ApiProperty } from "@nestjs/swagger";
 import { ReactionType } from "@prisma/client";
 
 export class CommentAuthorDto implements PublicCommentAuthor {
@@ -10,10 +10,12 @@ export class CommentAuthorDto implements PublicCommentAuthor {
   @ApiProperty()
   name: string;
 
-  @ApiPropertyOptional()
+  @ApiProperty({ type: String, nullable: true })
   avatarUrl: string | null;
 
-  @ApiPropertyOptional({
+  @ApiProperty({
+    type: Number,
+    nullable: true,
     description:
       "The author's own score for this title, current rather than frozen at posting time",
   })
@@ -42,13 +44,17 @@ export class CommentResponseDto implements PublicComment {
   @ApiProperty()
   dislikes: number;
 
-  @ApiPropertyOptional({
+  @ApiProperty({
+    nullable: true,
     enum: ReactionType,
     description: "What the current viewer voted, null if they have not or are anonymous",
   })
   myReaction: ReactionType | null;
 
-  @ApiProperty({ description: `Up to ${3} replies. Fetch the rest from /comments/:id/replies.` })
+  @ApiProperty({
+    type: () => [CommentResponseDto],
+    description: `Up to ${3} replies. Fetch the rest from /comments/:id/replies.`,
+  })
   replies: CommentResponseDto[];
 
   @ApiProperty({ description: "How many replies exist in total, not how many are in `replies`" })

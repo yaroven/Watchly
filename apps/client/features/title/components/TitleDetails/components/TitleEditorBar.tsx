@@ -1,10 +1,10 @@
 "use client";
 
-import { Link } from "@/i18n/navigation";
 import { ADMIN, APP } from "@/shared/lib/routes";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import { Link } from "@shared/i18n/navigation";
 import { type ContentLocale, languageName, type TranslationCoverage, type TranslationLocale } from "@shared/lib/content-locale";
 import { tokens } from "@shared/mui/theme";
 import Button from "@shared/ui/Button";

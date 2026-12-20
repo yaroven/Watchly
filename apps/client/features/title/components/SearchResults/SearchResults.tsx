@@ -1,11 +1,11 @@
 "use client";
 
 import { useAllGenres } from "@/features/genre";
-import { titleReads } from "@/features/title/api/title.reads";
+import { titleListRead } from "@/features/title/api/use-titles";
 import { ExternalRatingSource, Title, TitleType } from "@/features/title/schemas/title";
-import { useRouter } from "@/i18n/navigation";
 import { getOptimizedImageSrc } from "@/shared/lib/get-optimized-image-src";
 import { APP } from "@/shared/lib/routes";
+import { releaseYear } from "@features/title/lib/release-date";
 import ExpandMore from "@mui/icons-material/ExpandMore";
 import SearchOffIcon from "@mui/icons-material/SearchOff";
 import Box from "@mui/material/Box";
@@ -17,43 +17,22 @@ import Typography from "@mui/material/Typography";
 import { localizedQuery } from "@shared/api/localized-query";
 import { usePagedRead } from "@shared/api/paged-read";
 import { IMDB } from "@shared/assets/icons";
+import { useRouter } from "@shared/i18n/navigation";
 import { useContentLocale } from "@shared/lib/content-locale-scope";
 import { parseEnumValue } from "@shared/lib/list-state";
 import { useViewer } from "@shared/lib/use-viewer";
-import { inputVariants, tokens } from "@shared/mui/theme";
+import { selectMenuProps, selectSx } from "@shared/mui/select";
+import { tokens } from "@shared/mui/theme";
 import Button from "@shared/ui/Button";
 import CustomIcon from "@shared/ui/CustomIcon";
 import TruncatedText from "@shared/ui/TruncatedText";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { type ReactNode, useState } from "react";
 
 const PAGE_SIZE = 9;
 const SKELETON_ROWS = Array.from({ length: 6 }, (_, index) => index);
-
-const selectSx = {
-  ...inputVariants.pill,
-  height: 40,
-  display: "flex",
-  alignItems: "center",
-  "& .MuiSelect-select": { padding: 0, minHeight: "unset", display: "flex", alignItems: "center", color: tokens.text.secondary },
-  "& .MuiSelect-icon": { color: tokens.text.secondary, right: "12px" },
-};
-
-const menuProps = {
-  slotProps: {
-    paper: {
-      sx: {
-        mt: "4px",
-        borderRadius: "12px",
-        backgroundColor: tokens.surface.fill,
-        backgroundImage: "none",
-        border: `1px solid ${tokens.border.faint}`,
-      },
-    },
-  },
-};
 
 const filtersGridSx = {
   display: "grid",
@@ -70,26 +49,12 @@ const filterFieldSx = {
   alignItems: "center",
 } as const;
 
-const DISABLED_FILTERS = ["ageRating", "artist", "country", "order", "quality"] as const;
-
 function FilterField({ label, children }: { label: string; children: ReactNode }) {
   return (
     <Box sx={filterFieldSx}>
       <Typography sx={{ fontWeight: 600, color: tokens.text.primary }}>{label}</Typography>
       {children}
     </Box>
-  );
-}
-
-function DisabledFilter({ label }: { label: string }) {
-  const t = useTranslations("title.search.filters");
-
-  return (
-    <FilterField label={label}>
-      <MuiSelect fullWidth displayEmpty value="" disabled MenuProps={menuProps} sx={selectSx}>
-        <MenuItem value="">{t("all")}</MenuItem>
-      </MuiSelect>
-    </FilterField>
   );
 }
 
@@ -112,7 +77,7 @@ export default function SearchResults() {
   const scope = { locale: useContentLocale(), viewerKey: useViewer().viewerKey };
   const results = usePagedRead((page) =>
     localizedQuery(
-      titleReads.list({
+      titleListRead({
         searchString: query,
         page,
         limit: PAGE_SIZE,
@@ -183,7 +148,7 @@ export default function SearchResults() {
                     py: "8px",
                     fontSize: "14px",
                     fontWeight: 700,
-                    color: typeFilter === type ? "#191919" : "text.secondary",
+                    color: typeFilter === type ? tokens.surface.default : "text.secondary",
                     backgroundColor: typeFilter === type ? "primary.main" : "transparent",
                     transition: "background-color .15s ease-out, color .15s ease-out",
                   }}
@@ -200,7 +165,7 @@ export default function SearchResults() {
               displayEmpty
               value={genreIdFilter}
               onChange={(event) => updateFilters({ genreId: event.target.value })}
-              MenuProps={menuProps}
+              MenuProps={selectMenuProps}
               sx={selectSx}
             >
               <MenuItem value="">{t("filters.all")}</MenuItem>
@@ -241,10 +206,6 @@ export default function SearchResults() {
               sx={selectSx}
             />
           </FilterField>
-
-          {DISABLED_FILTERS.map((key) => (
-            <DisabledFilter key={key} label={t(`filters.${key}`)} />
-          ))}
         </Box>
       </Box>
 
@@ -257,7 +218,7 @@ export default function SearchResults() {
       {loading ? (
         <Box sx={{ display: "flex", flexDirection: "column", gap: "24px" }}>
           {SKELETON_ROWS.map((row) => (
-            <Box key={row} sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" }, gap: "24px" }}>
+            <Box key={row} sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(3, 1fr)" }, gap: "24px" }}>
               {[0, 1, 2].map((col) => (
                 <Box key={col} sx={{ display: "flex", gap: "14px" }}>
                   <Skeleton variant="rounded" width={90} height={128} sx={{ borderRadius: "8px", flexShrink: 0 }} />
@@ -319,11 +280,6 @@ function ResultRows({ items, onOpen }: { items: Title[]; onOpen: (id: string) =>
 }
 
 function ResultItem({ title, onClick }: { title: Title; onClick: () => void }) {
-  const format = useFormatter();
-  const year =
-    title.createdAt && !Number.isNaN(new Date(title.createdAt).getTime())
-      ? format.dateTime(new Date(title.createdAt), { year: "numeric" })
-      : undefined;
   const imdbRating = title.externalRatings.find((r) => r.source === ExternalRatingSource.IMDB)?.rating;
 
   return (
@@ -358,7 +314,7 @@ function ResultItem({ title, onClick }: { title: Title; onClick: () => void }) {
         >
           {title.name}
         </TruncatedText>
-        {year && <Typography sx={{ mt: "4px", fontSize: "14px", color: "text.secondary" }}>{year}</Typography>}
+        {title.releaseDate && <Typography sx={{ mt: "4px", fontSize: "14px", color: "text.secondary" }}>{releaseYear(title)}</Typography>}
         {imdbRating !== undefined && (
           <Box sx={{ display: "flex", alignItems: "center", gap: "6px", mt: "10px" }}>
             <CustomIcon icon={IMDB} sx={{ fontSize: "22px" }} />

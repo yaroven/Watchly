@@ -1,5 +1,6 @@
-import Role from "@/types/role";
-import api from "@shared/api/axios";
+import { createOperation } from "@shared/api/client";
+import parseResponse from "@shared/api/client/parseResponse";
+import { type AuthSession, authSessionSchema } from "../schemas/auth";
 
 export interface LoginPayload {
   email: string;
@@ -11,22 +12,14 @@ export interface RegisterPayload {
   password: string;
 }
 
-export interface AuthSession {
-  accessToken: string;
-  userId: string;
-  role: Role;
-}
-
 const AuthService = {
-  login: async (payload: LoginPayload): Promise<AuthSession> => {
-    const { data } = await api.post<AuthSession>("/auth/login", payload);
-    return data;
-  },
+  login: createOperation(async (client, payload: LoginPayload): Promise<AuthSession> => {
+    return parseResponse(authSessionSchema, await client.post("/auth/login", payload));
+  }),
 
-  register: async (payload: RegisterPayload): Promise<AuthSession> => {
-    const { data } = await api.post<AuthSession>("/auth/register", payload);
-    return data;
-  },
+  register: createOperation(async (client, payload: RegisterPayload): Promise<AuthSession> => {
+    return parseResponse(authSessionSchema, await client.post("/auth/register", payload));
+  }),
 };
 
 export default AuthService;

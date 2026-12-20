@@ -1,11 +1,11 @@
 "use client";
 
 import type { TitleType } from "@/features/title/schemas/title";
-import { useRouter } from "@/i18n/navigation";
 import { APP } from "@/shared/lib/routes";
 import { TranscodingStatus } from "@/types";
 import useTitles from "@features/title/api/use-titles";
 import Catalog from "@features/title/components/Catalog";
+import { useRouter } from "@shared/i18n/navigation";
 
 const ROW_SIZE = 12;
 

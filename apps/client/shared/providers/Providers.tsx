@@ -1,8 +1,7 @@
 "use client";
 
-import { restoreSession } from "@shared/api/axios";
+import restoreSession from "@shared/api/client/restoreSession";
 import { isErrorUnhandled, useWriteErrorStore } from "@shared/api/write-errors";
-import { authStore } from "@shared/lib/auth-store";
 import MuiThemeProvider from "@shared/mui/MuiThemeProvider";
 import WriteErrorToast from "@shared/ui/WriteErrorToast";
 import { MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -29,10 +28,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   );
 
   useEffect(() => {
-    if (authStore.getState().status !== "idle") return;
-
-    authStore.getState().setStatus("loading");
-    restoreSession().finally(() => authStore.getState().setStatus("resolved"));
+    void restoreSession();
   }, []);
 
   return (

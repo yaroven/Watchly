@@ -1,13 +1,16 @@
+import { apiDateSchema } from "@shared/api/response-schemas";
 import type { useTranslations } from "next-intl";
 import { z } from "zod";
 
-export interface Artist {
-  id: string;
-  createdAt: Date;
-  updatedAt: Date;
-  name: string;
-  photoUrl?: string | null;
-}
+export const artistSchema = z.object({
+  id: z.string(),
+  createdAt: apiDateSchema,
+  updatedAt: apiDateSchema,
+  name: z.string(),
+  photoUrl: z.string().nullable(),
+});
+
+export type Artist = z.infer<typeof artistSchema>;
 
 export interface GetAllArtistsDto {
   page?: number;
@@ -29,9 +32,11 @@ export const createArtistFormSchema = (t: ReturnType<typeof useTranslations<"art
 
 export type ArtistFormValues = z.infer<ReturnType<typeof createArtistFormSchema>>;
 
-export interface ArtistFilmographyItem {
-  titleId: string;
-  name: string;
-  posterUrl: string | null;
-  character?: string | null;
-}
+export const artistFilmographyItemSchema = z.object({
+  titleId: z.string(),
+  name: z.string(),
+  posterUrl: z.string().nullable(),
+  character: z.string().nullable(),
+});
+
+export type ArtistFilmographyItem = z.infer<typeof artistFilmographyItemSchema>;

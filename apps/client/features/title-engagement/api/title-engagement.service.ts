@@ -1,52 +1,26 @@
-import { type ApiOf, mapTitle } from "@/features/title/api/title.service";
-import type { CardTitle } from "@/features/title/schemas/title";
-import api from "@shared/api/axios";
-import { type ContentLocale, inLocale } from "@shared/lib/content-locale";
-import { ReactionResult, ReactionType, TitleEngagement } from "../schemas/title-engagement";
+import { createOperation } from "@shared/api/client";
+import parseResponse from "@shared/api/client/parseResponse";
+import { ReactionResult, reactionResultSchema, ReactionType, TitleEngagement, titleEngagementSchema } from "../schemas/title-engagement";
 
 const TitleEngagementService = {
-  get: async (titleId: string): Promise<TitleEngagement> => {
-    const { data } = await api.get<TitleEngagement>(`/titles/${titleId}/engagement`);
-    return data;
-  },
+  get: createOperation(async (client, titleId: string): Promise<TitleEngagement> => {
+    return parseResponse(titleEngagementSchema, await client.get(`/titles/${titleId}/engagement`));
+  }),
 
-  rate: async (titleId: string, score: number): Promise<TitleEngagement> => {
-    const { data } = await api.put<TitleEngagement>(`/titles/${titleId}/rating`, { score });
-    return data;
-  },
+  rate: createOperation(async (client, titleId: string, score: number): Promise<TitleEngagement> => {
+    return parseResponse(titleEngagementSchema, await client.put(`/titles/${titleId}/rating`, { score }));
+  }),
 
-  removeRating: async (titleId: string): Promise<TitleEngagement> => {
-    const { data } = await api.delete<TitleEngagement>(`/titles/${titleId}/rating`);
-    return data;
-  },
+  removeRating: createOperation(async (client, titleId: string): Promise<TitleEngagement> => {
+    return parseResponse(titleEngagementSchema, await client.delete(`/titles/${titleId}/rating`));
+  }),
 
-  setReaction: async (titleId: string, vote: ReactionType | null): Promise<ReactionResult> => {
-    const { data } = vote
-      ? await api.put<ReactionResult>(`/reactions/titles/${titleId}`, { type: vote })
-      : await api.delete<ReactionResult>(`/reactions/titles/${titleId}`);
-    return data;
-  },
-
-  addToWatchlist: async (titleId: string): Promise<TitleEngagement> => {
-    const { data } = await api.post<TitleEngagement>(`/watchlist/${titleId}`);
-    return data;
-  },
-
-  removeFromWatchlist: async (titleId: string): Promise<TitleEngagement> => {
-    const { data } = await api.delete<TitleEngagement>(`/watchlist/${titleId}`);
-    return data;
-  },
-
-  getWatchlist: async (
-    params: { page?: number; limit?: number } = {},
-    locale: ContentLocale,
-  ): Promise<{ items: CardTitle[]; totalCount: number }> => {
-    const { data } = await api.get<{ items: ApiOf<CardTitle>[]; totalCount: number }>("/watchlist", {
-      params,
-      ...inLocale(locale),
-    });
-    return { items: data.items.map((item) => mapTitle<CardTitle>(item)), totalCount: data.totalCount };
-  },
+  setReaction: createOperation(async (client, titleId: string, vote: ReactionType | null): Promise<ReactionResult> => {
+    const response = vote
+      ? await client.put(`/reactions/titles/${titleId}`, { type: vote })
+      : await client.delete(`/reactions/titles/${titleId}`);
+    return parseResponse(reactionResultSchema, response);
+  }),
 };
 
 export default TitleEngagementService;

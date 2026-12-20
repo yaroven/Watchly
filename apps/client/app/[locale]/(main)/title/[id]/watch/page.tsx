@@ -1,4 +1,5 @@
 import { getTitleForRequest, loadWatchPage, MovieStream, SeriesStream, type WatchPageData } from "@features/title";
+import { notFoundIfMissing } from "@shared/api/not-found";
 import type { ContentLocale } from "@shared/lib/content-locale";
 import { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -35,8 +36,7 @@ export default async function Page({ params, searchParams }: PageProps) {
   try {
     data = await loadWatchPage(id, locale, episode);
   } catch (error) {
-    console.error("Failed to fetch title stream", error);
-    return notFound();
+    return notFoundIfMissing(error);
   }
 
   if (!data) return notFound();

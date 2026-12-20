@@ -1,81 +1,77 @@
-import api from "@/shared/api/axios";
-import { StartMultipartUpload } from "@/shared/api/upload-media";
-import { parseApiDate } from "@/shared/lib/parse-api-date";
+import { createOperation } from "@shared/api/client";
+import parseResponse from "@shared/api/client/parseResponse";
+import { multipartUploadSchema, nameDescriptionTranslationSchema, streamUrlSchema } from "@shared/api/response-schemas";
+import { StartMultipartUpload } from "@shared/api/upload/upload-media";
 import { type ContentLocale, inLocale, type TranslationLocale } from "@shared/lib/content-locale";
-import { CreateEpisodeDto, Episode, EpisodeTranslation, EpisodeTranslationInput, UpdateEpisodeDto } from "../schemas/episode";
+import {
+  CreateEpisodeDto,
+  Episode,
+  episodeSchema,
+  EpisodeTranslation,
+  EpisodeTranslationInput,
+  UpdateEpisodeDto,
+} from "../schemas/episode";
 
 const prefix = "episodes";
 
-interface ApiEpisode extends Omit<Episode, "createdAt" | "updatedAt"> {
-  createdAt: string;
-  updatedAt: string;
-}
-
-const mapEpisode = (episode: ApiEpisode): Episode => ({
-  ...episode,
-  createdAt: parseApiDate(episode.createdAt),
-  updatedAt: parseApiDate(episode.updatedAt),
-});
-
 const EpisodeService = {
-  getAll: async (seasonId: string, locale: ContentLocale): Promise<Episode[]> => {
-    const { data } = await api.get<ApiEpisode[]>(`/${prefix}`, {
-      params: { filter: [`seasonId:eq:${seasonId}`] },
-      paramsSerializer: { indexes: null },
-      ...inLocale(locale),
-    });
-    return data.map(mapEpisode);
-  },
+  getAll: createOperation(async (client, seasonId: string, locale: ContentLocale): Promise<Episode[]> => {
+    return parseResponse(
+      episodeSchema.array(),
+      await client.get(`/${prefix}`, {
+        params: { filter: [`seasonId:eq:${seasonId}`] },
+        paramsSerializer: { indexes: null },
+        ...inLocale(locale),
+      }),
+    );
+  }),
 
-  getById: async (id: string, locale: ContentLocale): Promise<Episode> => {
-    const { data } = await api.get<ApiEpisode>(`/${prefix}/${id}`, inLocale(locale));
-    return mapEpisode(data);
-  },
+  getById: createOperation(async (client, id: string, locale: ContentLocale): Promise<Episode> => {
+    return parseResponse(episodeSchema, await client.get(`/${prefix}/${id}`, inLocale(locale)));
+  }),
 
-  getStreamUrl: async (id: string): Promise<string> => {
-    const { data } = await api.get<{ url: string }>(`/${prefix}/${id}/video`);
-    return data.url;
-  },
-  create: async (episodeData: Omit<CreateEpisodeDto, "videoFile">): Promise<Episode> => {
-    const { data } = await api.post<ApiEpisode>(`/${prefix}`, episodeData);
-    return mapEpisode(data);
-  },
+  getStreamUrl: createOperation(async (client, id: string): Promise<string> => {
+    return parseResponse(streamUrlSchema, await client.get(`/${prefix}/${id}/video`)).url;
+  }),
+  create: createOperation(async (client, episodeData: Omit<CreateEpisodeDto, "videoFile">): Promise<Episode> => {
+    return parseResponse(episodeSchema, await client.post(`/${prefix}`, episodeData));
+  }),
 
-  update: async (id: string, episodeData: UpdateEpisodeDto): Promise<Episode> => {
-    const { data } = await api.patch<ApiEpisode>(`/${prefix}/${id}`, episodeData);
-    return mapEpisode(data);
-  },
+  update: createOperation(async (client, id: string, episodeData: UpdateEpisodeDto): Promise<Episode> => {
+    return parseResponse(episodeSchema, await client.patch(`/${prefix}/${id}`, episodeData));
+  }),
 
-  delete: async (id: string): Promise<void> => {
-    await api.delete(`/${prefix}/${id}`);
-  },
+  delete: createOperation(async (client, id: string): Promise<void> => {
+    await client.delete(`/${prefix}/${id}`);
+  }),
 
-  startUpload: async (id: string, fileSize: number): Promise<StartMultipartUpload> => {
-    const { data } = await api.post<StartMultipartUpload>(`/${prefix}/${id}/upload-url`, { fileSize });
-    return data;
-  },
+  startUpload: createOperation(async (client, id: string, fileSize: number): Promise<StartMultipartUpload> => {
+    return parseResponse(multipartUploadSchema, await client.post(`/${prefix}/${id}/upload-url`, { fileSize }));
+  }),
 
-  completeUpload: async (id: string, uploadId: string, parts: { partNumber: number; eTag: string }[]): Promise<void> => {
-    await api.post(`/${prefix}/${id}/upload-url/complete`, { uploadId, parts });
-  },
+  completeUpload: createOperation(
+    async (client, id: string, uploadId: string, parts: { partNumber: number; eTag: string }[]): Promise<void> => {
+      await client.post(`/${prefix}/${id}/upload-url/complete`, { uploadId, parts });
+    },
+  ),
 
-  abortUpload: async (id: string, uploadId: string): Promise<void> => {
-    await api.delete(`/${prefix}/${id}/upload-url/${uploadId}`);
-  },
+  abortUpload: createOperation(async (client, id: string, uploadId: string): Promise<void> => {
+    await client.delete(`/${prefix}/${id}/upload-url/${uploadId}`);
+  }),
 
-  getTranslations: async (id: string): Promise<EpisodeTranslation[]> => {
-    const { data } = await api.get<EpisodeTranslation[]>(`/${prefix}/${id}/translations`);
-    return data;
-  },
+  getTranslations: createOperation(async (client, id: string): Promise<EpisodeTranslation[]> => {
+    return parseResponse(nameDescriptionTranslationSchema.array(), await client.get(`/${prefix}/${id}/translations`));
+  }),
 
-  saveTranslation: async (id: string, locale: TranslationLocale, translation: EpisodeTranslationInput): Promise<EpisodeTranslation> => {
-    const { data } = await api.put<EpisodeTranslation>(`/${prefix}/${id}/translations/${locale}`, translation);
-    return data;
-  },
+  saveTranslation: createOperation(
+    async (client, id: string, locale: TranslationLocale, translation: EpisodeTranslationInput): Promise<EpisodeTranslation> => {
+      return parseResponse(nameDescriptionTranslationSchema, await client.put(`/${prefix}/${id}/translations/${locale}`, translation));
+    },
+  ),
 
-  deleteTranslation: async (id: string, locale: TranslationLocale): Promise<void> => {
-    await api.delete(`/${prefix}/${id}/translations/${locale}`);
-  },
+  deleteTranslation: createOperation(async (client, id: string, locale: TranslationLocale): Promise<void> => {
+    await client.delete(`/${prefix}/${id}/translations/${locale}`);
+  }),
 };
 
 export default EpisodeService;

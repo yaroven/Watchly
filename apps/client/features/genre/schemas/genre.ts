@@ -1,12 +1,17 @@
-import type { ContentLocaleInfo, ContentTranslation } from "@shared/lib/content-locale";
-export interface Genre {
-  id: string;
-  createdAt: Date;
-  updatedAt: Date;
-  name: string;
-  titleCount?: number;
-  content: ContentLocaleInfo;
-}
+import { apiDateSchema, contentLocaleSchema } from "@shared/api/response-schemas";
+import type { ContentTranslation } from "@shared/lib/content-locale";
+import { z } from "zod";
+
+export const genreSchema = z.object({
+  id: z.string(),
+  createdAt: apiDateSchema,
+  updatedAt: apiDateSchema,
+  name: z.string(),
+  titleCount: z.number().optional(),
+  content: contentLocaleSchema,
+});
+
+export type Genre = z.infer<typeof genreSchema>;
 
 export interface GetAllGenresDto {
   page?: number;

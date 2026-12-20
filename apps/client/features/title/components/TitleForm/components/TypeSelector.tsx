@@ -36,7 +36,7 @@ export default function TypeSelector({ value, onChange, disabled = false }: Type
         {t("fields.type")}
       </Typography>
 
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, minmax(0, 1fr))" }, gap: "14px" }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" }, gap: "14px" }}>
         {OPTIONS.map((option) => {
           const selected = value === option.value;
 

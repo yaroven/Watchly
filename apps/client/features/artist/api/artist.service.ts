@@ -1,70 +1,69 @@
-import { parseApiDate } from "@/shared/lib/parse-api-date";
-import api from "@shared/api/axios";
-import { Artist, ArtistFilmographyItem, CreateArtistDto, GetAllArtistsDto, UpdateArtistDto } from "../schemas/artist";
+import { createOperation } from "@shared/api/client";
+import parseResponse from "@shared/api/client/parseResponse";
+import { imageUploadUrlSchema, pageSchema } from "@shared/api/response-schemas";
+import {
+  Artist,
+  ArtistFilmographyItem,
+  artistFilmographyItemSchema,
+  artistSchema,
+  CreateArtistDto,
+  GetAllArtistsDto,
+  UpdateArtistDto,
+} from "../schemas/artist";
 
 const prefix = "artists";
 
-interface ApiArtist extends Omit<Artist, "createdAt" | "updatedAt"> {
-  createdAt: string;
-  updatedAt: string;
-}
-
-const mapArtist = (artist: ApiArtist): Artist => ({
-  ...artist,
-  createdAt: parseApiDate(artist.createdAt),
-  updatedAt: parseApiDate(artist.updatedAt),
-});
+const artistPageSchema = pageSchema(artistSchema);
 
 const ArtistService = {
-  getAll: async ({ page = 1, limit = 20, searchString = "" }: GetAllArtistsDto = {}): Promise<{
-    items: Artist[];
-    totalCount: number;
-  }> => {
-    const filter: string[] = [];
-    if (searchString) filter.push(`name:like:${searchString}`);
+  getAll: createOperation(
+    async (
+      client,
+      { page = 1, limit = 20, searchString = "" }: GetAllArtistsDto = {},
+    ): Promise<{
+      items: Artist[];
+      totalCount: number;
+    }> => {
+      const filter: string[] = [];
+      if (searchString) filter.push(`name:like:${searchString}`);
 
-    const { data } = await api.get<{ items: ApiArtist[]; totalCount: number }>(`/${prefix}`, {
-      params: { page, limit, filter: filter.length ? filter : undefined },
-      paramsSerializer: { indexes: null },
-    });
-    return {
-      ...data,
-      items: data.items.map(mapArtist),
-    };
-  },
+      return parseResponse(
+        artistPageSchema,
+        await client.get(`/${prefix}`, {
+          params: { page, limit, filter: filter.length ? filter : undefined },
+          paramsSerializer: { indexes: null },
+        }),
+      );
+    },
+  ),
 
-  getById: async (id: string): Promise<Artist> => {
-    const { data } = await api.get<ApiArtist>(`/${prefix}/${id}`);
-    return mapArtist(data);
-  },
+  getById: createOperation(async (client, id: string): Promise<Artist> => {
+    return parseResponse(artistSchema, await client.get(`/${prefix}/${id}`));
+  }),
 
-  getFilmography: async (id: string): Promise<ArtistFilmographyItem[]> => {
-    const { data } = await api.get<ArtistFilmographyItem[]>(`/${prefix}/${id}/filmography`);
-    return data;
-  },
+  getFilmography: createOperation(async (client, id: string): Promise<ArtistFilmographyItem[]> => {
+    return parseResponse(artistFilmographyItemSchema.array(), await client.get(`/${prefix}/${id}/filmography`));
+  }),
 
-  create: async (data: CreateArtistDto): Promise<Artist> => {
-    const { data: artist } = await api.post<ApiArtist>(`/${prefix}`, data);
-    return mapArtist(artist);
-  },
+  create: createOperation(async (client, data: CreateArtistDto): Promise<Artist> => {
+    return parseResponse(artistSchema, await client.post(`/${prefix}`, data));
+  }),
 
-  update: async (id: string, data: UpdateArtistDto): Promise<Artist> => {
-    const { data: artist } = await api.patch<ApiArtist>(`/${prefix}/${id}`, data);
-    return mapArtist(artist);
-  },
+  update: createOperation(async (client, id: string, data: UpdateArtistDto): Promise<Artist> => {
+    return parseResponse(artistSchema, await client.patch(`/${prefix}/${id}`, data));
+  }),
 
-  delete: async (id: string): Promise<void> => {
-    await api.delete(`/${prefix}/${id}`);
-  },
+  delete: createOperation(async (client, id: string): Promise<void> => {
+    await client.delete(`/${prefix}/${id}`);
+  }),
 
-  getPhotoUploadUrl: async (id: string, contentType: string): Promise<{ uploadUrl: string; rawKey: string }> => {
-    const { data } = await api.post<{ uploadUrl: string; rawKey: string }>(`/${prefix}/${id}/photo/upload-url`, { contentType });
-    return data;
-  },
+  getPhotoUploadUrl: createOperation(async (client, id: string, contentType: string): Promise<{ uploadUrl: string; rawKey: string }> => {
+    return parseResponse(imageUploadUrlSchema, await client.post(`/${prefix}/${id}/photo/upload-url`, { contentType }));
+  }),
 
-  completePhotoUpload: async (id: string, rawKey: string): Promise<void> => {
-    await api.post(`/${prefix}/${id}/photo/upload-url/complete`, { rawKey });
-  },
+  completePhotoUpload: createOperation(async (client, id: string, rawKey: string): Promise<void> => {
+    await client.post(`/${prefix}/${id}/photo/upload-url/complete`, { rawKey });
+  }),
 };
 
 export default ArtistService;

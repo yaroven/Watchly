@@ -20,7 +20,19 @@ interface UserRowProps extends User {
 export default function UserRow({ id, email, role, createdAt, to }: UserRowProps) {
   const t = useTranslations("user");
   const format = useFormatter();
-  const createdLabel = format.dateTime(new Date(createdAt), { year: "numeric", month: "short", day: "numeric" });
+  const createdLabel = format.dateTime(createdAt, { year: "numeric", month: "short", day: "numeric" });
+
+  const roleChip = (
+    <Chip
+      size="small"
+      label={t(`role.${role}`)}
+      sx={
+        role === Role.ADMIN
+          ? { backgroundColor: "rgba(231,188,15,0.16)", color: "primary.main", fontWeight: 700 }
+          : { backgroundColor: "rgba(255,255,255,0.08)", color: "text.secondary", fontWeight: 700 }
+      }
+    />
+  );
 
   return (
     <TableRow
@@ -40,27 +52,21 @@ export default function UserRow({ id, email, role, createdAt, to }: UserRowProps
             fontWeight: 800,
             color: tokens.text.primary,
             textDecoration: "none",
+            overflowWrap: "anywhere",
             "&:hover": { color: "primary.main" },
           }}
         >
           {email}
         </Typography>
-        <Typography sx={{ mt: "4px", fontSize: "0.76rem", color: "text.secondary", fontFamily: "monospace" }}>{id}</Typography>
+        <Typography sx={{ mt: "4px", fontSize: "0.76rem", color: "text.secondary", fontFamily: "monospace", overflowWrap: "anywhere" }}>
+          {id}
+        </Typography>
+        <Box sx={{ display: { sm: "none" }, mt: "10px" }}>{roleChip}</Box>
       </TableCell>
 
-      <TableCell>
-        <Chip
-          size="small"
-          label={t(`role.${role}`)}
-          sx={
-            role === Role.ADMIN
-              ? { backgroundColor: "rgba(231,188,15,0.16)", color: "primary.main", fontWeight: 700 }
-              : { backgroundColor: "rgba(255,255,255,0.08)", color: "text.secondary", fontWeight: 700 }
-          }
-        />
-      </TableCell>
+      <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>{roleChip}</TableCell>
 
-      <TableCell sx={{ color: "text.secondary", fontWeight: 700 }}>{createdLabel}</TableCell>
+      <TableCell sx={{ color: "text.secondary", fontWeight: 700, display: { xs: "none", sm: "table-cell" } }}>{createdLabel}</TableCell>
 
       <TableCell>
         <Box

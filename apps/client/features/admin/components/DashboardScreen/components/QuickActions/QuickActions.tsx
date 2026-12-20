@@ -1,12 +1,12 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
 import { ADMIN } from "@/shared/lib/routes";
 import AddCircleIcon from "@mui/icons-material/AddCircle";
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import ListAltIcon from "@mui/icons-material/ListAlt";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import { useRouter } from "@shared/i18n/navigation";
 import GradientCard from "@shared/ui/GradientCard";
 import { useTranslations } from "next-intl";
 
@@ -25,7 +25,7 @@ export default function QuickActions() {
       <Typography variant="h5" sx={{ color: "text.primary" }}>
         {t("dashboard.quickActions.title")}
       </Typography>
-      <Box sx={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "14px" }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(84px, 1fr))", gap: "14px" }}>
         {ACTIONS.map(({ labelKey, icon, to }) => (
           <GradientCard
             key={to}

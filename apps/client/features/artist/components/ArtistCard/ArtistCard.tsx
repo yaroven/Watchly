@@ -138,7 +138,7 @@ function IconAction({
         alignItems: "center",
         justifyContent: "center",
         bgcolor: "rgba(25,25,25,.72)",
-        color: danger ? "#f64e34" : tokens.text.primary,
+        color: danger ? tokens.feedback.error : tokens.text.primary,
         backdropFilter: "blur(12px)",
         "&:hover": { bgcolor: danger ? "rgba(246,78,52,.24)" : "rgba(231,188,15,.24)" },
       }}

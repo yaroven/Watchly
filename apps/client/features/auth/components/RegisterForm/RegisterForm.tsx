@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
 import { APP } from "@/shared/lib/routes";
 import { zodResolver } from "@hookform/resolvers/zod";
 import LockIcon from "@mui/icons-material/Lock";
@@ -11,6 +10,7 @@ import Box from "@mui/material/Box";
 import InputAdornment from "@mui/material/InputAdornment";
 import Typography from "@mui/material/Typography";
 import { describeApiError, SessionUnusableError } from "@shared/api/api-error";
+import { useRouter } from "@shared/i18n/navigation";
 import { LOGIN_RETURN_PARAM, safeReturnPath } from "@shared/lib/login-redirect";
 import { startSession } from "@shared/lib/session";
 import { tokens } from "@shared/mui/theme";
@@ -22,7 +22,6 @@ import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import AuthService from "../../api/auth.service";
 import { createRegisterSchema, RegisterFormValues } from "../../schemas/auth";
-import SocialAuthButtons from "../SocialAuthButtons";
 
 export default function RegisterForm() {
   const t = useTranslations("auth");
@@ -57,7 +56,7 @@ export default function RegisterForm() {
       sx={{
         width: "478px",
         maxWidth: "100%",
-        p: "48px",
+        p: { xs: "32px 20px", sm: "48px" },
         borderRadius: "24px",
         border: "1px solid",
         borderColor: "divider",
@@ -67,7 +66,10 @@ export default function RegisterForm() {
         gap: "36px",
       }}
     >
-      <Typography component="h1" sx={{ textAlign: "center", fontSize: "40px", fontWeight: 700, color: tokens.text.primary }}>
+      <Typography
+        component="h1"
+        sx={{ textAlign: "center", fontSize: { xs: "32px", sm: "40px" }, fontWeight: 700, color: tokens.text.primary }}
+      >
         {t("register.heading")}
       </Typography>
 
@@ -147,8 +149,6 @@ export default function RegisterForm() {
       >
         {isSubmitting ? t("register.submitting") : t("register.submit")}
       </Button>
-
-      <SocialAuthButtons />
 
       <Typography sx={{ textAlign: "center", fontSize: "14px", color: "text.secondary" }}>
         {t.rich("register.haveAccount", {

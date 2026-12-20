@@ -16,7 +16,7 @@ interface StreamEpisodesSidebarProps {
   currentEpisodeId: string;
   onSelect: (id: string) => void;
   onSeeAll?: () => void;
-  posterUrl?: string;
+  posterUrl?: string | null;
 }
 
 export default function StreamEpisodesSidebar({

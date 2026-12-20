@@ -1,4 +1,4 @@
-import { routing } from "@/i18n/routing";
+import { routing } from "@shared/i18n/routing";
 import { APP } from "./routes";
 
 const RETURN_PARAM = "next";

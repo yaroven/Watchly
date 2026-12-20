@@ -51,7 +51,7 @@ export default function TitleTabs({ sections }: TitleTabsProps) {
 
   return (
     <Box sx={{ borderBottom: "1px solid", borderColor: "divider" }}>
-      <Tabs value={activeId} onChange={handleChange} aria-label={t("ariaLabel")}>
+      <Tabs value={activeId} onChange={handleChange} variant="scrollable" scrollButtons={false} aria-label={t("ariaLabel")}>
         {sections.map(({ id, label }) => (
           <Tab key={id} value={id} label={label} />
         ))}

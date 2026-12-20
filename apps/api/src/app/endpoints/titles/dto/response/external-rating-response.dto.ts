@@ -9,6 +9,10 @@ export class ExternalRatingResponseDto implements ExternalRating {
   @ApiProperty()
   rating: number;
 
-  @ApiProperty({ nullable: true, description: "Not every source reports a vote count" })
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description: "Not every source reports a vote count",
+  })
   votesCount: number | null;
 }

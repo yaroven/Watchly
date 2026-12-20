@@ -1,13 +1,13 @@
 "use client";
 
 import { CardTitle } from "@/features/title/schemas/title";
-import { useRouter } from "@/i18n/navigation";
 import { APP } from "@/shared/lib/routes";
 import TitleCard from "@features/title/components/TitleCard";
 import { ArrowForward as ArrowForwardIcon } from "@mui/icons-material";
 import { Box } from "@mui/material";
 import Skeleton from "@mui/material/Skeleton";
 import Typography from "@mui/material/Typography";
+import { useRouter } from "@shared/i18n/navigation";
 import { tokens } from "@shared/mui/theme";
 import { useTranslations } from "next-intl";
 
@@ -47,7 +47,7 @@ export default function Catalog({
     <Box sx={{ display: "flex", flexDirection: "column", gap: "16px" }}>
       <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px" }}>
         {title && (
-          <Typography component="span" sx={{ fontSize: 24, fontWeight: 700, color: tokens.text.primary }}>
+          <Typography component="span" sx={{ minWidth: 0, fontSize: { xs: 20, sm: 24 }, fontWeight: 700, color: tokens.text.primary }}>
             {title}
           </Typography>
         )}
@@ -66,6 +66,7 @@ export default function Catalog({
               background: "none",
               font: "inherit",
               fontSize: "16px",
+              whiteSpace: "nowrap",
               color: tokens.text.primary,
               cursor: "pointer",
               transition: "color .15s ease-out",
@@ -90,14 +91,14 @@ export default function Catalog({
           display: "flex",
           gap: "16px",
           overflowX: "auto",
-          marginRight: bleed ? `-${bleedSize}px` : 0,
-          paddingRight: bleed ? `${bleedSize}px` : 0,
+          marginRight: bleed ? { xs: "-16px", md: `-${bleedSize}px` } : 0,
+          paddingRight: bleed ? { xs: "16px", md: `${bleedSize}px` } : 0,
           "& > *": { flexShrink: 0 },
           pb: "8px",
           scrollSnapType: "x proximity",
           "& > * ": { scrollSnapAlign: "start" },
           scrollbarWidth: "thin",
-          scrollbarColor: "#333333 transparent",
+          scrollbarColor: `${tokens.surface.fill} transparent`,
           "&::-webkit-scrollbar": { height: "6px" },
           "&::-webkit-scrollbar-track": { background: "transparent" },
           "&::-webkit-scrollbar-thumb": { background: tokens.surface.fill, borderRadius: "3px" },

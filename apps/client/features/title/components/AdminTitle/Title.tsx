@@ -2,6 +2,7 @@
 
 import { useDeleteTitle } from "@/features/title/api/use-title-mutations";
 import { type Title } from "@/features/title/schemas/title";
+import { releaseYear } from "@features/title/lib/release-date";
 import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
 import DeleteIcon from "@mui/icons-material/Delete";
 import Box from "@mui/material/Box";
@@ -13,9 +14,10 @@ import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 import { useApiErrorMessage } from "@shared/api/use-api-error-message";
 import { INLINE_ERROR } from "@shared/api/write-errors";
+import { wideCellSx } from "@shared/mui/table";
 import { tokens } from "@shared/mui/theme";
 import ConfirmDialog from "@shared/ui/ConfirmDialog";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Fragment, useState } from "react";
 import TitleIdentity from "./components/TitleIdentity";
@@ -25,9 +27,8 @@ interface TitleProps extends Title {
   to: string;
 }
 
-export default function Title({ id, createdAt, name, posterUrl, transcodingStatus, type, content, to }: TitleProps) {
+export default function Title({ id, releaseDate, name, posterUrl, transcodingStatus, type, content, to }: TitleProps) {
   const t = useTranslations("title");
-  const format = useFormatter();
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const describeError = useApiErrorMessage();
   const {
@@ -37,8 +38,6 @@ export default function Title({ id, createdAt, name, posterUrl, transcodingStatu
     reset: resetDelete,
   } = useDeleteTitle({ meta: INLINE_ERROR, onSuccess: () => setIsDeleteOpen(false) });
 
-  const createdDate = new Date(createdAt);
-  const createdYear = Number.isNaN(createdDate.getTime()) ? "----" : format.dateTime(createdDate, { year: "numeric" });
   const typeLabel = t(`type.${type}`);
 
   return (
@@ -53,15 +52,18 @@ export default function Title({ id, createdAt, name, posterUrl, transcodingStatu
       >
         <TableCell>
           <TitleIdentity name={name} posterUrl={posterUrl} to={to} type={type} untranslated={content.fallback} />
+          <Box sx={{ display: { sm: "none" }, mt: "12px" }}>
+            <TitleStatusBadge status={transcodingStatus} />
+          </Box>
         </TableCell>
 
-        <TableCell sx={{ color: "text.secondary", fontWeight: 700 }}>{createdYear}</TableCell>
+        <TableCell sx={{ ...wideCellSx, color: "text.secondary", fontWeight: 700 }}>{releaseYear({ releaseDate })}</TableCell>
 
-        <TableCell>
+        <TableCell sx={wideCellSx}>
           <Chip size="small" label={typeLabel} />
         </TableCell>
 
-        <TableCell>
+        <TableCell sx={wideCellSx}>
           <TitleStatusBadge status={transcodingStatus} />
         </TableCell>
 

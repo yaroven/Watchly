@@ -28,28 +28,11 @@ export function isAccessTokenExpired(token: string, skewSeconds = 10): boolean {
   return serverNow() >= (exp - skewSeconds) * 1000;
 }
 
+const isRole = (value: unknown): value is Role => (Object.values(Role) as unknown[]).includes(value);
+
 export function decodeAccessToken(token: string): AccessTokenClaims | null {
-  try {
-    const payload = token.split(".")[1];
-    if (!payload) return null;
+  const payload = readPayload(token);
+  if (typeof payload?.userId !== "string" || !isRole(payload.role)) return null;
 
-    const base64 = payload.replace(/-/g, "+").replace(/_/g, "/");
-    const json: unknown = JSON.parse(atob(base64));
-
-    if (
-      typeof json !== "object" ||
-      json === null ||
-      !("userId" in json) ||
-      !("role" in json) ||
-      typeof json.userId !== "string" ||
-      typeof json.role !== "string" ||
-      !Object.values(Role).includes(json.role as Role)
-    ) {
-      return null;
-    }
-
-    return { userId: json.userId, role: json.role as Role };
-  } catch {
-    return null;
-  }
+  return { userId: payload.userId, role: payload.role };
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
 import { APP } from "@/shared/lib/routes";
 import { zodResolver } from "@hookform/resolvers/zod";
 import LockIcon from "@mui/icons-material/Lock";
@@ -12,6 +11,7 @@ import FormControlLabel from "@mui/material/FormControlLabel";
 import InputAdornment from "@mui/material/InputAdornment";
 import Typography from "@mui/material/Typography";
 import { describeApiError, SessionUnusableError } from "@shared/api/api-error";
+import { useRouter } from "@shared/i18n/navigation";
 import { LOGIN_RETURN_PARAM, safeReturnPath } from "@shared/lib/login-redirect";
 import { startSession } from "@shared/lib/session";
 import { tokens } from "@shared/mui/theme";
@@ -23,7 +23,6 @@ import { useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import AuthService from "../../api/auth.service";
 import { createLoginSchema, LoginFormValues } from "../../schemas/auth";
-import SocialAuthButtons from "../SocialAuthButtons";
 
 export default function LoginForm() {
   const t = useTranslations("auth");
@@ -59,7 +58,7 @@ export default function LoginForm() {
       sx={{
         width: "478px",
         maxWidth: "100%",
-        p: "48px",
+        p: { xs: "32px 20px", sm: "48px" },
         borderRadius: "24px",
         border: "1px solid",
         borderColor: "divider",
@@ -69,7 +68,10 @@ export default function LoginForm() {
         gap: "36px",
       }}
     >
-      <Typography component="h1" sx={{ textAlign: "center", fontSize: "40px", fontWeight: 700, color: tokens.text.primary }}>
+      <Typography
+        component="h1"
+        sx={{ textAlign: "center", fontSize: { xs: "32px", sm: "40px" }, fontWeight: 700, color: tokens.text.primary }}
+      >
         {t("login.heading")}
       </Typography>
 
@@ -115,8 +117,6 @@ export default function LoginForm() {
             />
           )}
         />
-
-        <Typography sx={{ fontSize: "14px", color: "text.secondary", cursor: "default" }}>{t("login.forgotPassword")}</Typography>
       </Box>
 
       {error && (
@@ -138,8 +138,6 @@ export default function LoginForm() {
       >
         {isSubmitting ? t("login.submitting") : t("login.submit")}
       </Button>
-
-      <SocialAuthButtons />
 
       <Typography sx={{ textAlign: "center", fontSize: "14px", color: "text.secondary" }}>
         {t.rich("login.noAccount", {

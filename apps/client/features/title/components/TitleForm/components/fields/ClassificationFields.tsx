@@ -45,7 +45,7 @@ export default function ClassificationFields({ form, columns, isEditing, selecte
         render={({ field }) => <GenrePicker value={field.value ?? []} onChange={field.onChange} />}
       />
 
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: `repeat(${columns}, minmax(0, 1fr))` }, gap: "18px" }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: `repeat(${columns}, minmax(0, 1fr))` }, gap: "18px" }}>
         <FormField label={t("country")} placeholder={t("countryPlaceholder")} name="country" register={register} error={errors.country} />
         <FormField
           label={t("language")}

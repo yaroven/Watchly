@@ -1,7 +1,7 @@
 # apps/client
 
 Next.js 16 App Router, React 19, MUI + Emotion, TanStack Query, zustand, zod,
-react-hook-form, hls.js. Dev server on port 4000. `README.md` here is
+react-hook-form, Video.js 10. Dev server on port 4000. `README.md` here is
 `create-next-app` boilerplate — ignore it.
 
 Tests are **vitest, unit only** (`pnpm --filter client test`, run in CI by Build Client).
@@ -23,32 +23,47 @@ say so when you do.
   `(main)/discover`, `(main)/title`, `(main)/watchlist`, `(admin)/admin`. Pages compose
   features and stay thin. An ESLint rule rejects any file here that is not a recognised
   App Router filename.
-- `i18n/` + `messages/{en,uk}.json` — next-intl. User-facing text goes through
+- `shared/i18n/`, with `messages/{en,uk}.json` inside — next-intl. User-facing text goes through
   `useTranslations` / `getTranslations`, never a literal; add the key to both files.
-  Navigate with `Link` / `usePathname` / `useRouter` from `@/i18n/navigation`, which
+  Navigate with `Link` / `usePathname` / `useRouter` from `@shared/i18n/navigation`, which
   strip and add the locale prefix.
 - `features/<domain>/` — the real code: `api/` (service + query keys + hooks),
   `components/`, `schemas/` (zod), `index.ts` as the public surface. Slices: `admin`
   `artist` `auth` `comment` `episodes` `feature-flags` `genre` `player` `season` `title`
-  `title-engagement` `transcoding` `user`.
-- `shared/` — `api/` (axios instance and the auth plumbing), `lib/`, `mui/` (theme
-  tokens), `ui/`, `assets/`.
+  `title-engagement` `transcoding` `user` `watchlist`.
+- `shared/` — `api/` (`client/`: the axios client, its interceptors and `createOperation`;
+  `upload/`: files sent straight to storage; query and error helpers beside them), `lib/`, `mui/` (theme tokens), `ui/`, `assets/`.
 
 Layer rules are ESLint-enforced: `shared/**` may not import `features/*` or `app/*`, and
 `features/**` may not import `app/*`. Nothing enforces the feature-to-feature direction.
 Every slice has an `index.ts`; import another feature through it. The deep imports left
 are deliberate and point at leaf modules only — `title/api/catalogue-copies` and the key
-files it reads, and `title-engagement` reaching `title/api/title.service` and
-`title/schemas` — because `title` and `title-engagement` import each other and a barrel
-on either side would make that a load-order cycle.
+files it reads, the engagement schema `title/schemas` is built on, and the files `title` and
+`watchlist` take from each other (hooks one way, `TitleCard` and `title/schemas` the other) —
+because `title` imports `title-engagement` and `watchlist` and they import it back, so a
+barrel there would make a load-order cycle.
 
 ## Rules
 
 - Server state is TanStack Query; client-only state is zustand. Fetched data does not go
   in zustand.
+- Every screen has to fit a 320px phone with no sideways scroll. Below `md` (900px) both
+  sidebars become a drawer opened by `MenuButton` (`SidebarFrame` owns both forms), so never
+  reserve room for them there. Size with `xs`/`sm`/`md` in `sx`, not `useMediaQuery`, so the
+  server renders the right layout. A grid column that holds text is `minmax(0, 1fr)`, since a
+  bare `1fr` grows with its content and stretches the page.
+- A server page that loads data passes a failure to `notFoundIfMissing`
+  (`shared/api/not-found`): only a 404 or a malformed id becomes the 404 page, anything else
+  reaches `error.tsx` and its retry button. Don't turn every error into `notFound()`.
+- Fonts are files in `shared/assets/fonts`, so a build needs no network. A font that covers
+  another script is a separate `localFont` with its `unicode-range`, joined in one family list.
+- A slice's `index.ts` exports only what another slice or a route uses.
 - MUI: use theme tokens from `shared/mui/theme` (`tokens`, `inputVariants`) rather than
   raw hex. There is a sass dependency but it is not the styling path.
-- New remote image hosts go in `next.config.ts` **and** `.env.example`.
+- Images come from our own storage, so `next.config.ts` allows only the `NEXT_PUBLIC_S3_*`
+  hosts. Read an env var the deployed app cannot work without through `requireInProduction`
+  (`shared/lib/env`), which fails `next build` when it is missing. Pass it as a literal
+  `process.env.NEXT_PUBLIC_X`: Next inlines it by name.
 - **Feature flags come from the api, never from env.** `GET /feature-flags` is the only
   source; there is no `NEXT_PUBLIC_FF_*` and must not be one, since that is baked at
   build time and would be a second source of truth against the api's own gate. Read a
@@ -96,10 +111,12 @@ This is where the bugs have been. The rules exist because each was broken:
   whether or not it already holds data (that is what `isRefetchError` is derived from).
   Don't reach for `failureCount` — it is also non-zero mid-retry on a fetch that will
   succeed, which disables controls for no reason.
-- A failed mutation is invisible by default — every control renders from server values,
-  so a rejected click looks identical to no click. Pass `onError` and show something —
-  the QueryClient's mutation cache logs every failure but shows the viewer nothing. An
-  app-level surface reading from that cache is still missing.
+- A failed mutation is invisible in the control itself — every control renders from server
+  values, so a rejected click looks identical to no click. The QueryClient's mutation cache
+  logs every failure and shows the unhandled ones in `WriteErrorToast`
+  (`shared/api/write-errors`). A mutation counts as handled when it passes `onError` or
+  `meta: INLINE_ERROR`, and then the toast stays silent: do either only where the screen
+  shows the error itself.
 
 ### Anything that depends on the language asked for
 
@@ -108,7 +125,8 @@ characters) comes back in the language of `Accept-Language`, with English as the
 the fallback. Every localized entity carries `content: { locale, fallback }`.
 
 - **The content locale belongs in the cache key**, beside the viewer key. A localized read
-  is a `LocalizedRead` (`<slice>/api/<slice>.reads.ts`): one `key({ locale, viewerKey })`
+  is a `LocalizedRead`, exported beside the hook that runs it (`titleRead` in
+  `title/api/use-title.ts`): one `key({ locale, viewerKey })`
   and one `fetch(locale)`, run by `useLocalizedQuery` (`shared/api/localized-query`),
   which resolves the locale once and hands the same value to both. Don't build a full key
   or call a localized service from a hook by hand — that is how a key and a request end
@@ -131,24 +149,63 @@ the fallback. Every localized entity carries `content: { locale, fallback }`.
 - **A cast save replaces every credit**, so the cast manager resends each credit's
   `characterTranslations` on every save; dropping them wipes the translations.
 
-### Auth plumbing (`shared/api/axios.ts`)
+### Auth plumbing (`shared/api/client/`)
 
-The request interceptor refreshes an expired access token **before** sending it, because
-`@OptionalAuth()` routes answer a dead token with 200-anonymous and no 401 would ever
-arrive to trigger a retry. Two invariants there, both of which were violated once:
+The access token is attached as it is and refreshed only after a **401**: there is no
+pre-emptive refresh for now. That leaves a known bug open. `@OptionalAuth()` routes
+answer a dead token with 200-anonymous, not 401, so once the token expires (1h) a
+viewer who keeps the tab open gets anonymous engagement ("not liked", "not on your
+watchlist") cached under their own viewer key, until some request answers 401 and the
+retry refreshes the session. Fixing it means refreshing an expired token before sending
+it, with expiry measured against the server's `Date` header and a bounded backoff after
+a failed refresh.
 
-- Only a **401 from `/auth/refresh`** clears the session. A timeout, a 5xx or a 429 must
-  not — clearing on any failure signs a viewer out over a dropped packet.
-- A failed refresh pauses the pre-emptive path for a bounded window, and the window
-  pauses the reactive retry too. While it is open the viewer reads as signed-out on
-  public routes — bounded, not removed, so keep the windows short.
-- Expiry is measured against the server's `Date` header, not this device's clock. A
-  machine an hour fast would otherwise read every token as expired and refresh on every
-  request forever.
+Only a **401 from `/auth/refresh`** (or a refresh response with no usable identity)
+clears the session. A timeout, a 5xx or a 429 must not — clearing on any failure signs a
+viewer out over a dropped packet. Concurrent refreshes share one request
+(`refreshOnce`), the boot exchange in `Providers` included.
+
+Services call the api through `createOperation` from `shared/api/client`. Every
+operation has three modes, and each goes through the same interceptors, so errors come
+back as `ApiError` and `Accept-Language` is set whichever is used:
+
+- the default sends the viewer's token from `authStore`, refreshed pre-emptively and
+  retried once on a 401;
+- `.jwt(token, ...)` sends the token it is given;
+- `.unauthenticated(...)` sends none.
+
+Services validate what comes back: `parseResponse(schema, await client.get(...))`, with the
+zod schema in `<slice>/schemas` and the shared pieces (dates, pages, translations) in
+`shared/api/response-schemas`. The entity type is `z.infer` of that schema, and dates
+arrive as `Date`. A body of another shape is logged with the paths that differ and thrown
+as `InvalidResponseError`, so a field the api starts omitting or nulling fails the whole
+read: change the schema in the same change as the api's DTO (`types/api-contract.ts` catches a
+mismatch, see the root `CLAUDE.md`). Fields a schema does not name
+are dropped. `/auth/refresh` stays outside this, since `identityFrom` decides what is usable.
+
+Only the default refreshes or retries. A request whose `Authorization` was set by the
+caller is never retried with the viewer's token, so an anonymous or foreign-token call
+cannot come back as the viewer. `createBaseAxiosClient` registers the response
+interceptors in a fixed order (auth, then error mapping): the retry has to see
+the raw `AxiosError` with its status, so error mapping goes last.
+
+## Video player
+
+`shared/ui/VideoPlayer` wraps the packaged Video.js 10 skin around `HlsJsVideo`. The player
+package is `@videojs/react`; `@videojs/hlsjs-video` must stay on exactly the same version. The
+skin owns the controls, shortcuts, error dialog and their translations, and is styled only
+through its documented `--media-*` properties: its class names are private. Volume, mute and
+speed persist in `localStorage` (`player-preferences`). `StreamPlayer` in `features/player`
+adds the `?t=` position for the watch pages; the admin preview uses `VideoPlayer` directly, so
+it leaves the url alone.
+
+A new `src` restarts the player, and the api signs a different stream url on every request
+(valid for an hour). So both stream url hooks spread `streamUrlQueryOptions`
+(`shared/api/stream-url-query`): the url is reused for 50 minutes and never refetched on
+focus or reconnect while something is playing.
 
 ## Placeholder data
 
-Two fixture files are left, both inside `title`: `components/TitleOverview/mocks.ts`
-(stream photos, read by `StreamPhotos`) and `components/DiscoverScreen/mocks.ts` (the
-news rail). The public cast is the real localized read. Delete a fixture when its screen
-gets a backend.
+No screen renders fixture data. A control or section whose backend does not exist yet stays
+out of the interface instead of showing a mock or a disabled button; add it together with
+the api it needs.

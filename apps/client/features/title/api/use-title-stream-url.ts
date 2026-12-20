@@ -1,3 +1,4 @@
+import { streamUrlQueryOptions } from "@shared/api/stream-url-query";
 import { useQuery, UseQueryOptions } from "@tanstack/react-query";
 import titleKeys from "./title.keys";
 import titleService from "./title.service";
@@ -9,6 +10,7 @@ const useTitleStreamUrl = (
   return useQuery({
     queryKey: titleKeys.stream(id),
     queryFn: () => titleService.getStreamUrl(id),
+    ...streamUrlQueryOptions,
     ...options,
   });
 };

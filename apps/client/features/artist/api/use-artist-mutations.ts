@@ -1,7 +1,7 @@
 import { catalogueCopies, ownedBy } from "@/features/title/api/catalogue-copies";
 import createMutationHook from "@/shared/api/createMutationHook";
-import { createWithMedia, imageAsset, updateWithMedia } from "@/shared/api/media-backed-write";
-import { useUploadProgress, withUploadProgress } from "@/shared/api/use-upload-progress";
+import { createWithMedia, imageAsset, updateWithMedia } from "@shared/api/upload/media-backed-write";
+import { useUploadProgress, withUploadProgress } from "@shared/api/upload/use-upload-progress";
 import { UseMutationOptions } from "@tanstack/react-query";
 import { Artist, ArtistFormValues } from "../schemas/artist";
 import artistService from "./artist.service";

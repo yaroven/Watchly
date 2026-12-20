@@ -1,13 +1,13 @@
 "use client";
 
 import { useTitles } from "@/features/title";
-import { useRouter } from "@/i18n/navigation";
 import { getOptimizedImageSrc } from "@/shared/lib/get-optimized-image-src";
 import { ADMIN } from "@/shared/lib/routes";
 import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
 import Skeleton from "@mui/material/Skeleton";
 import Typography from "@mui/material/Typography";
+import { useRouter } from "@shared/i18n/navigation";
 import GradientCard from "@shared/ui/GradientCard";
 import TruncatedText from "@shared/ui/TruncatedText";
 import { useFormatter, useTranslations } from "next-intl";
@@ -74,7 +74,7 @@ export default function RecentAdditions() {
                 </Box>
               </Box>
               <Typography sx={{ color: "text.secondary", fontSize: "0.85rem", flexShrink: 0 }}>
-                {format.dateTime(new Date(createdAt), { dateStyle: "short" })}
+                {format.dateTime(createdAt, { dateStyle: "short" })}
               </Typography>
             </Box>
           ))

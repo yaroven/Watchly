@@ -15,7 +15,7 @@ export interface SliderTitle {
   title: string;
   description: string;
   score: string;
-  backdropUrl: string;
+  backdropUrl: string | null;
   watchLink: string;
   trailerLink?: string;
   genres: string[];
@@ -46,7 +46,8 @@ export default function HeroSlider({ titles }: HeroSliderProps) {
         overflow: "hidden",
         flexGrow: 1,
         width: "100%",
-        height: { xs: 280, sm: 340, lg: 400, xl: 480, xxl: 560 },
+        height: { xs: "auto", sm: 340, lg: 400, xl: 480, xxl: 560 },
+        minHeight: { xs: 400, sm: 0 },
         backgroundColor: tokens.surface.dropzone,
         borderRadius: "20px",
         p: "15px",
@@ -56,11 +57,13 @@ export default function HeroSlider({ titles }: HeroSliderProps) {
       }}
     >
       <Box
-        key={slide.backdropUrl}
+        key={`backdrop-${slide.id}`}
         sx={{
           position: "absolute",
           inset: 0,
-          backgroundImage: `linear-gradient(rgba(0,0,0,.2), rgba(0,0,0,.2)), url(${slide.backdropUrl})`,
+          backgroundImage: ["linear-gradient(rgba(0,0,0,.2), rgba(0,0,0,.2))", slide.backdropUrl && `url(${slide.backdropUrl})`]
+            .filter(Boolean)
+            .join(", "),
           backgroundSize: "cover",
           backgroundPosition: "center",
           backgroundRepeat: "no-repeat",
@@ -128,17 +131,38 @@ export default function HeroSlider({ titles }: HeroSliderProps) {
           </Box>
         </Box>
 
-        <Typography sx={{ fontSize: "clamp(12px, 0.85vw, 16px)" }}>{slide.description}</Typography>
+        <Typography
+          sx={{
+            fontSize: { xs: "14px", sm: "clamp(12px, 0.85vw, 16px)" },
+            display: "-webkit-box",
+            WebkitBoxOrient: "vertical",
+            WebkitLineClamp: { xs: 3, sm: 4 },
+            overflow: "hidden",
+          }}
+        >
+          {slide.description}
+        </Typography>
 
-        <Box sx={{ display: "flex", gap: "14px", px: "4px", mt: "auto" }}>
-          <Button variant="contained" href={slide.watchLink} sx={{ fontWeight: 700, px: "44px", py: "8px" }}>
+        <Box sx={{ display: "flex", gap: "14px", px: { xs: 0, sm: "4px" }, pt: { xs: "16px", sm: 0 }, mt: "auto" }}>
+          <Button
+            variant="contained"
+            href={slide.watchLink}
+            sx={{ fontWeight: 700, px: { xs: "12px", sm: "44px" }, py: "8px", flex: { xs: 1, sm: "0 0 auto" }, whiteSpace: "nowrap" }}
+          >
             {t("watch")}
           </Button>
           {slide.trailerLink && (
             <Button
               variant="outlined"
               href={slide.trailerLink}
-              sx={{ fontWeight: 700, px: "48px", py: "8px", borderColor: "primary.main" }}
+              sx={{
+                fontWeight: 700,
+                px: { xs: "12px", sm: "48px" },
+                py: "8px",
+                flex: { xs: 1, sm: "0 0 auto" },
+                whiteSpace: "nowrap",
+                borderColor: "primary.main",
+              }}
             >
               {t("trailer")}
             </Button>
@@ -146,7 +170,18 @@ export default function HeroSlider({ titles }: HeroSliderProps) {
         </Box>
       </Box>
 
-      <SliderArrows onPrev={() => go(-1)} onNext={() => go(1)} itemLabel="title" sx={{ position: "relative", px: "7px", py: "4px" }} />
+      <SliderArrows
+        onPrev={() => go(-1)}
+        onNext={() => go(1)}
+        itemLabel="title"
+        sx={{
+          position: { xs: "absolute", sm: "relative" },
+          top: { xs: 16, sm: "auto" },
+          right: { xs: 16, sm: "auto" },
+          px: "7px",
+          py: "4px",
+        }}
+      />
     </Box>
   );
 }

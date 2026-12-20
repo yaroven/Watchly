@@ -1,11 +1,11 @@
-import api from "@shared/api/axios";
-import { FeatureFlags } from "../schemas/feature-flags";
+import { createOperation } from "@shared/api/client";
+import parseResponse from "@shared/api/client/parseResponse";
+import { FeatureFlags, featureFlagSnapshotSchema } from "../schemas/feature-flags";
 
 const FeatureFlagService = {
-  getAll: async (): Promise<Partial<FeatureFlags>> => {
-    const { data } = await api.get<Partial<FeatureFlags>>("/feature-flags");
-    return data;
-  },
+  getAll: createOperation(async (client): Promise<Partial<FeatureFlags>> => {
+    return parseResponse(featureFlagSnapshotSchema, await client.get("/feature-flags"));
+  }),
 };
 
 export default FeatureFlagService;

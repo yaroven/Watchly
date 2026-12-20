@@ -4,12 +4,8 @@ const s3ImageBucket = process.env.NEXT_PUBLIC_S3_IMAGE_BUCKET || "content";
 
 const s3InternalOrigin = process.env.NEXT_PUBLIC_S3_IMAGE_INTERNAL_ORIGIN;
 
-export function getOptimizedImageSrc(src?: string) {
-  if (!src) {
-    return defaultPoster;
-  }
-
-  if (src === "/poster-placeholder.webp") {
+export function getOptimizedImageSrc(src?: string | null) {
+  if (!src || src === "/poster-placeholder.webp") {
     return defaultPoster;
   }
 

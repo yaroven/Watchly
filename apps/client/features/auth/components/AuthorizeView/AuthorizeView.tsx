@@ -1,8 +1,8 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
 import Role from "@/types/role";
 import Box from "@mui/material/Box";
+import { useRouter } from "@shared/i18n/navigation";
 import { APP } from "@shared/lib/routes";
 import { useLoginPath } from "@shared/lib/use-login-path";
 import { useViewer } from "@shared/lib/use-viewer";

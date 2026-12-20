@@ -2,10 +2,10 @@ import createMutationHook from "@/shared/api/createMutationHook";
 import { forViewer } from "@/shared/api/viewer-cache";
 import { useViewer } from "@/shared/lib/use-viewer";
 import { useMutation, UseMutationOptions, useQueryClient } from "@tanstack/react-query";
-import { Comment, CommentReaction, CreateCommentDto, ReactionType } from "../schemas/comment";
+import { Comment, CommentPage, CommentReaction, CreateCommentDto, ReactionType } from "../schemas/comment";
 import { InfiniteComments, withReactionInList, withReactionInReplies } from "./comment-reaction.cache";
 import commentKeys from "./comment.keys";
-import commentService, { CommentPage } from "./comment.service";
+import commentService from "./comment.service";
 
 export const useCreateComment = (titleId: string, options?: Omit<UseMutationOptions<Comment, Error, CreateCommentDto>, "mutationFn">) => {
   const useCreate = createMutationHook({

@@ -33,8 +33,8 @@ const ACTION_POSITIONS = {
   "bottom-right": { bottom: 16, right: 16 },
 } as const;
 
-const DISPLAY_FONT = 'var(--font-display), Impact, "Arial Narrow", sans-serif';
-const CONDENSED_FONT = 'var(--font-tagline), "Arial Narrow", sans-serif';
+const DISPLAY_FONT = "var(--font-display)";
+const CONDENSED_FONT = "var(--font-tagline)";
 
 const TAGLINE_RATIO = 0.3;
 const GENRE_RATIO = 0.29;
@@ -101,7 +101,7 @@ export default function SpotlightTile({ title, variant, actionPosition, titleSca
               letterSpacing: "0.04em",
               lineHeight: 1.2,
               textTransform: editorial ? "none" : "uppercase",
-              color: editorial ? "#ffffff" : "primary.main",
+              color: editorial ? tokens.text.primary : "primary.main",
             }}
           >
             {tagline}

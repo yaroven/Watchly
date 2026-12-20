@@ -22,8 +22,6 @@ declare module "@mui/material/styles" {
   }
 }
 
-const HEADING_FONT = "var(--font-heading), Arial, Helvetica, sans-serif";
-
 export const tokens = {
   accent: { primary: "#e7bc0f" },
   border: { default: "#cccccc", subtle: "#333333", faint: "#666666" },
@@ -69,17 +67,22 @@ export const tmovieTheme = createTheme({
   },
   typography: {
     fontFamily: "var(--font-body), Arial, Helvetica, sans-serif",
-    h1: { fontFamily: HEADING_FONT, fontWeight: 700, fontSize: "clamp(26px, 2.2vw, 44px)" },
-    h2: { fontFamily: HEADING_FONT, fontWeight: 700, fontSize: "clamp(20px, 1.7vw, 34px)" },
-    h3: { fontFamily: HEADING_FONT, fontWeight: 600, fontSize: "clamp(18px, 1.4vw, 28px)" },
-    h4: { fontFamily: HEADING_FONT, fontWeight: 600, fontSize: "clamp(16px, 1.25vw, 24px)" },
-    h5: { fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(15px, 1.1vw, 21px)" },
-    h6: { fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(14px, 1vw, 19px)" },
+    h1: { fontWeight: 700, fontSize: "clamp(26px, 2.2vw, 44px)" },
+    h2: { fontWeight: 700, fontSize: "clamp(20px, 1.7vw, 34px)" },
+    h3: { fontWeight: 600, fontSize: "clamp(18px, 1.4vw, 28px)" },
+    h4: { fontWeight: 600, fontSize: "clamp(16px, 1.25vw, 24px)" },
+    h5: { fontWeight: 500, fontSize: "clamp(15px, 1.1vw, 21px)" },
+    h6: { fontWeight: 500, fontSize: "clamp(14px, 1vw, 19px)" },
     body1: { fontSize: "clamp(14px, 1.1vw, 21px)", fontWeight: 400 },
     body2: { fontSize: "clamp(13px, 0.95vw, 18px)", fontWeight: 400, color: "#999999" },
     button: { textTransform: "none", fontWeight: 400 },
   },
   components: {
+    MuiCssBaseline: {
+      styleOverrides: {
+        "@supports (-webkit-touch-callout: none)": { "input, textarea, select": { fontSize: "16px !important" } },
+      },
+    },
     MuiButton: {
       defaultProps: {
         disableElevation: true,

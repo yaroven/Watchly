@@ -1,7 +1,7 @@
 import { catalogueCopies, ownedBy } from "@/features/title/api/catalogue-copies";
 import createMutationHook from "@/shared/api/createMutationHook";
-import { createWithMedia, multipartAsset } from "@/shared/api/media-backed-write";
-import { useUploadProgress, withUploadProgress } from "@/shared/api/use-upload-progress";
+import { createWithMedia, multipartAsset } from "@shared/api/upload/media-backed-write";
+import { useUploadProgress, withUploadProgress } from "@shared/api/upload/use-upload-progress";
 import { BASE_CONTENT_LOCALE } from "@shared/lib/content-locale";
 import { UseMutationOptions } from "@tanstack/react-query";
 import { CreateEpisodeDto, Episode, UpdateEpisodeDto } from "../schemas/episode";

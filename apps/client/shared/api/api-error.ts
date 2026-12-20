@@ -20,6 +20,14 @@ export class SessionUnusableError extends ApiError {
   }
 }
 
+export class InvalidResponseError extends ApiError {
+  constructor(issues: string[]) {
+    super("The server answered in a shape this client does not understand");
+    this.name = "InvalidResponseError";
+    this.details = issues;
+  }
+}
+
 function readServerMessage(data: unknown): string | undefined {
   const payload = data as { message?: string | string[]; error?: string } | undefined;
   return (Array.isArray(payload?.message) ? payload.message.join(", ") : payload?.message || payload?.error) || undefined;
@@ -71,7 +79,7 @@ export function describeApiError(
   overrides: Partial<Record<number, string>> = {},
 ): string {
   if (error instanceof SessionUnusableError) return t("sessionUnusable");
-  if (!(error instanceof ApiError)) return t("unexpected");
+  if (!(error instanceof ApiError) || error instanceof InvalidResponseError) return t("unexpected");
   if (error.statusCode === undefined) return t("network");
 
   const override = overrides[error.statusCode];

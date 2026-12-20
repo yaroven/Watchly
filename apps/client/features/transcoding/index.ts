@@ -1,1 +1,2 @@
-export { TRANSCODING_POLL_MS, isTranscodingActive, transcodingPollInterval } from "./lib/polling";
+export { isPlayable } from "./lib/playable";
+export { transcodingPollInterval } from "./lib/polling";

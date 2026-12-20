@@ -1,0 +1,3715 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "AppController_health",
+        "parameters": [],
+        "responses": { "200": { "description": "" } },
+        "summary": "Liveness check",
+        "tags": ["health"]
+      }
+    },
+    "/titles": {
+      "post": {
+        "operationId": "TitlesController_create",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of title and genre names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/CreateTitleDto" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/TitleResponseDto" } }
+            }
+          },
+          "400": { "description": "Invalid body, or one of the genreIds does not exist" }
+        },
+        "summary": "Create a title (movie or series)",
+        "tags": ["titles"]
+      },
+      "get": {
+        "description": "`filter` (repeatable): `property:rule:value`, rule one of eq/neq/gt/gte/lt/lte/like/in/isnull. Filterable: name, type, transcodingStatus, ageRating, country, language, director, network, genres (genres: rule eq/in, value is a genre id, or comma-separated ids for `in`). `sort`: `property:direction`. Sortable: name, createdAt, releaseDate.",
+        "operationId": "TitlesController_findAll",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of title and genre names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": { "minimum": 1, "default": 1, "type": "number" }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": { "minimum": 1, "maximum": 100, "default": 10, "type": "number" }
+          },
+          {
+            "name": "filter",
+            "required": false,
+            "in": "query",
+            "description": "See the route's @FilteringParams for valid values",
+            "schema": { "type": "array", "items": { "type": "string" } }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "See the route's @SortingParams for valid values",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PaginatedTitleResponseDto" }
+              }
+            }
+          }
+        },
+        "summary": "List titles with filter, sort, and pagination",
+        "tags": ["titles"]
+      }
+    },
+    "/titles/{id}": {
+      "get": {
+        "operationId": "TitlesController_findOne",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of title and genre names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/TitleResponseDto" } }
+            }
+          },
+          "404": { "description": "Title not found" }
+        },
+        "summary": "Get a title by id",
+        "tags": ["titles"]
+      },
+      "patch": {
+        "operationId": "TitlesController_update",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of title and genre names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/UpdateTitleDto" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/TitleResponseDto" } }
+            }
+          },
+          "400": { "description": "Invalid body, or one of the genreIds does not exist" },
+          "404": { "description": "Title not found" }
+        },
+        "summary": "Update a title",
+        "tags": ["titles"]
+      },
+      "delete": {
+        "operationId": "TitlesController_delete",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of title and genre names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/TitleResponseDto" } }
+            }
+          },
+          "404": { "description": "Title not found" }
+        },
+        "summary": "Delete a title and cascade-delete its seasons/episodes",
+        "tags": ["titles"]
+      }
+    },
+    "/titles/{id}/engagement": {
+      "get": {
+        "description": "Public. A signed-in caller also gets their own score, vote and watchlist state back, so the controls can render as already set.",
+        "operationId": "TitlesController_getEngagement",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of title and genre names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TitleEngagementDto" }
+              }
+            }
+          },
+          "404": { "description": "Title not found" }
+        },
+        "summary": "Get a title's score, reactions and watchlist counts",
+        "tags": ["titles"]
+      }
+    },
+    "/titles/{id}/rating": {
+      "put": {
+        "operationId": "TitlesController_rate",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of title and genre names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/SetTitleRatingDto" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TitleEngagementDto" }
+              }
+            }
+          },
+          "401": { "description": "Not signed in" },
+          "404": { "description": "Title not found" }
+        },
+        "summary": "Set or change your score for a title",
+        "tags": ["titles"]
+      },
+      "delete": {
+        "operationId": "TitlesController_removeRating",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of title and genre names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TitleEngagementDto" }
+              }
+            }
+          },
+          "401": { "description": "Not signed in" },
+          "404": { "description": "Title not found, or you have not rated it" }
+        },
+        "summary": "Withdraw your score",
+        "tags": ["titles"]
+      }
+    },
+    "/titles/{id}/upload-url": {
+      "post": {
+        "operationId": "TitlesController_startUpload",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of title and genre names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/StartMultipartUploadDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MultipartUploadResponseDto" }
+              }
+            }
+          },
+          "404": { "description": "Title not found" }
+        },
+        "summary": "Start a multipart upload for the raw movie file",
+        "tags": ["titles"]
+      }
+    },
+    "/titles/{id}/upload-url/complete": {
+      "post": {
+        "operationId": "TitlesController_completeUpload",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of title and genre names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CompleteMultipartUploadDto" }
+            }
+          }
+        },
+        "responses": { "404": { "description": "Title not found" } },
+        "summary": "Complete a multipart upload for the raw movie file",
+        "tags": ["titles"]
+      }
+    },
+    "/titles/{id}/upload-url/{uploadId}": {
+      "delete": {
+        "operationId": "TitlesController_abortUpload",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of title and genre names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          },
+          { "name": "uploadId", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "" } },
+        "summary": "Abort a multipart upload for the raw movie file",
+        "tags": ["titles"]
+      }
+    },
+    "/titles/{id}/transcode": {
+      "post": {
+        "operationId": "TitlesController_transcode",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of title and genre names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Transcoding scheduled" },
+          "404": { "description": "Title not found" }
+        },
+        "summary": "Schedule HLS transcoding for a movie",
+        "tags": ["titles"]
+      }
+    },
+    "/titles/{id}/video": {
+      "get": {
+        "operationId": "TitlesController_getPlaybackUrl",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of title and genre names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/UrlResponseDto" } }
+            }
+          },
+          "404": { "description": "This title has no playable media yet" }
+        },
+        "summary": "Get a presigned playback URL for a movie",
+        "tags": ["titles"]
+      }
+    },
+    "/titles/{id}/translations": {
+      "get": {
+        "operationId": "TitlesController_listTranslations",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of title and genre names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/NameDescriptionTranslationResponseDto" }
+                }
+              }
+            }
+          },
+          "401": { "description": "Not signed in" },
+          "403": { "description": "Not an admin" },
+          "404": { "description": "Title not found" }
+        },
+        "summary": "List every translation of a title",
+        "tags": ["titles"]
+      }
+    },
+    "/titles/{id}/translations/{locale}": {
+      "put": {
+        "description": "English is edited on the title itself; `:locale` takes only translation locales.",
+        "operationId": "TitlesController_upsertTranslation",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of title and genre names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "path",
+            "schema": { "enum": ["uk"], "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/NameDescriptionTranslationDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NameDescriptionTranslationResponseDto" }
+              }
+            }
+          },
+          "400": { "description": "Unsupported or English locale, or an incomplete translation" },
+          "401": { "description": "Not signed in" },
+          "403": { "description": "Not an admin" },
+          "404": { "description": "Title not found" }
+        },
+        "summary": "Create or replace a title's translation",
+        "tags": ["titles"]
+      },
+      "delete": {
+        "operationId": "TitlesController_removeTranslation",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of title and genre names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "path",
+            "schema": { "enum": ["uk"], "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "" },
+          "400": { "description": "Unsupported or English locale" },
+          "401": { "description": "Not signed in" },
+          "403": { "description": "Not an admin" },
+          "404": { "description": "Title not found" }
+        },
+        "summary": "Delete a title's translation; succeeds when there is none",
+        "tags": ["titles"]
+      }
+    },
+    "/titles/{id}/cast": {
+      "get": {
+        "operationId": "TitleCastController_findForTitle",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of character names in the cast read (en, uk); English when absent or unsupported. A cast save always answers in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/CastCreditResponseDto" }
+                }
+              }
+            }
+          },
+          "404": { "description": "Title not found" }
+        },
+        "summary": "Get a title's cast, ordered for display",
+        "tags": ["titles"]
+      },
+      "put": {
+        "operationId": "TitleCastController_replaceForTitle",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of character names in the cast read (en, uk); English when absent or unsupported. A cast save always answers in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/SetTitleCastDto" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/CastCreditResponseDto" }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body, an artistId that does not exist, or one artist credited twice"
+          },
+          "404": { "description": "Title not found" }
+        },
+        "summary": "Replace a title's cast",
+        "tags": ["titles"]
+      }
+    },
+    "/watchlist": {
+      "get": {
+        "description": "Newest addition first. Not sortable or filterable — page and limit only.",
+        "operationId": "WatchlistsController_findAll",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of title names and descriptions (en, uk); English when absent or unsupported",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": { "minimum": 1, "default": 1, "type": "number" }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": { "minimum": 1, "maximum": 100, "default": 10, "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PaginatedWatchlistTitleResponseDto" }
+              }
+            }
+          },
+          "401": { "description": "Not signed in" }
+        },
+        "summary": "List the titles on your watchlist",
+        "tags": ["watchlist"]
+      }
+    },
+    "/watchlist/{titleId}": {
+      "post": {
+        "operationId": "WatchlistsController_add",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of title names and descriptions (en, uk); English when absent or unsupported",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "titleId",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TitleEngagementDto" }
+              }
+            }
+          },
+          "401": { "description": "Not signed in" },
+          "404": { "description": "Title not found" }
+        },
+        "summary": "Put a title on your watchlist",
+        "tags": ["watchlist"]
+      },
+      "delete": {
+        "operationId": "WatchlistsController_remove",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of title names and descriptions (en, uk); English when absent or unsupported",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "titleId",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TitleEngagementDto" }
+              }
+            }
+          },
+          "401": { "description": "Not signed in" },
+          "404": { "description": "Title not found" }
+        },
+        "summary": "Take a title off your watchlist",
+        "tags": ["watchlist"]
+      }
+    },
+    "/episodes": {
+      "post": {
+        "operationId": "EpisodesController_create",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of episode names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/CreateEpisodeDto" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EpisodeResponseDto" }
+              }
+            }
+          }
+        },
+        "summary": "Create an episode for a season",
+        "tags": ["episodes"]
+      },
+      "get": {
+        "description": "`filter` (repeatable): `property:rule:value`, e.g. `filter=seasonId:eq:<uuid>`. Filterable: seasonId, number, name. `sort`: `property:direction`, defaults to number:asc. Sortable: number, name, createdAt.",
+        "operationId": "EpisodesController_findAll",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of episode names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/EpisodeResponseDto" }
+                }
+              }
+            }
+          }
+        },
+        "summary": "List episodes, filterable and sortable",
+        "tags": ["episodes"]
+      }
+    },
+    "/episodes/{id}": {
+      "get": {
+        "operationId": "EpisodesController_findOne",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of episode names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EpisodeResponseDto" }
+              }
+            }
+          },
+          "404": { "description": "Episode not found" }
+        },
+        "summary": "Get an episode by id",
+        "tags": ["episodes"]
+      },
+      "patch": {
+        "operationId": "EpisodesController_update",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of episode names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/UpdateEpisodeDto" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EpisodeResponseDto" }
+              }
+            }
+          },
+          "404": { "description": "Episode not found" }
+        },
+        "summary": "Update an episode",
+        "tags": ["episodes"]
+      },
+      "delete": {
+        "operationId": "EpisodesController_delete",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of episode names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EpisodeResponseDto" }
+              }
+            }
+          },
+          "404": { "description": "Episode not found" }
+        },
+        "summary": "Delete an episode",
+        "tags": ["episodes"]
+      }
+    },
+    "/episodes/{id}/video": {
+      "get": {
+        "operationId": "EpisodesController_getStreamUrl",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of episode names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/UrlResponseDto" } }
+            }
+          },
+          "404": { "description": "Episode not found" }
+        },
+        "summary": "Get a presigned playback URL for an episode",
+        "tags": ["episodes"]
+      }
+    },
+    "/episodes/{id}/transcode": {
+      "post": {
+        "operationId": "EpisodesController_transcode",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of episode names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Transcoding scheduled" },
+          "404": { "description": "Episode not found" }
+        },
+        "summary": "Schedule HLS transcoding for an episode",
+        "tags": ["episodes"]
+      }
+    },
+    "/episodes/{id}/upload-url": {
+      "post": {
+        "operationId": "EpisodesController_startUpload",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of episode names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/StartMultipartUploadDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MultipartUploadResponseDto" }
+              }
+            }
+          },
+          "404": { "description": "Episode not found" }
+        },
+        "summary": "Start a multipart upload for the raw episode file",
+        "tags": ["episodes"]
+      }
+    },
+    "/episodes/{id}/upload-url/complete": {
+      "post": {
+        "operationId": "EpisodesController_completeUpload",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of episode names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CompleteMultipartUploadDto" }
+            }
+          }
+        },
+        "responses": { "404": { "description": "Episode not found" } },
+        "summary": "Complete a multipart upload for the raw episode file",
+        "tags": ["episodes"]
+      }
+    },
+    "/episodes/{id}/upload-url/{uploadId}": {
+      "delete": {
+        "operationId": "EpisodesController_abortUpload",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of episode names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          },
+          { "name": "uploadId", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "" } },
+        "summary": "Abort a multipart upload for the raw episode file",
+        "tags": ["episodes"]
+      }
+    },
+    "/episodes/{id}/translations": {
+      "get": {
+        "operationId": "EpisodesController_listTranslations",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of episode names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/NameDescriptionTranslationResponseDto" }
+                }
+              }
+            }
+          },
+          "401": { "description": "Not signed in" },
+          "403": { "description": "Not an admin" },
+          "404": { "description": "Episode not found" }
+        },
+        "summary": "List every translation of a episode",
+        "tags": ["episodes"]
+      }
+    },
+    "/episodes/{id}/translations/{locale}": {
+      "put": {
+        "description": "English is edited on the episode itself; `:locale` takes only translation locales.",
+        "operationId": "EpisodesController_upsertTranslation",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of episode names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "path",
+            "schema": { "enum": ["uk"], "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/NameDescriptionTranslationDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NameDescriptionTranslationResponseDto" }
+              }
+            }
+          },
+          "400": { "description": "Unsupported or English locale, or an incomplete translation" },
+          "401": { "description": "Not signed in" },
+          "403": { "description": "Not an admin" },
+          "404": { "description": "Episode not found" }
+        },
+        "summary": "Create or replace a episode's translation",
+        "tags": ["episodes"]
+      },
+      "delete": {
+        "operationId": "EpisodesController_removeTranslation",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of episode names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "path",
+            "schema": { "enum": ["uk"], "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "" },
+          "400": { "description": "Unsupported or English locale" },
+          "401": { "description": "Not signed in" },
+          "403": { "description": "Not an admin" },
+          "404": { "description": "Episode not found" }
+        },
+        "summary": "Delete a episode's translation; succeeds when there is none",
+        "tags": ["episodes"]
+      }
+    },
+    "/seasons": {
+      "post": {
+        "operationId": "SeasonsController_create",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of season names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/CreateSeasonDto" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SeasonResponseDto" } }
+            }
+          },
+          "400": {
+            "description": "Invalid body, or the title already has a season with that number"
+          },
+          "404": { "description": "Title not found" }
+        },
+        "summary": "Create a season for a title",
+        "tags": ["seasons"]
+      },
+      "get": {
+        "description": "`filter` (repeatable): `property:rule:value`, e.g. `filter=titleId:eq:<uuid>`. Filterable: titleId, number, name. `sort`: `property:direction`, defaults to number:asc. Sortable: number, name, createdAt.",
+        "operationId": "SeasonsController_findAll",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of season names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/SeasonResponseDto" }
+                }
+              }
+            }
+          }
+        },
+        "summary": "List seasons, filterable and sortable",
+        "tags": ["seasons"]
+      }
+    },
+    "/seasons/{id}": {
+      "get": {
+        "operationId": "SeasonsController_findOne",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of season names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SeasonResponseDto" } }
+            }
+          },
+          "404": { "description": "Season not found" }
+        },
+        "summary": "Get a season by id",
+        "tags": ["seasons"]
+      },
+      "patch": {
+        "operationId": "SeasonsController_update",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of season names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/UpdateSeasonDto" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SeasonResponseDto" } }
+            }
+          },
+          "400": {
+            "description": "Invalid body, or the title already has a season with that number"
+          },
+          "404": { "description": "Season or title not found" }
+        },
+        "summary": "Update a season",
+        "tags": ["seasons"]
+      },
+      "delete": {
+        "operationId": "SeasonsController_delete",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of season names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SeasonResponseDto" } }
+            }
+          },
+          "404": { "description": "Season not found" }
+        },
+        "summary": "Delete a season and cascade-delete its episodes",
+        "tags": ["seasons"]
+      }
+    },
+    "/seasons/{id}/translations": {
+      "get": {
+        "operationId": "SeasonsController_listTranslations",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of season names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/NameDescriptionTranslationResponseDto" }
+                }
+              }
+            }
+          },
+          "401": { "description": "Not signed in" },
+          "403": { "description": "Not an admin" },
+          "404": { "description": "Season not found" }
+        },
+        "summary": "List every translation of a season",
+        "tags": ["seasons"]
+      }
+    },
+    "/seasons/{id}/translations/{locale}": {
+      "put": {
+        "description": "English is edited on the season itself; `:locale` takes only translation locales.",
+        "operationId": "SeasonsController_upsertTranslation",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of season names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "path",
+            "schema": { "enum": ["uk"], "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/NameDescriptionTranslationDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NameDescriptionTranslationResponseDto" }
+              }
+            }
+          },
+          "400": { "description": "Unsupported or English locale, or an incomplete translation" },
+          "401": { "description": "Not signed in" },
+          "403": { "description": "Not an admin" },
+          "404": { "description": "Season not found" }
+        },
+        "summary": "Create or replace a season's translation",
+        "tags": ["seasons"]
+      },
+      "delete": {
+        "operationId": "SeasonsController_removeTranslation",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of season names and descriptions in reads (en, uk); English when absent or unsupported. Creates and updates always answer in English.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "path",
+            "schema": { "enum": ["uk"], "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "" },
+          "400": { "description": "Unsupported or English locale" },
+          "401": { "description": "Not signed in" },
+          "403": { "description": "Not an admin" },
+          "404": { "description": "Season not found" }
+        },
+        "summary": "Delete a season's translation; succeeds when there is none",
+        "tags": ["seasons"]
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/LoginRequestDto" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AuthSessionResponseDto" }
+              }
+            }
+          }
+        },
+        "tags": ["Auth"]
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "operationId": "AuthController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RegistrationRequestDto" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AuthSessionResponseDto" }
+              }
+            }
+          }
+        },
+        "tags": ["Auth"]
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "operationId": "AuthController_getMe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/UserResponseDto" } }
+            }
+          }
+        },
+        "tags": ["Auth"]
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "operationId": "AuthController_refresh",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AuthSessionResponseDto" }
+              }
+            }
+          }
+        },
+        "tags": ["Auth"]
+      }
+    },
+    "/users": {
+      "get": {
+        "description": "`filter` (repeatable): `property:rule:value`. Filterable: email, role. `sort`: `property:direction`. Sortable: email, createdAt.",
+        "operationId": "UsersController_findAll",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": { "minimum": 1, "default": 1, "type": "number" }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": { "minimum": 1, "maximum": 100, "default": 10, "type": "number" }
+          },
+          {
+            "name": "filter",
+            "required": false,
+            "in": "query",
+            "description": "See the route's @FilteringParams for valid values",
+            "schema": { "type": "array", "items": { "type": "string" } }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "See the route's @SortingParams for valid values",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PaginatedUserResponseDto" }
+              }
+            }
+          }
+        },
+        "summary": "List users with filter, sort, and pagination",
+        "tags": ["users"]
+      }
+    },
+    "/users/{id}": {
+      "get": {
+        "operationId": "UsersController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/UserResponseDto" } }
+            }
+          },
+          "404": { "description": "User not found" }
+        },
+        "summary": "Get a user by id",
+        "tags": ["users"]
+      }
+    },
+    "/users/{id}/role": {
+      "patch": {
+        "operationId": "UsersController_updateRole",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/UpdateUserRoleDto" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/UserResponseDto" } }
+            }
+          },
+          "404": { "description": "User not found" }
+        },
+        "summary": "Change a user's role",
+        "tags": ["users"]
+      }
+    },
+    "/artists": {
+      "post": {
+        "operationId": "ArtistsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/CreateArtistDto" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ArtistResponseDto" } }
+            }
+          }
+        },
+        "summary": "Create an artist",
+        "tags": ["artists"]
+      },
+      "get": {
+        "description": "`filter` (repeatable): `property:rule:value`. Filterable: name. `sort`: `property:direction`. Sortable: name, createdAt.",
+        "operationId": "ArtistsController_findAll",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": { "minimum": 1, "default": 1, "type": "number" }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": { "minimum": 1, "maximum": 100, "default": 10, "type": "number" }
+          },
+          {
+            "name": "filter",
+            "required": false,
+            "in": "query",
+            "description": "See the route's @FilteringParams for valid values",
+            "schema": { "type": "array", "items": { "type": "string" } }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "See the route's @SortingParams for valid values",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PaginatedArtistResponseDto" }
+              }
+            }
+          }
+        },
+        "summary": "List artists with filter, sort, and pagination",
+        "tags": ["artists"]
+      }
+    },
+    "/artists/{id}": {
+      "get": {
+        "operationId": "ArtistsController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ArtistResponseDto" } }
+            }
+          },
+          "404": { "description": "Artist not found" }
+        },
+        "summary": "Get an artist by id",
+        "tags": ["artists"]
+      },
+      "patch": {
+        "operationId": "ArtistsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/UpdateArtistDto" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ArtistResponseDto" } }
+            }
+          },
+          "404": { "description": "Artist not found" }
+        },
+        "summary": "Update an artist",
+        "tags": ["artists"]
+      },
+      "delete": {
+        "operationId": "ArtistsController_delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ArtistResponseDto" } }
+            }
+          },
+          "404": { "description": "Artist not found" }
+        },
+        "summary": "Delete an artist and cascade-delete its cast credits",
+        "tags": ["artists"]
+      }
+    },
+    "/artists/{id}/filmography": {
+      "get": {
+        "operationId": "ArtistsController_getFilmography",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/ArtistFilmographyItemDto" }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get the titles an artist is credited on",
+        "tags": ["artists"]
+      }
+    },
+    "/genres": {
+      "post": {
+        "operationId": "GenresController_create",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of genre names in reads (en, uk); English when absent or unsupported",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/CreateGenreDto" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/GenreResponseDto" } }
+            }
+          }
+        },
+        "summary": "Create a genre",
+        "tags": ["genres"]
+      },
+      "get": {
+        "description": "`filter` (repeatable): `property:rule:value`. Filterable: name. `sort`: `property:direction`. Sortable: name, createdAt.",
+        "operationId": "GenresController_findAll",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of genre names in reads (en, uk); English when absent or unsupported",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": { "minimum": 1, "default": 1, "type": "number" }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": { "minimum": 1, "maximum": 100, "default": 10, "type": "number" }
+          },
+          {
+            "name": "filter",
+            "required": false,
+            "in": "query",
+            "description": "See the route's @FilteringParams for valid values",
+            "schema": { "type": "array", "items": { "type": "string" } }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "See the route's @SortingParams for valid values",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PaginatedGenreResponseDto" }
+              }
+            }
+          }
+        },
+        "summary": "List genres with filter, sort, and pagination",
+        "tags": ["genres"]
+      }
+    },
+    "/genres/{id}": {
+      "get": {
+        "operationId": "GenresController_findOne",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of genre names in reads (en, uk); English when absent or unsupported",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/GenreResponseDto" } }
+            }
+          },
+          "404": { "description": "Genre not found" }
+        },
+        "summary": "Get a genre by id",
+        "tags": ["genres"]
+      },
+      "patch": {
+        "operationId": "GenresController_update",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of genre names in reads (en, uk); English when absent or unsupported",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/UpdateGenreDto" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/GenreResponseDto" } }
+            }
+          },
+          "404": { "description": "Genre not found" }
+        },
+        "summary": "Update a genre",
+        "tags": ["genres"]
+      },
+      "delete": {
+        "operationId": "GenresController_delete",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of genre names in reads (en, uk); English when absent or unsupported",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/GenreResponseDto" } }
+            }
+          },
+          "404": { "description": "Genre not found" }
+        },
+        "summary": "Delete a genre",
+        "tags": ["genres"]
+      }
+    },
+    "/genres/{id}/translations": {
+      "get": {
+        "operationId": "GenresController_listTranslations",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of genre names in reads (en, uk); English when absent or unsupported",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/GenreTranslationResponseDto" }
+                }
+              }
+            }
+          },
+          "401": { "description": "Not signed in" },
+          "403": { "description": "Not an admin" },
+          "404": { "description": "Genre not found" }
+        },
+        "summary": "List every translation of a genre",
+        "tags": ["genres"]
+      }
+    },
+    "/genres/{id}/translations/{locale}": {
+      "put": {
+        "description": "English is edited on the genre itself; `:locale` takes only translation locales.",
+        "operationId": "GenresController_upsertTranslation",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of genre names in reads (en, uk); English when absent or unsupported",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "path",
+            "schema": { "enum": ["uk"], "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/GenreTranslationDto" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/GenreTranslationResponseDto" }
+              }
+            }
+          },
+          "400": { "description": "Unsupported or English locale, or an incomplete translation" },
+          "401": { "description": "Not signed in" },
+          "403": { "description": "Not an admin" },
+          "404": { "description": "Genre not found" }
+        },
+        "summary": "Create or replace a genre's translation",
+        "tags": ["genres"]
+      },
+      "delete": {
+        "operationId": "GenresController_removeTranslation",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language of genre names in reads (en, uk); English when absent or unsupported",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "path",
+            "schema": { "enum": ["uk"], "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "" },
+          "400": { "description": "Unsupported or English locale" },
+          "401": { "description": "Not signed in" },
+          "403": { "description": "Not an admin" },
+          "404": { "description": "Genre not found" }
+        },
+        "summary": "Delete a genre's translation; succeeds when there is none",
+        "tags": ["genres"]
+      }
+    },
+    "/external-ratings/sync": {
+      "post": {
+        "operationId": "ExternalRatingsController_syncAll",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SyncExternalRatingsResponseDto" }
+              }
+            }
+          }
+        },
+        "summary": "Sync IMDB/Rotten Tomatoes/Metacritic ratings for every title",
+        "tags": ["external-ratings"]
+      }
+    },
+    "/external-ratings/titles/{titleId}/sync": {
+      "post": {
+        "operationId": "ExternalRatingsController_syncOne",
+        "parameters": [
+          {
+            "name": "titleId",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/ExternalRatingResponseDto" }
+                }
+              }
+            }
+          },
+          "404": { "description": "Title not found" }
+        },
+        "summary": "Sync IMDB/Rotten Tomatoes/Metacritic ratings for one title",
+        "tags": ["external-ratings"]
+      }
+    },
+    "/titles/{id}/comments": {
+      "get": {
+        "description": "Public, paginated over top-level comments; each carries its replies. A signed-in caller also gets their own reaction on each one. `sort`: newest (default), oldest, hottest — hottest ranks by likes.",
+        "operationId": "CommentsController_findForTitle",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": { "minimum": 1, "default": 1, "type": "number" }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": { "minimum": 1, "maximum": 100, "default": 10, "type": "number" }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "newest",
+              "type": "string",
+              "enum": ["newest", "oldest", "hottest"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PaginatedCommentResponseDto" }
+              }
+            }
+          }
+        },
+        "summary": "List a title's comments",
+        "tags": ["comments"]
+      },
+      "post": {
+        "operationId": "CommentsController_create",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/CreateCommentDto" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CommentResponseDto" }
+              }
+            }
+          },
+          "400": { "description": "The parent is a reply, or belongs to another title" },
+          "404": { "description": "Title or parent comment not found" }
+        },
+        "summary": "Comment on a title, or reply to a comment",
+        "tags": ["comments"]
+      }
+    },
+    "/comments/{id}/replies": {
+      "get": {
+        "description": "The comment list ships the first few replies inline; this returns the rest, paginated.",
+        "operationId": "CommentsController_findReplies",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": { "minimum": 1, "default": 1, "type": "number" }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": { "minimum": 1, "maximum": 100, "default": 10, "type": "number" }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "newest",
+              "type": "string",
+              "enum": ["newest", "oldest", "hottest"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PaginatedCommentResponseDto" }
+              }
+            }
+          }
+        },
+        "summary": "List a comment's replies",
+        "tags": ["comments"]
+      }
+    },
+    "/comments/{id}/report": {
+      "post": {
+        "operationId": "CommentsController_report",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ReportCommentDto" } }
+          }
+        },
+        "responses": {
+          "204": { "description": "" },
+          "404": { "description": "Comment not found" }
+        },
+        "summary": "Report a comment",
+        "tags": ["comments"]
+      }
+    },
+    "/comments/{id}": {
+      "delete": {
+        "description": "Authors can delete their own; admins can delete any. Replies go with it.",
+        "operationId": "CommentsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": { "204": { "description": "" }, "403": { "description": "Not your comment" } },
+        "summary": "Delete a comment",
+        "tags": ["comments"]
+      }
+    },
+    "/titles/{id}/poster/upload-url": {
+      "post": {
+        "description": "PUT the image to the returned URL with the same Content-Type, then POST its rawKey to `upload-url/complete`. Processing is asynchronous: the image appears on its owner once the worker has converted it, so re-read the owner rather than assuming it is immediate.",
+        "operationId": "TitlePosterController_createUploadUrl",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateImageUploadUrlDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ImageUploadUrlDto" } }
+            }
+          },
+          "400": { "description": "Not an image type the worker converts" },
+          "401": { "description": "Not signed in" },
+          "403": { "description": "Not an admin" },
+          "404": { "description": "Title not found" }
+        },
+        "summary": "Get a URL to upload the title's poster to",
+        "tags": ["titles"]
+      }
+    },
+    "/titles/{id}/poster/upload-url/complete": {
+      "post": {
+        "description": "Call after the PUT has succeeded. Checks the rawKey was issued for this owner and kind and that the object is in the bucket, then queues the conversion. Calling it twice queues one conversion.",
+        "operationId": "TitlePosterController_completeUpload",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CompleteImageUploadDto" }
+            }
+          }
+        },
+        "responses": {
+          "204": { "description": "Conversion queued" },
+          "400": { "description": "The rawKey is not this owner's, or nothing was uploaded to it" },
+          "401": { "description": "Not signed in" },
+          "403": { "description": "Not an admin" },
+          "404": { "description": "Owner not found" }
+        },
+        "summary": "Queue the conversion of an uploaded image",
+        "tags": ["titles"]
+      }
+    },
+    "/titles/{id}/poster": {
+      "delete": {
+        "operationId": "TitlePosterController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "" },
+          "401": { "description": "Not signed in" },
+          "403": { "description": "Not an admin" },
+          "404": { "description": "Title not found" }
+        },
+        "summary": "Remove the title's poster",
+        "tags": ["titles"]
+      }
+    },
+    "/seasons/{id}/poster/upload-url": {
+      "post": {
+        "description": "PUT the image to the returned URL with the same Content-Type, then POST its rawKey to `upload-url/complete`. Processing is asynchronous: the image appears on its owner once the worker has converted it, so re-read the owner rather than assuming it is immediate.",
+        "operationId": "SeasonPosterController_createUploadUrl",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateImageUploadUrlDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ImageUploadUrlDto" } }
+            }
+          },
+          "400": { "description": "Not an image type the worker converts" },
+          "401": { "description": "Not signed in" },
+          "403": { "description": "Not an admin" },
+          "404": { "description": "Season not found" }
+        },
+        "summary": "Get a URL to upload the season's poster to",
+        "tags": ["seasons"]
+      }
+    },
+    "/seasons/{id}/poster/upload-url/complete": {
+      "post": {
+        "description": "Call after the PUT has succeeded. Checks the rawKey was issued for this owner and kind and that the object is in the bucket, then queues the conversion. Calling it twice queues one conversion.",
+        "operationId": "SeasonPosterController_completeUpload",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CompleteImageUploadDto" }
+            }
+          }
+        },
+        "responses": {
+          "204": { "description": "Conversion queued" },
+          "400": { "description": "The rawKey is not this owner's, or nothing was uploaded to it" },
+          "401": { "description": "Not signed in" },
+          "403": { "description": "Not an admin" },
+          "404": { "description": "Owner not found" }
+        },
+        "summary": "Queue the conversion of an uploaded image",
+        "tags": ["seasons"]
+      }
+    },
+    "/seasons/{id}/poster": {
+      "delete": {
+        "operationId": "SeasonPosterController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "" },
+          "401": { "description": "Not signed in" },
+          "403": { "description": "Not an admin" },
+          "404": { "description": "Season not found" }
+        },
+        "summary": "Remove the season's poster",
+        "tags": ["seasons"]
+      }
+    },
+    "/artists/{id}/photo/upload-url": {
+      "post": {
+        "description": "PUT the image to the returned URL with the same Content-Type, then POST its rawKey to `upload-url/complete`. Processing is asynchronous: the image appears on its owner once the worker has converted it, so re-read the owner rather than assuming it is immediate.",
+        "operationId": "ArtistPhotoController_createUploadUrl",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateImageUploadUrlDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ImageUploadUrlDto" } }
+            }
+          },
+          "400": { "description": "Not an image type the worker converts" },
+          "401": { "description": "Not signed in" },
+          "403": { "description": "Not an admin" },
+          "404": { "description": "Artist not found" }
+        },
+        "summary": "Get a URL to upload the artist's photo to",
+        "tags": ["artists"]
+      }
+    },
+    "/artists/{id}/photo/upload-url/complete": {
+      "post": {
+        "description": "Call after the PUT has succeeded. Checks the rawKey was issued for this owner and kind and that the object is in the bucket, then queues the conversion. Calling it twice queues one conversion.",
+        "operationId": "ArtistPhotoController_completeUpload",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CompleteImageUploadDto" }
+            }
+          }
+        },
+        "responses": {
+          "204": { "description": "Conversion queued" },
+          "400": { "description": "The rawKey is not this owner's, or nothing was uploaded to it" },
+          "401": { "description": "Not signed in" },
+          "403": { "description": "Not an admin" },
+          "404": { "description": "Owner not found" }
+        },
+        "summary": "Queue the conversion of an uploaded image",
+        "tags": ["artists"]
+      }
+    },
+    "/artists/{id}/photo": {
+      "delete": {
+        "operationId": "ArtistPhotoController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "" },
+          "401": { "description": "Not signed in" },
+          "403": { "description": "Not an admin" },
+          "404": { "description": "Artist not found" }
+        },
+        "summary": "Remove the artist's photo",
+        "tags": ["artists"]
+      }
+    },
+    "/users/me/avatar/upload-url": {
+      "post": {
+        "description": "PUT the image to the returned URL with the same Content-Type, then POST its rawKey to `upload-url/complete`. Processing is asynchronous: the image appears on its owner once the worker has converted it, so re-read the owner rather than assuming it is immediate.",
+        "operationId": "UserAvatarController_createUploadUrl",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateImageUploadUrlDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ImageUploadUrlDto" } }
+            }
+          },
+          "400": { "description": "Not an image type the worker converts" },
+          "401": { "description": "Not signed in" }
+        },
+        "summary": "Get a URL to upload your avatar to",
+        "tags": ["users"]
+      }
+    },
+    "/users/me/avatar/upload-url/complete": {
+      "post": {
+        "description": "Call after the PUT has succeeded. Checks the rawKey was issued for this owner and kind and that the object is in the bucket, then queues the conversion. Calling it twice queues one conversion.",
+        "operationId": "UserAvatarController_completeUpload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CompleteImageUploadDto" }
+            }
+          }
+        },
+        "responses": {
+          "204": { "description": "Conversion queued" },
+          "400": { "description": "The rawKey is not this owner's, or nothing was uploaded to it" },
+          "401": { "description": "Not signed in" }
+        },
+        "summary": "Queue the conversion of an uploaded image",
+        "tags": ["users"]
+      }
+    },
+    "/users/me/avatar": {
+      "delete": {
+        "operationId": "UserAvatarController_remove",
+        "parameters": [],
+        "responses": { "204": { "description": "" }, "401": { "description": "Not signed in" } },
+        "summary": "Remove your avatar",
+        "tags": ["users"]
+      }
+    },
+    "/video-transcoder/progress/{id}": {
+      "get": {
+        "operationId": "VideoTranscoderController_getProgress",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          },
+          {
+            "name": "type",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "number", "enum": [0, 1] }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/VideoTranscodingProgressResponseDto" }
+              }
+            }
+          },
+          "404": { "description": "Progress not found" }
+        },
+        "summary": "Get transcoding progress for a movie or episode",
+        "tags": ["video-transcoder"]
+      }
+    },
+    "/feature-flags": {
+      "get": {
+        "description": "Public. The api is the only source of truth for flags: the client renders what this says and never decides on its own. Signed-in callers get flags resolved for them, so a flag rolled out to some users answers differently per caller; anonymous callers get the global value.",
+        "operationId": "FeatureFlagsController_getAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/FeatureFlagsDto" } }
+            }
+          }
+        },
+        "summary": "Which features this viewer gets",
+        "tags": ["feature-flags"]
+      }
+    },
+    "/reactions/{entityType}/{entityId}": {
+      "put": {
+        "description": "Absolute, not a toggle: the vote you send is the vote you end up holding, and sending the same one twice changes nothing the second time. Withdraw with DELETE. `myReaction` is exact and stored by the time this answers; the counts are the subject's as of the last recount plus this call's own change, so the caller sees their own vote immediately and other viewers see it in the counts within a couple of seconds.",
+        "operationId": "ReactionsController_setVote",
+        "parameters": [
+          {
+            "name": "entityType",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string", "enum": ["title", "comment"] }
+          },
+          {
+            "name": "entityId",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ReactDto" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ReactionResultDto" } }
+            }
+          },
+          "400": { "description": "Not a kind that can carry reactions" },
+          "401": { "description": "Not signed in" },
+          "404": { "description": "Subject not found" }
+        },
+        "summary": "Set your vote on anything that can carry a reaction",
+        "tags": ["reactions"]
+      },
+      "delete": {
+        "description": "Idempotent: withdrawing a vote you do not hold is not an error.",
+        "operationId": "ReactionsController_clearVote",
+        "parameters": [
+          {
+            "name": "entityType",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string", "enum": ["title", "comment"] }
+          },
+          {
+            "name": "entityId",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ReactionResultDto" } }
+            }
+          },
+          "400": { "description": "Not a kind that can carry reactions" },
+          "401": { "description": "Not signed in" },
+          "404": { "description": "Subject not found" }
+        },
+        "summary": "Withdraw your vote",
+        "tags": ["reactions"]
+      }
+    }
+  },
+  "info": {
+    "title": "Watchly API",
+    "description": "Titles, seasons, episodes, and video transcoding pipeline",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "schemas": {
+      "CreateTitleDto": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "maxLength": 255 },
+          "description": { "type": "string", "maxLength": 2000 },
+          "type": { "type": "string", "enum": ["MOVIE", "SERIES"] },
+          "ageRating": { "type": "string", "enum": ["AGE_0", "AGE_12", "AGE_16", "AGE_18"] },
+          "country": { "type": "string", "maxLength": 100, "description": "Country of origin" },
+          "releaseDate": {
+            "type": "string",
+            "description": "ISO 8601 date (2026-01-01), or a date-time with an offset (2026-01-01T10:00:00Z)",
+            "example": "2026-01-01"
+          },
+          "language": { "type": "string", "maxLength": 100 },
+          "trailerUrl": { "type": "string", "maxLength": 2048 },
+          "runtime": { "type": "number", "minimum": 0, "description": "Runtime in minutes" },
+          "network": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Broadcast network or streaming platform"
+          },
+          "director": { "type": "string", "maxLength": 255 },
+          "closedCaption": { "type": "boolean" },
+          "genreIds": {
+            "description": "Genre ids to attach",
+            "type": "array",
+            "items": { "type": "string", "format": "uuid" }
+          }
+        },
+        "required": [
+          "name",
+          "description",
+          "type",
+          "ageRating",
+          "country",
+          "releaseDate",
+          "language",
+          "trailerUrl",
+          "runtime",
+          "network",
+          "director",
+          "closedCaption"
+        ]
+      },
+      "ContentLocaleDto": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": ["en", "uk"],
+            "description": "The language this entity's text is in"
+          },
+          "fallback": {
+            "type": "boolean",
+            "description": "True when the request asked for another language that this entity has no translation in"
+          }
+        },
+        "required": ["locale", "fallback"]
+      },
+      "GenreResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "createdAt": { "format": "date-time", "type": "string" },
+          "updatedAt": { "format": "date-time", "type": "string" },
+          "name": { "type": "string" },
+          "titleCount": {
+            "type": "number",
+            "description": "Only present when the query counted it"
+          },
+          "content": { "$ref": "#/components/schemas/ContentLocaleDto" }
+        },
+        "required": ["id", "createdAt", "updatedAt", "name", "content"]
+      },
+      "ExternalRatingResponseDto": {
+        "type": "object",
+        "properties": {
+          "source": { "type": "string", "enum": ["IMDB", "METACRITIC", "ROTTEN_TOMATOES"] },
+          "rating": { "type": "number" },
+          "votesCount": {
+            "type": "number",
+            "nullable": true,
+            "description": "Not every source reports a vote count"
+          }
+        },
+        "required": ["source", "rating", "votesCount"]
+      },
+      "ViewerTitleEngagementDto": {
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "number",
+            "nullable": true,
+            "description": "The viewer's own score, null if they have not set one"
+          },
+          "reaction": {
+            "type": "string",
+            "enum": ["LIKE", "DISLIKE"],
+            "nullable": true,
+            "description": "The viewer's own vote"
+          },
+          "inWatchlist": {
+            "type": "boolean",
+            "description": "Whether the title is on the viewer's watchlist"
+          }
+        },
+        "required": ["score", "reaction", "inWatchlist"]
+      },
+      "TitleEngagementDto": {
+        "type": "object",
+        "properties": {
+          "averageScore": {
+            "type": "number",
+            "nullable": true,
+            "description": "Mean of every score, null until someone rates it"
+          },
+          "ratingCount": { "type": "number", "description": "How many people have rated it" },
+          "likes": { "type": "number" },
+          "dislikes": { "type": "number" },
+          "watchlistCount": {
+            "type": "number",
+            "description": "How many people have this title on their watchlist"
+          },
+          "commentCount": {
+            "type": "number",
+            "description": "Top-level comments on the title, replies not counted"
+          },
+          "viewer": {
+            "nullable": true,
+            "description": "What the viewer themselves did, or null when the read had no viewer in scope — an anonymous caller, or a server-side render. Distinct from a viewer who simply has not acted.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/ViewerTitleEngagementDto" }]
+          }
+        },
+        "required": [
+          "averageScore",
+          "ratingCount",
+          "likes",
+          "dislikes",
+          "watchlistCount",
+          "commentCount",
+          "viewer"
+        ]
+      },
+      "TitleResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "createdAt": { "format": "date-time", "type": "string" },
+          "updatedAt": { "format": "date-time", "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "type": { "type": "string", "enum": ["MOVIE", "SERIES"] },
+          "posterUrl": { "type": "string", "nullable": true },
+          "ageRating": { "type": "string", "enum": ["AGE_0", "AGE_12", "AGE_16", "AGE_18"] },
+          "country": { "type": "string" },
+          "releaseDate": { "format": "date-time", "type": "string" },
+          "language": { "type": "string" },
+          "trailerUrl": { "type": "string" },
+          "runtime": { "type": "number", "description": "Runtime in minutes" },
+          "network": { "type": "string" },
+          "director": { "type": "string" },
+          "closedCaption": { "type": "boolean" },
+          "genres": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/GenreResponseDto" }
+          },
+          "transcodingStatus": {
+            "type": "string",
+            "enum": ["PENDING", "PROCESSING", "COMPLETED", "FAILED"]
+          },
+          "externalRatings": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ExternalRatingResponseDto" }
+          },
+          "engagement": {
+            "description": "Watchly's own score, likes, dislikes and watchlist state — the viewer's own included when signed in. Distinct from `externalRatings`, which are other sites' numbers.",
+            "allOf": [{ "$ref": "#/components/schemas/TitleEngagementDto" }]
+          },
+          "content": {
+            "description": "The language `name` and `description` are in. Nested genres carry their own.",
+            "allOf": [{ "$ref": "#/components/schemas/ContentLocaleDto" }]
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt",
+          "name",
+          "description",
+          "type",
+          "posterUrl",
+          "ageRating",
+          "country",
+          "releaseDate",
+          "language",
+          "trailerUrl",
+          "runtime",
+          "network",
+          "director",
+          "closedCaption",
+          "genres",
+          "transcodingStatus",
+          "externalRatings",
+          "engagement",
+          "content"
+        ]
+      },
+      "PaginatedTitleResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TitleResponseDto" }
+          },
+          "totalCount": { "type": "number" }
+        },
+        "required": ["items", "totalCount"]
+      },
+      "UpdateTitleDto": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "maxLength": 255 },
+          "description": { "type": "string", "maxLength": 2000 },
+          "type": { "type": "string", "enum": ["MOVIE", "SERIES"] },
+          "ageRating": { "type": "string", "enum": ["AGE_0", "AGE_12", "AGE_16", "AGE_18"] },
+          "country": { "type": "string", "maxLength": 100, "description": "Country of origin" },
+          "releaseDate": {
+            "type": "string",
+            "description": "ISO 8601 date (2026-01-01), or a date-time with an offset (2026-01-01T10:00:00Z)",
+            "example": "2026-01-01"
+          },
+          "language": { "type": "string", "maxLength": 100 },
+          "trailerUrl": { "type": "string", "maxLength": 2048 },
+          "runtime": { "type": "number", "minimum": 0, "description": "Runtime in minutes" },
+          "network": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Broadcast network or streaming platform"
+          },
+          "director": { "type": "string", "maxLength": 255 },
+          "closedCaption": { "type": "boolean" },
+          "genreIds": {
+            "description": "Genre ids to attach",
+            "type": "array",
+            "items": { "type": "string", "format": "uuid" }
+          }
+        },
+        "required": [
+          "name",
+          "description",
+          "type",
+          "ageRating",
+          "country",
+          "releaseDate",
+          "language",
+          "trailerUrl",
+          "runtime",
+          "network",
+          "director",
+          "closedCaption"
+        ]
+      },
+      "SetTitleRatingDto": {
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "The viewer's score for this title"
+          }
+        },
+        "required": ["score"]
+      },
+      "StartMultipartUploadDto": {
+        "type": "object",
+        "properties": {
+          "fileSize": {
+            "type": "number",
+            "minimum": 1,
+            "description": "Size in bytes of the file about to be uploaded"
+          }
+        },
+        "required": ["fileSize"]
+      },
+      "UploadPartUrlDto": {
+        "type": "object",
+        "properties": {
+          "partNumber": { "type": "number", "minimum": 1 },
+          "url": { "type": "string" }
+        },
+        "required": ["partNumber", "url"]
+      },
+      "MultipartUploadResponseDto": {
+        "type": "object",
+        "properties": {
+          "uploadId": { "type": "string" },
+          "partSize": {
+            "type": "number",
+            "description": "Bytes per part — slice the file into chunks of this size, last one may be smaller"
+          },
+          "parts": { "type": "array", "items": { "$ref": "#/components/schemas/UploadPartUrlDto" } }
+        },
+        "required": ["uploadId", "partSize", "parts"]
+      },
+      "UploadedPartDto": {
+        "type": "object",
+        "properties": {
+          "partNumber": { "type": "number", "minimum": 1 },
+          "eTag": {
+            "type": "string",
+            "description": "The `ETag` response header S3 returned for this part's PUT"
+          }
+        },
+        "required": ["partNumber", "eTag"]
+      },
+      "CompleteMultipartUploadDto": {
+        "type": "object",
+        "properties": {
+          "uploadId": { "type": "string" },
+          "parts": { "type": "array", "items": { "$ref": "#/components/schemas/UploadedPartDto" } }
+        },
+        "required": ["uploadId", "parts"]
+      },
+      "UrlResponseDto": {
+        "type": "object",
+        "properties": { "url": { "type": "string" } },
+        "required": ["url"]
+      },
+      "NameDescriptionTranslationResponseDto": {
+        "type": "object",
+        "properties": {
+          "locale": { "type": "string", "enum": ["uk"] },
+          "name": { "type": "string" },
+          "description": { "type": "string" }
+        },
+        "required": ["locale", "name", "description"]
+      },
+      "NameDescriptionTranslationDto": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "maxLength": 255 },
+          "description": { "type": "string", "maxLength": 2000 }
+        },
+        "required": ["name", "description"]
+      },
+      "CharacterTranslationsDto": {
+        "type": "object",
+        "properties": {
+          "uk": { "type": "string", "maxLength": 255, "description": "Character name in Ukrainian" }
+        }
+      },
+      "ArtistResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "createdAt": { "format": "date-time", "type": "string" },
+          "updatedAt": { "format": "date-time", "type": "string" },
+          "name": { "type": "string" },
+          "photoUrl": { "type": "string", "nullable": true }
+        },
+        "required": ["id", "createdAt", "updatedAt", "name", "photoUrl"]
+      },
+      "CastCreditResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "character": {
+            "type": "string",
+            "nullable": true,
+            "description": "In the requested language where translated, English otherwise"
+          },
+          "characterTranslations": {
+            "description": "Every stored translation of the character, whatever the request language",
+            "allOf": [{ "$ref": "#/components/schemas/CharacterTranslationsDto" }]
+          },
+          "order": { "type": "number" },
+          "artist": { "$ref": "#/components/schemas/ArtistResponseDto" },
+          "content": {
+            "description": "The language `character` is in",
+            "allOf": [{ "$ref": "#/components/schemas/ContentLocaleDto" }]
+          }
+        },
+        "required": ["id", "character", "characterTranslations", "order", "artist", "content"]
+      },
+      "CastCreditInputDto": {
+        "type": "object",
+        "properties": {
+          "artistId": { "type": "string", "format": "uuid" },
+          "character": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Character/role played"
+          },
+          "characterTranslations": {
+            "description": "Character name per non-English locale. Resend it on every cast save: a save replaces each credit.",
+            "allOf": [{ "$ref": "#/components/schemas/CharacterTranslationsDto" }]
+          },
+          "order": { "type": "number", "minimum": 0, "description": "Defaults to array position" }
+        },
+        "required": ["artistId"]
+      },
+      "SetTitleCastDto": {
+        "type": "object",
+        "properties": {
+          "credits": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CastCreditInputDto" }
+          }
+        },
+        "required": ["credits"]
+      },
+      "WatchlistViewerEngagementDto": {
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "number",
+            "nullable": true,
+            "description": "The viewer's own score, null if they have not set one"
+          },
+          "inWatchlist": {
+            "type": "boolean",
+            "description": "Whether the title is on the viewer's watchlist"
+          }
+        },
+        "required": ["score", "inWatchlist"]
+      },
+      "WatchlistTitleEngagementDto": {
+        "type": "object",
+        "properties": {
+          "averageScore": {
+            "type": "number",
+            "nullable": true,
+            "description": "Mean of every score, null until someone rates it"
+          },
+          "ratingCount": { "type": "number", "description": "How many people have rated it" },
+          "likes": { "type": "number" },
+          "dislikes": { "type": "number" },
+          "watchlistCount": {
+            "type": "number",
+            "description": "How many people have this title on their watchlist"
+          },
+          "commentCount": {
+            "type": "number",
+            "description": "Top-level comments on the title, replies not counted"
+          },
+          "viewer": {
+            "nullable": true,
+            "description": "What the viewer did, without their vote: a watchlist card never shows it, so the list does not read the vote cache.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/WatchlistViewerEngagementDto" }]
+          }
+        },
+        "required": [
+          "averageScore",
+          "ratingCount",
+          "likes",
+          "dislikes",
+          "watchlistCount",
+          "commentCount",
+          "viewer"
+        ]
+      },
+      "WatchlistTitleResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "createdAt": { "format": "date-time", "type": "string" },
+          "updatedAt": { "format": "date-time", "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "type": { "type": "string", "enum": ["MOVIE", "SERIES"] },
+          "posterUrl": { "type": "string", "nullable": true },
+          "ageRating": { "type": "string", "enum": ["AGE_0", "AGE_12", "AGE_16", "AGE_18"] },
+          "country": { "type": "string" },
+          "releaseDate": { "format": "date-time", "type": "string" },
+          "language": { "type": "string" },
+          "trailerUrl": { "type": "string" },
+          "runtime": { "type": "number", "description": "Runtime in minutes" },
+          "network": { "type": "string" },
+          "director": { "type": "string" },
+          "closedCaption": { "type": "boolean" },
+          "genres": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/GenreResponseDto" }
+          },
+          "transcodingStatus": {
+            "type": "string",
+            "enum": ["PENDING", "PROCESSING", "COMPLETED", "FAILED"]
+          },
+          "externalRatings": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ExternalRatingResponseDto" }
+          },
+          "content": {
+            "description": "The language `name` and `description` are in. Nested genres carry their own.",
+            "allOf": [{ "$ref": "#/components/schemas/ContentLocaleDto" }]
+          },
+          "engagement": { "$ref": "#/components/schemas/WatchlistTitleEngagementDto" }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt",
+          "name",
+          "description",
+          "type",
+          "posterUrl",
+          "ageRating",
+          "country",
+          "releaseDate",
+          "language",
+          "trailerUrl",
+          "runtime",
+          "network",
+          "director",
+          "closedCaption",
+          "genres",
+          "transcodingStatus",
+          "externalRatings",
+          "content",
+          "engagement"
+        ]
+      },
+      "PaginatedWatchlistTitleResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/WatchlistTitleResponseDto" }
+          },
+          "totalCount": { "type": "number" }
+        },
+        "required": ["items", "totalCount"]
+      },
+      "CreateEpisodeDto": {
+        "type": "object",
+        "properties": {
+          "number": { "type": "number", "minimum": 1 },
+          "name": { "type": "string", "maxLength": 255 },
+          "description": { "type": "string", "maxLength": 2000 },
+          "seasonId": { "type": "string", "format": "uuid" }
+        },
+        "required": ["number", "name", "description", "seasonId"]
+      },
+      "EpisodeResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "createdAt": { "format": "date-time", "type": "string" },
+          "updatedAt": { "format": "date-time", "type": "string" },
+          "number": { "type": "number" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "seasonId": { "type": "string", "format": "uuid" },
+          "transcodingStatus": {
+            "type": "string",
+            "enum": ["PENDING", "PROCESSING", "COMPLETED", "FAILED"]
+          },
+          "content": {
+            "description": "The language `name` and `description` are in",
+            "allOf": [{ "$ref": "#/components/schemas/ContentLocaleDto" }]
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt",
+          "number",
+          "name",
+          "description",
+          "seasonId",
+          "transcodingStatus",
+          "content"
+        ]
+      },
+      "UpdateEpisodeDto": {
+        "type": "object",
+        "properties": {
+          "number": { "type": "number", "minimum": 1 },
+          "name": { "type": "string", "maxLength": 255 },
+          "description": { "type": "string", "maxLength": 2000 }
+        },
+        "required": ["number", "name", "description"]
+      },
+      "CreateSeasonDto": {
+        "type": "object",
+        "properties": {
+          "number": { "type": "number", "minimum": 1 },
+          "name": { "type": "string", "maxLength": 255 },
+          "description": { "type": "string", "maxLength": 2000 },
+          "titleId": { "type": "string", "format": "uuid" }
+        },
+        "required": ["number", "name", "description", "titleId"]
+      },
+      "SeasonResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "createdAt": { "format": "date-time", "type": "string" },
+          "updatedAt": { "format": "date-time", "type": "string" },
+          "number": { "type": "number" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "posterUrl": { "type": "string", "nullable": true },
+          "titleId": { "type": "string", "format": "uuid" },
+          "content": {
+            "description": "The language `name` and `description` are in",
+            "allOf": [{ "$ref": "#/components/schemas/ContentLocaleDto" }]
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt",
+          "number",
+          "name",
+          "description",
+          "posterUrl",
+          "titleId",
+          "content"
+        ]
+      },
+      "UpdateSeasonDto": {
+        "type": "object",
+        "properties": {
+          "number": { "type": "number", "minimum": 1 },
+          "name": { "type": "string", "maxLength": 255 },
+          "description": { "type": "string", "maxLength": 2000 },
+          "titleId": { "type": "string", "format": "uuid" }
+        },
+        "required": ["number", "name", "description", "titleId"]
+      },
+      "LoginRequestDto": {
+        "type": "object",
+        "properties": {
+          "email": { "type": "string", "maxLength": 255 },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 255,
+            "description": "Plain text; hashed before storage"
+          }
+        },
+        "required": ["email", "password"]
+      },
+      "AuthSessionResponseDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": { "type": "string" },
+          "userId": { "type": "string", "format": "uuid" },
+          "role": { "type": "string", "enum": ["ADMIN", "USER"] }
+        },
+        "required": ["accessToken", "userId", "role"]
+      },
+      "RegistrationRequestDto": {
+        "type": "object",
+        "properties": {
+          "email": { "type": "string", "maxLength": 255 },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 255,
+            "description": "Plain text; hashed before storage"
+          }
+        },
+        "required": ["email", "password"]
+      },
+      "UserResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "email": { "type": "string" },
+          "role": { "type": "string", "enum": ["ADMIN", "USER"] },
+          "createdAt": { "format": "date-time", "type": "string" },
+          "displayName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Shown next to anything the user writes; null until they set one"
+          },
+          "avatarUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Built from the stored object key; the row holds a key, never a URL"
+          }
+        },
+        "required": ["id", "email", "role", "createdAt", "displayName", "avatarUrl"]
+      },
+      "PaginatedUserResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/UserResponseDto" } },
+          "totalCount": { "type": "number" }
+        },
+        "required": ["items", "totalCount"]
+      },
+      "UpdateUserRoleDto": {
+        "type": "object",
+        "properties": { "role": { "type": "string", "enum": ["ADMIN", "USER"] } },
+        "required": ["role"]
+      },
+      "CreateArtistDto": {
+        "type": "object",
+        "properties": { "name": { "type": "string", "maxLength": 255 } },
+        "required": ["name"]
+      },
+      "PaginatedArtistResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ArtistResponseDto" }
+          },
+          "totalCount": { "type": "number" }
+        },
+        "required": ["items", "totalCount"]
+      },
+      "ArtistFilmographyItemDto": {
+        "type": "object",
+        "properties": {
+          "titleId": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "posterUrl": { "type": "string", "nullable": true },
+          "character": { "type": "string", "nullable": true }
+        },
+        "required": ["titleId", "name", "posterUrl", "character"]
+      },
+      "UpdateArtistDto": {
+        "type": "object",
+        "properties": { "name": { "type": "string", "maxLength": 255 } },
+        "required": ["name"]
+      },
+      "CreateGenreDto": {
+        "type": "object",
+        "properties": { "name": { "type": "string", "maxLength": 100 } },
+        "required": ["name"]
+      },
+      "PaginatedGenreResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/GenreResponseDto" }
+          },
+          "totalCount": { "type": "number" }
+        },
+        "required": ["items", "totalCount"]
+      },
+      "UpdateGenreDto": {
+        "type": "object",
+        "properties": { "name": { "type": "string", "maxLength": 100 } },
+        "required": ["name"]
+      },
+      "GenreTranslationResponseDto": {
+        "type": "object",
+        "properties": {
+          "locale": { "type": "string", "enum": ["uk"] },
+          "name": { "type": "string" }
+        },
+        "required": ["locale", "name"]
+      },
+      "GenreTranslationDto": {
+        "type": "object",
+        "properties": { "name": { "type": "string", "maxLength": 100 } },
+        "required": ["name"]
+      },
+      "SyncExternalRatingsResponseDto": {
+        "type": "object",
+        "properties": {
+          "total": { "type": "number", "description": "Titles considered for syncing" },
+          "synced": {
+            "type": "number",
+            "description": "Titles that got at least one rating written"
+          }
+        },
+        "required": ["total", "synced"]
+      },
+      "CommentAuthorDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "avatarUrl": { "type": "string", "nullable": true },
+          "score": {
+            "type": "number",
+            "nullable": true,
+            "description": "The author's own score for this title, current rather than frozen at posting time"
+          }
+        },
+        "required": ["id", "name", "avatarUrl", "score"]
+      },
+      "CommentResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "author": { "$ref": "#/components/schemas/CommentAuthorDto" },
+          "text": { "type": "string" },
+          "hasSpoiler": { "type": "boolean" },
+          "createdAt": { "format": "date-time", "type": "string" },
+          "likes": { "type": "number" },
+          "dislikes": { "type": "number" },
+          "myReaction": {
+            "type": "string",
+            "nullable": true,
+            "enum": ["LIKE", "DISLIKE"],
+            "description": "What the current viewer voted, null if they have not or are anonymous"
+          },
+          "replies": {
+            "description": "Up to 3 replies. Fetch the rest from /comments/:id/replies.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CommentResponseDto" }
+          },
+          "replyCount": {
+            "type": "number",
+            "description": "How many replies exist in total, not how many are in `replies`"
+          }
+        },
+        "required": [
+          "id",
+          "author",
+          "text",
+          "hasSpoiler",
+          "createdAt",
+          "likes",
+          "dislikes",
+          "myReaction",
+          "replies",
+          "replyCount"
+        ]
+      },
+      "PaginatedCommentResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CommentResponseDto" }
+          },
+          "totalCount": { "type": "number" }
+        },
+        "required": ["items", "totalCount"]
+      },
+      "CreateCommentDto": {
+        "type": "object",
+        "properties": {
+          "text": { "type": "string", "maxLength": 2000 },
+          "hasSpoiler": {
+            "type": "boolean",
+            "default": false,
+            "description": "Hides the text behind a warning until the reader opts in"
+          },
+          "parentId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The comment being replied to. Only top-level comments can be replied to — threads are one level deep."
+          }
+        },
+        "required": ["text"]
+      },
+      "ReportCommentDto": {
+        "type": "object",
+        "properties": { "reason": { "type": "string", "maxLength": 500 } }
+      },
+      "CreateImageUploadUrlDto": {
+        "type": "object",
+        "properties": {
+          "contentType": {
+            "type": "string",
+            "enum": ["image/jpeg", "image/png", "image/webp"],
+            "description": "Content type of the original. The upload URL is signed for it, so the PUT must send the same Content-Type header."
+          }
+        },
+        "required": ["contentType"]
+      },
+      "ImageUploadUrlDto": {
+        "type": "object",
+        "properties": {
+          "uploadUrl": {
+            "type": "string",
+            "description": "PUT the image here and nothing else: conversion starts from the S3 event, and the processed image is recorded on its owner by the worker. No read URL comes back — the key is stored on the row, and a presigned read URL written into a row outlives its own expiry."
+          },
+          "rawKey": {
+            "type": "string",
+            "description": "Key the original will land on in the raw bucket"
+          },
+          "maxBytes": {
+            "type": "number",
+            "description": "Uploads larger than this are rejected by the worker"
+          }
+        },
+        "required": ["uploadUrl", "rawKey", "maxBytes"]
+      },
+      "CompleteImageUploadDto": {
+        "type": "object",
+        "properties": {
+          "rawKey": { "type": "string", "description": "The rawKey the upload URL was issued for" }
+        },
+        "required": ["rawKey"]
+      },
+      "VideoTranscodingProgressResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "createdAt": { "format": "date-time", "type": "string" },
+          "updatedAt": { "format": "date-time", "type": "string" },
+          "progressPercentage": { "type": "number" },
+          "titleId": { "type": "string", "nullable": true, "format": "uuid" },
+          "episodeId": { "type": "string", "nullable": true, "format": "uuid" }
+        },
+        "required": ["id", "createdAt", "updatedAt", "progressPercentage", "titleId", "episodeId"]
+      },
+      "FeatureFlagsDto": {
+        "type": "object",
+        "properties": {
+          "reactions": { "type": "boolean", "description": "Like / dislike on titles and comments" }
+        },
+        "required": ["reactions"]
+      },
+      "ReactDto": {
+        "type": "object",
+        "properties": { "type": { "type": "string", "enum": ["LIKE", "DISLIKE"] } },
+        "required": ["type"]
+      },
+      "ReactionResultDto": {
+        "type": "object",
+        "properties": {
+          "likes": { "type": "number" },
+          "dislikes": { "type": "number" },
+          "commentCount": {
+            "type": "number",
+            "description": "How many comments the subject carries, replies not counted"
+          },
+          "myReaction": {
+            "type": "string",
+            "enum": ["LIKE", "DISLIKE"],
+            "nullable": true,
+            "description": "The vote the caller now holds — exactly what they asked for, null after a DELETE"
+          }
+        },
+        "required": ["likes", "dislikes", "commentCount", "myReaction"]
+      }
+    }
+  }
+}

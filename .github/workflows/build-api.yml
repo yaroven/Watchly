@@ -60,3 +60,7 @@ jobs:
       - name: Check the API module graph
         if: steps.changes.outputs.api == 'true'
         run: pnpm --filter api check:graph
+
+      - name: Check that openapi.json is up to date
+        if: steps.changes.outputs.api == 'true'
+        run: pnpm --filter api openapi:check
