@@ -4,6 +4,7 @@ import { episodeKeys } from "@/features/episodes/api/episode.keys";
 import genreKeys from "@/features/genre/api/genre.keys";
 import seasonKeys from "@/features/season/api/season.keys";
 import titleEngagementKeys from "@/features/title-engagement/api/title-engagement.keys";
+import watchlistKeys from "@/features/watchlist/api/watchlist.keys";
 import type { QueryKey } from "@tanstack/react-query";
 import titleKeys from "./title.keys";
 
@@ -11,14 +12,14 @@ export const catalogueCopies = {
   title: (id: string): QueryKey[] => [
     titleKeys.listsPrefix(),
     titleKeys.detailPrefix(id),
-    titleEngagementKeys.watchlistsPrefix(),
+    watchlistKeys.listsPrefix(),
     artistKeys.filmographiesPrefix(),
   ],
 
   anyTitle: (): QueryKey[] => [
     titleKeys.listsPrefix(),
     titleKeys.detailsPrefix(),
-    titleEngagementKeys.watchlistsPrefix(),
+    watchlistKeys.listsPrefix(),
     artistKeys.filmographiesPrefix(),
   ],
 

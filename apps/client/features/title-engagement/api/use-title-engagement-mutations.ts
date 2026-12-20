@@ -15,18 +15,6 @@ export const useSetTitleReaction = (
   return useSet(options);
 };
 
-export const useSetTitleWatchlist = (
-  titleId: string,
-  options?: Omit<UseMutationOptions<TitleEngagement, Error, boolean>, "mutationFn">,
-) => {
-  const useSet = createMutationHook({
-    mutationFn: (next: boolean) =>
-      next ? titleEngagementService.addToWatchlist(titleId) : titleEngagementService.removeFromWatchlist(titleId),
-    getInvalidateKeys: () => catalogueCopies.titleEngagement(titleId),
-  });
-  return useSet(options);
-};
-
 export const useSetTitleRating = (titleId: string, options?: Omit<UseMutationOptions<TitleEngagement, Error, number>, "mutationFn">) => {
   const useSet = createMutationHook({
     mutationFn: (score: number) => titleEngagementService.rate(titleId, score),

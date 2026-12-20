@@ -1,7 +1,7 @@
 "use client";
 
-import { useWatchlist } from "@/features/title-engagement";
 import { ExternalRatingSource, Title, TitleType } from "@/features/title/schemas/title";
+import useWatchlist from "@/features/watchlist/api/use-watchlist";
 import { getOptimizedImageSrc } from "@/shared/lib/get-optimized-image-src";
 import { APP } from "@/shared/lib/routes";
 import { TranscodingStatus } from "@/types";

@@ -30,7 +30,7 @@ say so when you do.
 - `features/<domain>/` — the real code: `api/` (service + query keys + hooks),
   `components/`, `schemas/` (zod), `index.ts` as the public surface. Slices: `admin`
   `artist` `auth` `comment` `episodes` `feature-flags` `genre` `player` `season` `title`
-  `title-engagement` `transcoding` `user`.
+  `title-engagement` `transcoding` `user` `watchlist`.
 - `shared/` — `api/` (`client/`: the axios client, its interceptors and `createOperation`;
   `upload/`: files sent straight to storage; query and error helpers beside them), `lib/`, `mui/` (theme tokens), `ui/`, `assets/`.
 
@@ -38,9 +38,10 @@ Layer rules are ESLint-enforced: `shared/**` may not import `features/*` or `app
 `features/**` may not import `app/*`. Nothing enforces the feature-to-feature direction.
 Every slice has an `index.ts`; import another feature through it. The deep imports left
 are deliberate and point at leaf modules only — `title/api/catalogue-copies` and the key
-files it reads, and `title-engagement` reaching `title/api/title.service` and
-`title/schemas` — because `title` and `title-engagement` import each other and a barrel
-on either side would make that a load-order cycle.
+files it reads, the engagement schema `title/schemas` is built on, and the files `title` and
+`watchlist` take from each other (hooks one way, `TitleCard` and `title/schemas` the other) —
+because `title` imports `title-engagement` and `watchlist` and they import it back, so a
+barrel there would make a load-order cycle.
 
 ## Rules
 

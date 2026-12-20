@@ -9,8 +9,8 @@ import seasonKeys from "@/features/season/api/season.keys";
 import SeasonService from "@/features/season/api/season.service";
 import { seasonRead } from "@/features/season/api/use-season";
 import { seasonListRead } from "@/features/season/api/use-seasons";
-import titleEngagementService from "@/features/title-engagement/api/title-engagement.service";
-import { watchlistRead } from "@/features/title-engagement/api/use-watchlist";
+import { watchlistRead } from "@/features/watchlist/api/use-watchlist";
+import WatchlistService from "@/features/watchlist/api/watchlist.service";
 import { localizedQuery, type LocalizedRead } from "@shared/api/localized-query";
 import type { ContentLocale } from "@shared/lib/content-locale";
 import type { ViewerKey } from "@shared/lib/use-viewer";
@@ -37,7 +37,7 @@ const cases: Case[] = [
   ["episode detail", episodeRead("e-1"), () => vi.spyOn(EpisodeService, "getById"), [episodeKeys.detailPrefix("e-1")]],
   ["episode list", episodeListRead("s-1"), () => vi.spyOn(EpisodeService, "getAll"), [episodeKeys.all()]],
   ["genre list", genreListRead({ limit: 100 }), () => vi.spyOn(genreService, "getAll"), catalogueCopies.anyGenre()],
-  ["watchlist", watchlistRead({ page: 1 }), () => vi.spyOn(titleEngagementService, "getWatchlist"), catalogueCopies.titleEngagement("t-1")],
+  ["watchlist", watchlistRead({ page: 1 }), () => vi.spyOn(WatchlistService, "getAll"), catalogueCopies.titleEngagement("t-1")],
 ];
 
 afterEach(() => vi.restoreAllMocks());

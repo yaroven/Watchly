@@ -1,6 +1,6 @@
 "use client";
 
-import { useWatchlist } from "@/features/title-engagement";
+import TitleCard from "@/features/title/components/TitleCard";
 import { APP } from "@/shared/lib/routes";
 import BookmarkBorderIcon from "@mui/icons-material/BookmarkBorder";
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutlineOutlined";
@@ -16,7 +16,7 @@ import { useViewer } from "@shared/lib/use-viewer";
 import Button from "@shared/ui/Button";
 import Pagination from "@shared/ui/Pagination";
 import { useTranslations } from "next-intl";
-import TitleCard from "../TitleCard";
+import useWatchlist from "../../api/use-watchlist";
 
 const PAGE_SIZE = 12;
 

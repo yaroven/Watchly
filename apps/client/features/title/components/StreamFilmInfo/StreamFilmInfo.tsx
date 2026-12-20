@@ -1,8 +1,9 @@
 "use client";
 
 import { FeatureGate } from "@/features/feature-flags";
-import { ReactionType, useSetTitleReaction, useSetTitleWatchlist, useTitleEngagement } from "@/features/title-engagement";
+import { ReactionType, useSetTitleReaction, useTitleEngagement } from "@/features/title-engagement";
 import type { Title } from "@/features/title/schemas/title";
+import { useSetTitleWatchlist } from "@/features/watchlist/api/use-watchlist-mutations";
 import { getOptimizedImageSrc } from "@/shared/lib/get-optimized-image-src";
 import AddIcon from "@mui/icons-material/Add";
 import IosShareIcon from "@mui/icons-material/IosShare";

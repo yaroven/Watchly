@@ -1,4 +1,4 @@
-import { WatchlistScreen } from "@features/title";
+import { WatchlistScreen } from "@features/watchlist";
 import { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 

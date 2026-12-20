@@ -1,7 +1,7 @@
 "use client";
 
-import { useSetTitleWatchlist } from "@/features/title-engagement";
 import { type CardTitle, ExternalRatingSource } from "@/features/title/schemas/title";
+import { useSetTitleWatchlist } from "@/features/watchlist/api/use-watchlist-mutations";
 import { getOptimizedImageSrc } from "@/shared/lib/get-optimized-image-src";
 import { BookmarkBorder as BookmarkBorderIcon, Bookmark as BookmarkIcon, Star as StarIcon } from "@mui/icons-material";
 import Box from "@mui/material/Box";

@@ -6,7 +6,7 @@ import { genreListRead } from "@/features/genre/api/use-all-genres";
 import { seasonTranslations } from "@/features/season/api/season.translations";
 import { seasonRead } from "@/features/season/api/use-season";
 import { seasonListRead } from "@/features/season/api/use-seasons";
-import { watchlistRead } from "@/features/title-engagement/api/use-watchlist";
+import { watchlistRead } from "@/features/watchlist/api/use-watchlist";
 import type { TranslatableContent } from "@shared/api/content-translations";
 import type { LocalizedRead } from "@shared/api/localized-query";
 import type { ViewerKey } from "@shared/lib/use-viewer";
