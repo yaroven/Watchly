@@ -31,9 +31,6 @@ const nextConfig: NextConfig = {
     });
     return config;
   },
-  sassOptions: {
-    implementation: "sass-embedded",
-  },
   images: {
     dangerouslyAllowLocalIP: Boolean(s3InternalOrigin) && process.env.NODE_ENV !== "production",
     remotePatterns: [

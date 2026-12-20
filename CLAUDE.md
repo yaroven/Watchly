@@ -75,8 +75,7 @@ Worth knowing before trusting a green build:
   limited to the auth plumbing in `shared/`. Nothing renders a component, so component
   behaviour is still only verified by hand.
 - `apps/api` specs are in the ESLint ignore list.
-- `test:e2e` and `test:integration` in `apps/api/package.json` point at a `test/`
-  directory that does not exist. There is no e2e coverage; don't claim any.
+- There is no e2e or integration suite; don't claim any.
 - **The api's module graph is checked, but nothing starts the app.** After building, the
   "Build API" job runs `pnpm --filter api check:graph` (`apps/api/scripts/check-module-graph.cjs`),
   which builds `AppModule` and `WorkerModule` in Nest's `preview` mode: every provider must

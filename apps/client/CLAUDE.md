@@ -59,7 +59,7 @@ barrel there would make a load-order cycle.
   another script is a separate `localFont` with its `unicode-range`, joined in one family list.
 - A slice's `index.ts` exports only what another slice or a route uses.
 - MUI: use theme tokens from `shared/mui/theme` (`tokens`, `inputVariants`) rather than
-  raw hex. There is a sass dependency but it is not the styling path.
+  raw hex.
 - Images come from our own storage, so `next.config.ts` allows only the `NEXT_PUBLIC_S3_*`
   hosts. Read an env var the deployed app cannot work without through `requireInProduction`
   (`shared/lib/env`), which fails `next build` when it is missing. Pass it as a literal

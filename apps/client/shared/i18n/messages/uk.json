@@ -148,7 +148,6 @@
       "save": "Зберегти склад",
       "characterLabel": "Персонаж для {name}",
       "addActorLabel": "Додати актора до складу",
-      "charactersLanguage": "Мова персонажів",
       "characterTranslatedLabel": "Персонаж для {name}, мова: {language}",
       "characterTranslatedPlaceholder": "Переклад «{character}»",
       "characterNeedsBase": "Спершу вкажіть персонажа англійською"

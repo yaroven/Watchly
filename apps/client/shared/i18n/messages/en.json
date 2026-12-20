@@ -148,7 +148,6 @@
       "save": "Save Cast",
       "characterLabel": "Character for {name}",
       "addActorLabel": "Add an actor to the cast",
-      "charactersLanguage": "Character language",
       "characterTranslatedLabel": "Character for {name} in {language}",
       "characterTranslatedPlaceholder": "Translation of “{character}”",
       "characterNeedsBase": "Add the English character first"
