@@ -16,7 +16,8 @@
     "start": "next start -p 4000",
     "prettier:write": "prettier --write --ignore-unknown",
     "prettier:check": "prettier --check --ignore-unknown",
-    "lint": "eslint",
+    "api:types": "openapi-typescript ../api/openapi.json -o shared/api/generated/api-types.ts && prettier --write shared/api/generated/api-types.ts",
+    "lint": "eslint --max-warnings 0",
     "lint:fix": "eslint --fix",
     "precommit": "lint-staged"
   },
@@ -58,6 +59,7 @@
     "axios-mock-adapter": "^2.1.0",
     "eslint": "^9",
     "eslint-config-next": "16.1.1",
+    "openapi-typescript": "^7.13.0",
     "prettier": "^3.7.4",
     "prettier-plugin-organize-imports": "^4.3.0",
     "sass": "^1.97.2",

@@ -1,14 +1,16 @@
 import { ContentLocaleDto } from "@app/dto/response/content-locale.dto";
 import { ArtistResponseDto } from "@app/endpoints/artists/dto/response/artist-response.dto";
 import type { CastCreditResponseView } from "@app/endpoints/title-cast/title-cast-endpoint.service";
-import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { ApiProperty } from "@nestjs/swagger";
 import { CharacterTranslationsDto } from "../request/set-title-cast.dto";
 
 export class CastCreditResponseDto implements CastCreditResponseView {
   @ApiProperty({ format: "uuid" })
   id: string;
 
-  @ApiPropertyOptional({
+  @ApiProperty({
+    type: String,
+    nullable: true,
     description: "In the requested language where translated, English otherwise",
   })
   character: string | null;

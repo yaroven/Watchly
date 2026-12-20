@@ -25,7 +25,7 @@ export class TitleResponseDto implements TitleResponseView {
   @ApiProperty({ enum: TitleType })
   type: TitleType;
 
-  @ApiProperty()
+  @ApiProperty({ type: String, nullable: true })
   posterUrl: string | null;
 
   @ApiProperty({ enum: AgeRating })

@@ -27,6 +27,7 @@ jobs:
           filters: |
             client:
               - "apps/client/**"
+              - "apps/api/openapi.json"
               - "package.json"
               - "pnpm-lock.yaml"
 
@@ -45,6 +46,16 @@ jobs:
         if: steps.changes.outputs.client == 'true'
         run: pnpm install --frozen-lockfile
 
+      - name: Lint Client
+        if: steps.changes.outputs.client == 'true'
+        run: pnpm --filter client lint
+
+      - name: Check that the API types are up to date
+        if: steps.changes.outputs.client == 'true'
+        run: |
+          pnpm --filter client api:types
+          git diff --exit-code apps/client/shared/api/generated
+
       - name: Test Client
         if: steps.changes.outputs.client == 'true'
         run: pnpm --filter client test
@@ -52,3 +63,6 @@ jobs:
       - name: Build Client
         if: steps.changes.outputs.client == 'true'
         run: pnpm --filter client build
+        env:
+          NEXT_PUBLIC_APP_URL: http://localhost:4000
+          NEXT_PUBLIC_BACKEND_API_URL: http://localhost:3000

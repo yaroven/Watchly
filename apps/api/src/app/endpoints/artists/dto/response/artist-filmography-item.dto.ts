@@ -1,5 +1,5 @@
 import type { ArtistFilmographyItemResponseView } from "@app/endpoints/artists/artists.service";
-import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { ApiProperty } from "@nestjs/swagger";
 
 export class ArtistFilmographyItemDto implements ArtistFilmographyItemResponseView {
   @ApiProperty({ format: "uuid" })
@@ -8,9 +8,9 @@ export class ArtistFilmographyItemDto implements ArtistFilmographyItemResponseVi
   @ApiProperty()
   name: string;
 
-  @ApiProperty()
+  @ApiProperty({ type: String, nullable: true })
   posterUrl: string | null;
 
-  @ApiPropertyOptional()
+  @ApiProperty({ type: String, nullable: true })
   character: string | null;
 }

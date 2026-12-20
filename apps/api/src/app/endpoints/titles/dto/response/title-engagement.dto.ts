@@ -7,6 +7,7 @@ import {
 
 export class ViewerTitleEngagementDto implements ViewerTitleEngagementView {
   @ApiProperty({
+    type: Number,
     nullable: true,
     description: "The viewer's own score, null if they have not set one",
   })
@@ -20,7 +21,11 @@ export class ViewerTitleEngagementDto implements ViewerTitleEngagementView {
 }
 
 export class TitleEngagementDto implements TitleEngagementView {
-  @ApiProperty({ nullable: true, description: "Mean of every score, null until someone rates it" })
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description: "Mean of every score, null until someone rates it",
+  })
   averageScore: number | null;
 
   @ApiProperty({ description: "How many people have rated it" })

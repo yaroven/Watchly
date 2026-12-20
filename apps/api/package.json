@@ -24,6 +24,8 @@
     "prod:worker": "node dist/src/worker/worker-main",
     "db:prepare": "prisma generate && prisma migrate deploy",
     "check:graph": "node scripts/check-module-graph.cjs",
+    "openapi": "node scripts/export-openapi.cjs",
+    "openapi:check": "node scripts/export-openapi.cjs --check",
     "lint": "eslint",
     "lint:fix": "eslint --fix",
     "test": "jest",

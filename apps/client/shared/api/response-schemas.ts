@@ -1,10 +1,10 @@
 import { routing } from "@shared/i18n/routing";
-import { type ContentLocaleInfo, TRANSLATION_LOCALES } from "@shared/lib/content-locale";
+import { TRANSLATION_LOCALES } from "@shared/lib/content-locale";
 import { z } from "zod";
 
 export const apiDateSchema = z.iso.datetime({ offset: true }).transform((value) => new Date(value));
 
-export const contentLocaleSchema: z.ZodType<ContentLocaleInfo> = z.object({
+export const contentLocaleSchema = z.object({
   locale: z.enum(routing.locales),
   fallback: z.boolean(),
 });

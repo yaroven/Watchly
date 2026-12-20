@@ -1,6 +1,6 @@
 import { ContentLocaleDto } from "@app/dto/response/content-locale.dto";
 import type { SeasonResponseView } from "@app/endpoints/seasons/seasons.service";
-import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { ApiProperty } from "@nestjs/swagger";
 
 export class SeasonResponseDto implements SeasonResponseView {
   @ApiProperty({ format: "uuid" })
@@ -21,7 +21,7 @@ export class SeasonResponseDto implements SeasonResponseView {
   @ApiProperty()
   description: string;
 
-  @ApiPropertyOptional()
+  @ApiProperty({ type: String, nullable: true })
   posterUrl: string | null;
 
   @ApiProperty({ format: "uuid" })

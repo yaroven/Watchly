@@ -1,5 +1,5 @@
 import type { ArtistResponseView } from "@app/endpoints/artists/artists.service";
-import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { ApiProperty } from "@nestjs/swagger";
 
 export class ArtistResponseDto implements ArtistResponseView {
   @ApiProperty({ format: "uuid" })
@@ -14,6 +14,6 @@ export class ArtistResponseDto implements ArtistResponseView {
   @ApiProperty()
   name: string;
 
-  @ApiPropertyOptional()
+  @ApiProperty({ type: String, nullable: true })
   photoUrl: string | null;
 }
