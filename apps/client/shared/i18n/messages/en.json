@@ -82,9 +82,6 @@
     "modal": {
       "close": "Close modal"
     },
-    "select": {
-      "placeholder": "Select"
-    },
     "fileInput": {
       "upload": "Upload File",
       "invalidFile": "Invalid file",
@@ -449,8 +446,6 @@
         "allTypes": "All Types",
         "movies": "Movies",
         "series": "Series",
-        "genre": "Genre",
-        "allGenres": "All Genres",
         "status": "Status",
         "allStatuses": "All Statuses",
         "found": "{count, plural, one {Found titles number: #} other {Found titles number: #}}",

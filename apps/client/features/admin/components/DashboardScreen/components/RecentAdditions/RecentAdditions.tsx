@@ -74,7 +74,7 @@ export default function RecentAdditions() {
                 </Box>
               </Box>
               <Typography sx={{ color: "text.secondary", fontSize: "0.85rem", flexShrink: 0 }}>
-                {format.dateTime(new Date(createdAt), { dateStyle: "short" })}
+                {format.dateTime(createdAt, { dateStyle: "short" })}
               </Typography>
             </Box>
           ))

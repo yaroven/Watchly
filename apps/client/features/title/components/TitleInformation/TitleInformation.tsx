@@ -87,7 +87,7 @@ export default function TitleInformation({ title }: TitleInformationProps) {
               overflowX: "auto",
               pb: "8px",
               scrollbarWidth: "thin",
-              scrollbarColor: "#333333 transparent",
+              scrollbarColor: `${tokens.surface.fill} transparent`,
             }}
           >
             {cast.map((credit) => (

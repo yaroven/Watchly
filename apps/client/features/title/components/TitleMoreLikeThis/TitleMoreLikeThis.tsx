@@ -62,7 +62,7 @@ export default function TitleMoreLikeThis({ title }: TitleMoreLikeThisProps) {
           pb: "8px",
           "& > *": { flexShrink: 0 },
           scrollbarWidth: "thin",
-          scrollbarColor: "#333333 transparent",
+          scrollbarColor: `${tokens.surface.fill} transparent`,
         }}
       >
         {items.map((item) => {

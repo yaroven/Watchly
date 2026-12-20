@@ -11,6 +11,7 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
+import { headCellSx, wideCellSx, wideHeadCellSx } from "@shared/mui/table";
 import { tokens } from "@shared/mui/theme";
 import GradientCard from "@shared/ui/GradientCard";
 import { useTranslations } from "next-intl";
@@ -19,16 +20,6 @@ interface TitlesTableProps {
   titles: Title[];
   loading?: boolean;
 }
-
-const HEAD_CELL_SX = {
-  color: "text.secondary",
-  fontWeight: 700,
-  textTransform: "uppercase",
-  letterSpacing: "0.06em",
-  fontSize: "12px",
-};
-
-const WIDE_CELL_SX = { display: { xs: "none", sm: "table-cell" } };
 
 const SKELETON_ROWS = Array.from({ length: 6 }, (_, index) => index);
 
@@ -41,11 +32,11 @@ export default function TitlesTable({ titles, loading }: TitlesTableProps) {
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell sx={HEAD_CELL_SX}>{t("title")}</TableCell>
-              <TableCell sx={{ ...HEAD_CELL_SX, ...WIDE_CELL_SX }}>{t("year")}</TableCell>
-              <TableCell sx={{ ...HEAD_CELL_SX, ...WIDE_CELL_SX }}>{t("type")}</TableCell>
-              <TableCell sx={{ ...HEAD_CELL_SX, ...WIDE_CELL_SX }}>{t("status")}</TableCell>
-              <TableCell sx={HEAD_CELL_SX}>{t("actions")}</TableCell>
+              <TableCell sx={headCellSx}>{t("title")}</TableCell>
+              <TableCell sx={wideHeadCellSx}>{t("year")}</TableCell>
+              <TableCell sx={wideHeadCellSx}>{t("type")}</TableCell>
+              <TableCell sx={wideHeadCellSx}>{t("status")}</TableCell>
+              <TableCell sx={headCellSx}>{t("actions")}</TableCell>
             </TableRow>
           </TableHead>
 
@@ -62,13 +53,13 @@ export default function TitlesTable({ titles, loading }: TitlesTableProps) {
                       </Box>
                     </Box>
                   </TableCell>
-                  <TableCell sx={WIDE_CELL_SX}>
+                  <TableCell sx={wideCellSx}>
                     <Skeleton variant="text" width={40} height={22} />
                   </TableCell>
-                  <TableCell sx={WIDE_CELL_SX}>
+                  <TableCell sx={wideCellSx}>
                     <Skeleton variant="rounded" width={70} height={24} sx={{ borderRadius: "999px" }} />
                   </TableCell>
-                  <TableCell sx={WIDE_CELL_SX}>
+                  <TableCell sx={wideCellSx}>
                     <Skeleton variant="rounded" width={90} height={24} sx={{ borderRadius: "999px" }} />
                   </TableCell>
                   <TableCell>

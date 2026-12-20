@@ -1,38 +1,12 @@
+import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
+import { fontVariables } from "@shared/assets/fonts";
 import { routing } from "@shared/i18n/routing";
 import { APP_URL } from "@shared/lib/env";
 import Providers from "@shared/providers";
 import type { Metadata } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { Alumni_Sans, Anton, Fredoka, Poppins } from "next/font/google";
 import { notFound } from "next/navigation";
-
-const poppins = Poppins({
-  weight: ["300", "400", "500", "600", "700"],
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-body",
-});
-
-const fredoka = Fredoka({
-  weight: ["500", "600", "700"],
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-heading",
-});
-
-const anton = Anton({
-  weight: "400",
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-display",
-});
-
-const alumniSans = Alumni_Sans({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-tagline",
-});
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -62,11 +36,13 @@ export default async function RootLayout({
   }
 
   return (
-    <html lang={locale}>
-      <body className={`${poppins.variable} ${fredoka.variable} ${anton.variable} ${alumniSans.variable}`}>
-        <NextIntlClientProvider>
-          <Providers>{children}</Providers>
-        </NextIntlClientProvider>
+    <html lang={locale} style={fontVariables}>
+      <body>
+        <AppRouterCacheProvider>
+          <NextIntlClientProvider>
+            <Providers>{children}</Providers>
+          </NextIntlClientProvider>
+        </AppRouterCacheProvider>
       </body>
     </html>
   );

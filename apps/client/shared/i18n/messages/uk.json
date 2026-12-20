@@ -82,9 +82,6 @@
     "modal": {
       "close": "Закрити вікно"
     },
-    "select": {
-      "placeholder": "Оберіть"
-    },
     "fileInput": {
       "upload": "Завантажити файл",
       "invalidFile": "Некоректний файл",
@@ -449,8 +446,6 @@
         "allTypes": "Усі типи",
         "movies": "Фільми",
         "series": "Серіали",
-        "genre": "Жанр",
-        "allGenres": "Усі жанри",
         "status": "Статус",
         "allStatuses": "Усі статуси",
         "found": "{count, plural, one {Знайдено # тайтл} few {Знайдено # тайтли} many {Знайдено # тайтлів} other {Знайдено # тайтлу}}",

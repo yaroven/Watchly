@@ -60,7 +60,7 @@ export default function AdminTheme({ fontFamily, children }: AdminThemeProps) {
     <ThemeProvider theme={theme}>
       <GlobalStyles
         styles={{
-          "body[class]": {
+          body: {
             "--font-body": fontFamily,
             "--font-heading": fontFamily,
             "--modal-bg": tokens.surface.default,

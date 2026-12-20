@@ -98,7 +98,7 @@ export default function Catalog({
           scrollSnapType: "x proximity",
           "& > * ": { scrollSnapAlign: "start" },
           scrollbarWidth: "thin",
-          scrollbarColor: "#333333 transparent",
+          scrollbarColor: `${tokens.surface.fill} transparent`,
           "&::-webkit-scrollbar": { height: "6px" },
           "&::-webkit-scrollbar-track": { background: "transparent" },
           "&::-webkit-scrollbar-thumb": { background: tokens.surface.fill, borderRadius: "3px" },

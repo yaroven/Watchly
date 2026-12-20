@@ -20,7 +20,7 @@ interface UserRowProps extends User {
 export default function UserRow({ id, email, role, createdAt, to }: UserRowProps) {
   const t = useTranslations("user");
   const format = useFormatter();
-  const createdLabel = format.dateTime(new Date(createdAt), { year: "numeric", month: "short", day: "numeric" });
+  const createdLabel = format.dateTime(createdAt, { year: "numeric", month: "short", day: "numeric" });
 
   const roleChip = (
     <Chip

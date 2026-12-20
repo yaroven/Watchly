@@ -36,12 +36,12 @@ export default function SliderArrows({
     <Box sx={[{ display: "flex", alignItems: "center", gap: "24px" }, ...(Array.isArray(sx) ? sx : [sx])]}>
       <IconButton onClick={onPrev} disabled={disablePrev} aria-label={t(`previous.${itemLabel}`)} sx={arrowButtonSx(-1, size, shape)}>
         <KeyboardArrowLeftIcon
-          sx={{ fontSize: size * 0.85, color: shape === "square" && disablePrev ? "#666666" : tokens.surface.paper }}
+          sx={{ fontSize: size * 0.85, color: shape === "square" && disablePrev ? tokens.border.faint : tokens.surface.paper }}
         />
       </IconButton>
       <IconButton onClick={onNext} disabled={disableNext} aria-label={t(`next.${itemLabel}`)} sx={arrowButtonSx(1, size, shape)}>
         <KeyboardArrowRightIcon
-          sx={{ fontSize: size * 0.85, color: shape === "square" && disableNext ? "#666666" : tokens.surface.paper }}
+          sx={{ fontSize: size * 0.85, color: shape === "square" && disableNext ? tokens.border.faint : tokens.surface.paper }}
         />
       </IconButton>
     </Box>

@@ -1,8 +1,8 @@
 import { getTitleForRequest, loadTitlePage, MovieDetails, SeriesDetails, type TitlePageData, TitleType } from "@features/title";
+import { notFoundIfMissing } from "@shared/api/not-found";
 import type { ContentLocale } from "@shared/lib/content-locale";
 import { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
-import { notFound } from "next/navigation";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -35,8 +35,7 @@ export default async function Page({ params, searchParams }: PageProps) {
   try {
     data = await loadTitlePage(id, locale, season);
   } catch (error) {
-    console.error("Failed to fetch title details", error);
-    return notFound();
+    return notFoundIfMissing(error);
   }
 
   if (data.title.type === TitleType.MOVIE) return <MovieDetails title={data.title} />;

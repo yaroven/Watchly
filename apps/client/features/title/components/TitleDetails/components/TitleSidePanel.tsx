@@ -147,7 +147,7 @@ export default function TitleSidePanel({
                 {String(label)}
               </Typography>
               <Typography component="dd" sx={{ m: 0, fontSize: "13px", fontVariantNumeric: "tabular-nums" }}>
-                {format.dateTime(new Date(date as Date), { day: "numeric", month: "short", year: "numeric" })}
+                {format.dateTime(date as Date, { day: "numeric", month: "short", year: "numeric" })}
               </Typography>
             </Box>
           ))}

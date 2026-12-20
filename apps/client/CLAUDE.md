@@ -52,6 +52,12 @@ barrel there would make a load-order cycle.
   reserve room for them there. Size with `xs`/`sm`/`md` in `sx`, not `useMediaQuery`, so the
   server renders the right layout. A grid column that holds text is `minmax(0, 1fr)`, since a
   bare `1fr` grows with its content and stretches the page.
+- A server page that loads data passes a failure to `notFoundIfMissing`
+  (`shared/api/not-found`): only a 404 or a malformed id becomes the 404 page, anything else
+  reaches `error.tsx` and its retry button. Don't turn every error into `notFound()`.
+- Fonts are files in `shared/assets/fonts`, so a build needs no network. A font that covers
+  another script is a separate `localFont` with its `unicode-range`, joined in one family list.
+- A slice's `index.ts` exports only what another slice or a route uses.
 - MUI: use theme tokens from `shared/mui/theme` (`tokens`, `inputVariants`) rather than
   raw hex. There is a sass dependency but it is not the styling path.
 - Images come from our own storage, so `next.config.ts` allows only the `NEXT_PUBLIC_S3_*`

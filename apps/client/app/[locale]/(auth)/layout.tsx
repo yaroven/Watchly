@@ -3,6 +3,7 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { Link } from "@shared/i18n/navigation";
 import { APP } from "@shared/lib/routes";
+import { tokens } from "@shared/mui/theme";
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 
@@ -12,7 +13,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
   const t = await getTranslations("pages.authLayout");
 
   return (
-    <Box sx={{ display: "flex", minHeight: "100vh", backgroundColor: "#000000" }}>
+    <Box sx={{ display: "flex", minHeight: "100vh", backgroundColor: tokens.surface.paper }}>
       <Box
         sx={{
           position: "relative",
@@ -47,12 +48,12 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           }}
         >
           {NAV_LINKS.map((key) => (
-            <Typography key={key} sx={{ fontWeight: 700, fontSize: "16px", color: "#ffffff", cursor: "default" }}>
+            <Typography key={key} sx={{ fontWeight: 700, fontSize: "16px", color: tokens.text.primary, cursor: "default" }}>
               {t(`nav.${key}`)}
             </Typography>
           ))}
 
-          <Box sx={{ display: "flex", alignItems: "center", gap: "4px", fontWeight: 700, color: "#ffffff", cursor: "default" }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: "4px", fontWeight: 700, color: tokens.text.primary, cursor: "default" }}>
             {t("language")}
             <ExpandMore sx={{ fontSize: "18px" }} />
           </Box>

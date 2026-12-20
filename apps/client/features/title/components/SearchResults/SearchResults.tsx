@@ -21,7 +21,8 @@ import { useRouter } from "@shared/i18n/navigation";
 import { useContentLocale } from "@shared/lib/content-locale-scope";
 import { parseEnumValue } from "@shared/lib/list-state";
 import { useViewer } from "@shared/lib/use-viewer";
-import { inputVariants, tokens } from "@shared/mui/theme";
+import { selectMenuProps, selectSx } from "@shared/mui/select";
+import { tokens } from "@shared/mui/theme";
 import Button from "@shared/ui/Button";
 import CustomIcon from "@shared/ui/CustomIcon";
 import TruncatedText from "@shared/ui/TruncatedText";
@@ -32,29 +33,6 @@ import { type ReactNode, useState } from "react";
 
 const PAGE_SIZE = 9;
 const SKELETON_ROWS = Array.from({ length: 6 }, (_, index) => index);
-
-const selectSx = {
-  ...inputVariants.pill,
-  height: 40,
-  display: "flex",
-  alignItems: "center",
-  "& .MuiSelect-select": { padding: 0, minHeight: "unset", display: "flex", alignItems: "center", color: tokens.text.secondary },
-  "& .MuiSelect-icon": { color: tokens.text.secondary, right: "12px" },
-};
-
-const menuProps = {
-  slotProps: {
-    paper: {
-      sx: {
-        mt: "4px",
-        borderRadius: "12px",
-        backgroundColor: tokens.surface.fill,
-        backgroundImage: "none",
-        border: `1px solid ${tokens.border.faint}`,
-      },
-    },
-  },
-};
 
 const filtersGridSx = {
   display: "grid",
@@ -170,7 +148,7 @@ export default function SearchResults() {
                     py: "8px",
                     fontSize: "14px",
                     fontWeight: 700,
-                    color: typeFilter === type ? "#191919" : "text.secondary",
+                    color: typeFilter === type ? tokens.surface.default : "text.secondary",
                     backgroundColor: typeFilter === type ? "primary.main" : "transparent",
                     transition: "background-color .15s ease-out, color .15s ease-out",
                   }}
@@ -187,7 +165,7 @@ export default function SearchResults() {
               displayEmpty
               value={genreIdFilter}
               onChange={(event) => updateFilters({ genreId: event.target.value })}
-              MenuProps={menuProps}
+              MenuProps={selectMenuProps}
               sx={selectSx}
             >
               <MenuItem value="">{t("filters.all")}</MenuItem>

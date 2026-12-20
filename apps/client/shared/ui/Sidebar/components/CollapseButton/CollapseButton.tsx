@@ -11,7 +11,7 @@ const EXPANDED_WIDTH = WIDTH + 10;
 const HEIGHT = 48;
 const FILLET = 12;
 const OUTER_RADIUS = FILLET + 4;
-const SIDEBAR_BG = "#191919";
+const SIDEBAR_BG = tokens.surface.default;
 const BORDER_COLOR = "#6e6e6e";
 
 const baseSx = {

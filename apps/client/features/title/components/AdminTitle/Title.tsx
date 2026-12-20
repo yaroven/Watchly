@@ -14,6 +14,7 @@ import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 import { useApiErrorMessage } from "@shared/api/use-api-error-message";
 import { INLINE_ERROR } from "@shared/api/write-errors";
+import { wideCellSx } from "@shared/mui/table";
 import { tokens } from "@shared/mui/theme";
 import ConfirmDialog from "@shared/ui/ConfirmDialog";
 import { useTranslations } from "next-intl";
@@ -25,8 +26,6 @@ import TitleStatusBadge from "./components/TitleStatusBadge";
 interface TitleProps extends Title {
   to: string;
 }
-
-const wideCellSx = { display: { xs: "none", sm: "table-cell" } };
 
 export default function Title({ id, releaseDate, name, posterUrl, transcodingStatus, type, content, to }: TitleProps) {
   const t = useTranslations("title");
