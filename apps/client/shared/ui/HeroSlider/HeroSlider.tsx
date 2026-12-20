@@ -15,7 +15,7 @@ export interface SliderTitle {
   title: string;
   description: string;
   score: string;
-  backdropUrl: string;
+  backdropUrl: string | null;
   watchLink: string;
   trailerLink?: string;
   genres: string[];
@@ -56,11 +56,13 @@ export default function HeroSlider({ titles }: HeroSliderProps) {
       }}
     >
       <Box
-        key={slide.backdropUrl}
+        key={slide.id}
         sx={{
           position: "absolute",
           inset: 0,
-          backgroundImage: `linear-gradient(rgba(0,0,0,.2), rgba(0,0,0,.2)), url(${slide.backdropUrl})`,
+          backgroundImage: ["linear-gradient(rgba(0,0,0,.2), rgba(0,0,0,.2))", slide.backdropUrl && `url(${slide.backdropUrl})`]
+            .filter(Boolean)
+            .join(", "),
           backgroundSize: "cover",
           backgroundPosition: "center",
           backgroundRepeat: "no-repeat",

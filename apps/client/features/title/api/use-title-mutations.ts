@@ -8,13 +8,14 @@ import {
   CastCreditInput,
   CreateTitleDto,
   ExternalRating,
+  SyncAllRatingsResult,
   Title,
   TitleFormValues,
   TitleType,
   UpdateTitleDto,
 } from "../schemas/title";
 import { catalogueCopies, ownedBy } from "./catalogue-copies";
-import titleService, { SyncAllRatingsResult } from "./title.service";
+import titleService from "./title.service";
 
 type CreateTitlePayload = CreateTitleDto;
 type CreateTitleWithUploadPayload = TitleFormValues;

@@ -1,50 +1,47 @@
-import { parseApiDate } from "@/shared/lib/parse-api-date";
 import { createOperation } from "@shared/api/client";
-import { Comment, CommentReaction, CreateCommentDto, GetCommentsDto, ReactionType } from "../schemas/comment";
-
-export interface CommentPage {
-  items: Comment[];
-  totalCount: number;
-}
-
-interface ApiComment extends Omit<Comment, "createdAt" | "replies"> {
-  createdAt: string;
-  replies?: ApiComment[];
-}
-
-const mapComment = (comment: ApiComment): Comment => ({
-  ...comment,
-  createdAt: parseApiDate(comment.createdAt),
-  replies: (comment.replies ?? []).map(mapComment),
-});
+import parseResponse from "@shared/api/client/parseResponse";
+import {
+  Comment,
+  commentPageSchema,
+  CommentReaction,
+  commentReactionSchema,
+  commentSchema,
+  CreateCommentDto,
+  GetCommentsDto,
+  ReactionType,
+  type CommentPage,
+} from "../schemas/comment";
 
 const CommentService = {
   getForTitle: createOperation(
     async (client, titleId: string, { page = 1, limit = 10, sort = "newest" }: GetCommentsDto = {}): Promise<CommentPage> => {
-      const { data } = await client.get<{ items: ApiComment[]; totalCount: number }>(`/titles/${titleId}/comments`, {
-        params: { page, limit, sort },
-      });
-      return { ...data, items: data.items.map(mapComment) };
+      return parseResponse(
+        commentPageSchema,
+        await client.get(`/titles/${titleId}/comments`, {
+          params: { page, limit, sort },
+        }),
+      );
     },
   ),
 
   getReplies: createOperation(async (client, commentId: string, { page = 1, limit = 20 }: GetCommentsDto = {}): Promise<CommentPage> => {
-    const { data } = await client.get<{ items: ApiComment[]; totalCount: number }>(`/comments/${commentId}/replies`, {
-      params: { page, limit },
-    });
-    return { ...data, items: data.items.map(mapComment) };
+    return parseResponse(
+      commentPageSchema,
+      await client.get(`/comments/${commentId}/replies`, {
+        params: { page, limit },
+      }),
+    );
   }),
 
   create: createOperation(async (client, titleId: string, payload: CreateCommentDto): Promise<Comment> => {
-    const { data } = await client.post<ApiComment>(`/titles/${titleId}/comments`, payload);
-    return mapComment(data);
+    return parseResponse(commentSchema, await client.post(`/titles/${titleId}/comments`, payload));
   }),
 
   setReaction: createOperation(async (client, commentId: string, vote: ReactionType | null): Promise<CommentReaction> => {
-    const { data } = vote
-      ? await client.put<CommentReaction>(`/reactions/comments/${commentId}`, { type: vote })
-      : await client.delete<CommentReaction>(`/reactions/comments/${commentId}`);
-    return data;
+    const response = vote
+      ? await client.put(`/reactions/comments/${commentId}`, { type: vote })
+      : await client.delete(`/reactions/comments/${commentId}`);
+    return parseResponse(commentReactionSchema, response);
   }),
 
   report: createOperation(async (client, commentId: string, reason?: string): Promise<void> => {

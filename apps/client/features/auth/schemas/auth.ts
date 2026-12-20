@@ -26,3 +26,11 @@ export const createRegisterSchema = (t: AuthTranslator) =>
     });
 
 export type RegisterFormValues = z.infer<ReturnType<typeof createRegisterSchema>>;
+
+export const authSessionSchema = z.object({
+  accessToken: z.string(),
+  userId: z.string(),
+  role: z.string(),
+});
+
+export type AuthSession = z.infer<typeof authSessionSchema>;

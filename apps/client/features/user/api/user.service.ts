@@ -1,17 +1,11 @@
-import { parseApiDate } from "@/shared/lib/parse-api-date";
 import { createOperation } from "@shared/api/client";
-import { GetAllUsersDto, UpdateUserRoleDto, User } from "../schemas/user";
+import parseResponse from "@shared/api/client/parseResponse";
+import { pageSchema } from "@shared/api/response-schemas";
+import { GetAllUsersDto, UpdateUserRoleDto, User, userSchema } from "../schemas/user";
 
 const prefix = "users";
 
-interface ApiUser extends Omit<User, "createdAt"> {
-  createdAt: string;
-}
-
-const mapUser = (user: ApiUser): User => ({
-  ...user,
-  createdAt: parseApiDate(user.createdAt),
-});
+const userPageSchema = pageSchema(userSchema);
 
 const UserService = {
   getAll: createOperation(
@@ -26,25 +20,22 @@ const UserService = {
       if (searchString) filter.push(`email:like:${searchString}`);
       if (role) filter.push(`role:eq:${role}`);
 
-      const { data } = await client.get<{ items: ApiUser[]; totalCount: number }>(`/${prefix}`, {
-        params: { page, limit, filter: filter.length ? filter : undefined },
-        paramsSerializer: { indexes: null },
-      });
-      return {
-        ...data,
-        items: data.items.map(mapUser),
-      };
+      return parseResponse(
+        userPageSchema,
+        await client.get(`/${prefix}`, {
+          params: { page, limit, filter: filter.length ? filter : undefined },
+          paramsSerializer: { indexes: null },
+        }),
+      );
     },
   ),
 
   getById: createOperation(async (client, id: string): Promise<User> => {
-    const { data } = await client.get<ApiUser>(`/${prefix}/${id}`);
-    return mapUser(data);
+    return parseResponse(userSchema, await client.get(`/${prefix}/${id}`));
   }),
 
   updateRole: createOperation(async (client, id: string, data: UpdateUserRoleDto): Promise<User> => {
-    const { data: user } = await client.patch<ApiUser>(`/${prefix}/${id}/role`, data);
-    return mapUser(user);
+    return parseResponse(userSchema, await client.patch(`/${prefix}/${id}/role`, data));
   }),
 };
 

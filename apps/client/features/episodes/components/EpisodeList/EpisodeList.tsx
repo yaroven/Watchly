@@ -11,7 +11,7 @@ interface EpisodeListProps {
   episodes: Episode[];
   currentEpisodeId: string;
   onClick: (id: string) => void;
-  posterUrl?: string;
+  posterUrl?: string | null;
 }
 
 export default function EpisodeList({ episodes, currentEpisodeId, onClick, posterUrl }: EpisodeListProps) {

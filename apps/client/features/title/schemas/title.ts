@@ -1,6 +1,7 @@
-import type { CardTitleEngagement, TitleEngagement } from "@/features/title-engagement";
+import { cardTitleEngagementSchema, titleEngagementSchema } from "@/features/title-engagement/schemas/title-engagement";
 import TranscodingStatus from "@/types/transcoding-status";
-import type { ContentLocaleInfo, ContentTranslation, TranslationLocale } from "@shared/lib/content-locale";
+import { apiDateSchema, contentLocaleSchema, translationLocaleSchema } from "@shared/api/response-schemas";
+import type { ContentTranslation, TranslationLocale } from "@shared/lib/content-locale";
 import { z } from "zod";
 
 export enum TitleType {
@@ -21,34 +22,34 @@ export enum ExternalRatingSource {
   METACRITIC = "METACRITIC",
 }
 
-export interface ExternalRating {
-  source: ExternalRatingSource;
-  rating: number;
-  votesCount: number | null;
-}
+export const externalRatingSchema = z.object({
+  source: z.enum(ExternalRatingSource),
+  rating: z.number(),
+  votesCount: z.number().nullable(),
+});
 
-export interface TitleGenre {
-  id: string;
-  name: string;
-  content: ContentLocaleInfo;
-}
+export type ExternalRating = z.infer<typeof externalRatingSchema>;
 
-export interface CastCreditArtist {
-  id: string;
-  name: string;
-  photoUrl?: string | null;
-}
+const titleGenreSchema = z.object({ id: z.string(), name: z.string(), content: contentLocaleSchema });
+
+export type TitleGenre = z.infer<typeof titleGenreSchema>;
+
+const castCreditArtistSchema = z.object({ id: z.string(), name: z.string(), photoUrl: z.string().nullable() });
+
+export type CastCreditArtist = z.infer<typeof castCreditArtistSchema>;
 
 export type CharacterTranslations = Partial<Record<TranslationLocale, string>>;
 
-export interface CastCredit {
-  id: string;
-  character?: string | null;
-  characterTranslations: CharacterTranslations;
-  order: number;
-  artist: CastCreditArtist;
-  content: ContentLocaleInfo;
-}
+export const castCreditSchema = z.object({
+  id: z.string(),
+  character: z.string().nullable(),
+  characterTranslations: z.partialRecord(translationLocaleSchema, z.string()),
+  order: z.number(),
+  artist: castCreditArtistSchema,
+  content: contentLocaleSchema,
+});
+
+export type CastCredit = z.infer<typeof castCreditSchema>;
 
 export interface CastCreditInput {
   artistId: string;
@@ -57,34 +58,39 @@ export interface CastCreditInput {
   order?: number;
 }
 
-export interface Title {
-  id: string;
-  createdAt: Date;
-  updatedAt: Date;
-  name: string;
-  description: string;
-  type: TitleType;
-  posterUrl: string;
-  ageRating: AgeRating;
-  country: string;
-  releaseDate: string;
-  language: string;
-  trailerUrl: string;
-  runtime: number;
-  network: string;
-  director: string;
-  closedCaption: boolean;
-  seasons: string[];
-  transcodingStatus: TranscodingStatus;
-  externalRatings: ExternalRating[];
-  genres: TitleGenre[];
-  engagement: TitleEngagement;
-  content: ContentLocaleInfo;
-}
+export const titleSchema = z.object({
+  id: z.string(),
+  createdAt: apiDateSchema,
+  updatedAt: apiDateSchema,
+  name: z.string(),
+  description: z.string(),
+  type: z.enum(TitleType),
+  posterUrl: z.string().nullable(),
+  ageRating: z.enum(AgeRating),
+  country: z.string(),
+  releaseDate: z.string(),
+  language: z.string(),
+  trailerUrl: z.string(),
+  runtime: z.number(),
+  network: z.string(),
+  director: z.string(),
+  closedCaption: z.boolean(),
+  transcodingStatus: z.enum(TranscodingStatus),
+  externalRatings: z.array(externalRatingSchema),
+  genres: z.array(titleGenreSchema),
+  engagement: titleEngagementSchema,
+  content: contentLocaleSchema,
+});
 
-export interface CardTitle extends Omit<Title, "engagement"> {
-  engagement: CardTitleEngagement;
-}
+export type Title = z.infer<typeof titleSchema>;
+
+export const cardTitleSchema = titleSchema.extend({ engagement: cardTitleEngagementSchema });
+
+export type CardTitle = z.infer<typeof cardTitleSchema>;
+
+export const syncAllRatingsResultSchema = z.object({ total: z.number(), synced: z.number() });
+
+export type SyncAllRatingsResult = z.infer<typeof syncAllRatingsResultSchema>;
 
 export interface GetAllTitlesDto {
   searchString?: string;

@@ -1,10 +1,10 @@
 import { createOperation } from "@shared/api/client";
-import { FeatureFlags } from "../schemas/feature-flags";
+import parseResponse from "@shared/api/client/parseResponse";
+import { FeatureFlags, featureFlagSnapshotSchema } from "../schemas/feature-flags";
 
 const FeatureFlagService = {
   getAll: createOperation(async (client): Promise<Partial<FeatureFlags>> => {
-    const { data } = await client.get<Partial<FeatureFlags>>("/feature-flags");
-    return data;
+    return parseResponse(featureFlagSnapshotSchema, await client.get("/feature-flags"));
   }),
 };
 

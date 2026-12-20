@@ -13,7 +13,7 @@ import Link from "next/link";
 
 interface TitleIdentityProps {
   name: string;
-  posterUrl?: string;
+  posterUrl?: string | null;
   to: string;
   type: TitleType;
   untranslated?: boolean;

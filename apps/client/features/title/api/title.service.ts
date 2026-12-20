@@ -1,15 +1,26 @@
-import { parseApiDate } from "@/shared/lib/parse-api-date";
 import { createOperation } from "@shared/api/client";
+import parseResponse from "@shared/api/client/parseResponse";
+import {
+  imageUploadUrlSchema,
+  multipartUploadSchema,
+  nameDescriptionTranslationSchema,
+  pageSchema,
+  streamUrlSchema,
+} from "@shared/api/response-schemas";
 import { StartMultipartUpload } from "@shared/api/upload/upload-media";
 import { type ContentLocale, inLocale, type TranslationLocale } from "@shared/lib/content-locale";
 import {
-  CardTitle,
   CastCredit,
   CastCreditInput,
+  castCreditSchema,
   CreateTitleDto,
   ExternalRating,
+  externalRatingSchema,
   GetAllTitlesDto,
+  type SyncAllRatingsResult,
+  syncAllRatingsResultSchema,
   Title,
+  titleSchema,
   TitleTranslation,
   TitleTranslationInput,
   UpdateTitleDto,
@@ -17,32 +28,14 @@ import {
 
 const prefix = "titles";
 
-export type ApiOf<T extends CardTitle> = Omit<T, "createdAt" | "updatedAt"> & {
-  createdAt: string;
-  updatedAt: string;
-};
-
-export type ApiTitle = ApiOf<Title>;
-
-export const mapTitle = <T extends CardTitle = Title>(title: ApiOf<T>): T =>
-  ({
-    ...title,
-    createdAt: parseApiDate(title.createdAt),
-    updatedAt: parseApiDate(title.updatedAt),
-  }) as T;
-
 type TitleCreatePayload = CreateTitleDto;
 type TitleUpdatePayload = UpdateTitleDto;
 
-export interface SyncAllRatingsResult {
-  total: number;
-  synced: number;
-}
+const titlePageSchema = pageSchema(titleSchema);
 
 const TitleService = {
   createTitle: createOperation(async (client, titleData: TitleCreatePayload): Promise<Title> => {
-    const { data } = await client.post<ApiTitle>(`/${prefix}`, titleData);
-    return mapTitle(data);
+    return parseResponse(titleSchema, await client.post(`/${prefix}`, titleData));
   }),
 
   getAll: createOperation(
@@ -62,31 +55,27 @@ const TitleService = {
       if (network) filter.push(`network:like:${network}`);
       if (genreId) filter.push(`genres:eq:${genreId}`);
 
-      const { data } = await client.get<{ items: ApiTitle[]; totalCount: number }>(`/${prefix}`, {
-        params: { page, limit, filter: filter.length ? filter : undefined },
-        paramsSerializer: { indexes: null },
-        ...inLocale(locale),
-      });
-      return {
-        ...data,
-        items: data.items.map(mapTitle),
-      };
+      return parseResponse(
+        titlePageSchema,
+        await client.get(`/${prefix}`, {
+          params: { page, limit, filter: filter.length ? filter : undefined },
+          paramsSerializer: { indexes: null },
+          ...inLocale(locale),
+        }),
+      );
     },
   ),
 
   getById: createOperation(async (client, id: string, locale: ContentLocale): Promise<Title> => {
-    const { data } = await client.get<ApiTitle>(`/${prefix}/${id}`, inLocale(locale));
-    return mapTitle(data);
+    return parseResponse(titleSchema, await client.get(`/${prefix}/${id}`, inLocale(locale)));
   }),
 
   getStreamUrl: createOperation(async (client, id: string): Promise<string> => {
-    const { data } = await client.get<{ url: string }>(`/${prefix}/${id}/video`);
-    return data.url;
+    return parseResponse(streamUrlSchema, await client.get(`/${prefix}/${id}/video`)).url;
   }),
 
   startUpload: createOperation(async (client, id: string, fileSize: number): Promise<StartMultipartUpload> => {
-    const { data } = await client.post<StartMultipartUpload>(`/${prefix}/${id}/upload-url`, { fileSize });
-    return data;
+    return parseResponse(multipartUploadSchema, await client.post(`/${prefix}/${id}/upload-url`, { fileSize }));
   }),
 
   completeUpload: createOperation(
@@ -100,8 +89,7 @@ const TitleService = {
   }),
 
   getPosterUploadUrl: createOperation(async (client, id: string, contentType: string): Promise<{ uploadUrl: string; rawKey: string }> => {
-    const { data } = await client.post<{ uploadUrl: string; rawKey: string }>(`/${prefix}/${id}/poster/upload-url`, { contentType });
-    return data;
+    return parseResponse(imageUploadUrlSchema, await client.post(`/${prefix}/${id}/poster/upload-url`, { contentType }));
   }),
 
   completePosterUpload: createOperation(async (client, id: string, rawKey: string): Promise<void> => {
@@ -109,8 +97,7 @@ const TitleService = {
   }),
 
   update: createOperation(async (client, id: string, titleData: TitleUpdatePayload): Promise<Title> => {
-    const { data } = await client.patch<ApiTitle>(`/${prefix}/${id}`, titleData);
-    return mapTitle(data);
+    return parseResponse(titleSchema, await client.patch(`/${prefix}/${id}`, titleData));
   }),
 
   transcode: createOperation(async (client, id: string): Promise<void> => {
@@ -122,34 +109,28 @@ const TitleService = {
   }),
 
   syncRatings: createOperation(async (client, id: string): Promise<ExternalRating[]> => {
-    const { data } = await client.post<ExternalRating[]>(`/external-ratings/titles/${id}/sync`);
-    return data;
+    return parseResponse(externalRatingSchema.array(), await client.post(`/external-ratings/titles/${id}/sync`));
   }),
 
   syncAllRatings: createOperation(async (client): Promise<SyncAllRatingsResult> => {
-    const { data } = await client.post<SyncAllRatingsResult>(`/external-ratings/sync`);
-    return data;
+    return parseResponse(syncAllRatingsResultSchema, await client.post(`/external-ratings/sync`));
   }),
 
   getCast: createOperation(async (client, id: string, locale: ContentLocale): Promise<CastCredit[]> => {
-    const { data } = await client.get<CastCredit[]>(`/${prefix}/${id}/cast`, inLocale(locale));
-    return data;
+    return parseResponse(castCreditSchema.array(), await client.get(`/${prefix}/${id}/cast`, inLocale(locale)));
   }),
 
   setCast: createOperation(async (client, id: string, credits: CastCreditInput[]): Promise<CastCredit[]> => {
-    const { data } = await client.put<CastCredit[]>(`/${prefix}/${id}/cast`, { credits });
-    return data;
+    return parseResponse(castCreditSchema.array(), await client.put(`/${prefix}/${id}/cast`, { credits }));
   }),
 
   getTranslations: createOperation(async (client, id: string): Promise<TitleTranslation[]> => {
-    const { data } = await client.get<TitleTranslation[]>(`/${prefix}/${id}/translations`);
-    return data;
+    return parseResponse(nameDescriptionTranslationSchema.array(), await client.get(`/${prefix}/${id}/translations`));
   }),
 
   saveTranslation: createOperation(
     async (client, id: string, locale: TranslationLocale, translation: TitleTranslationInput): Promise<TitleTranslation> => {
-      const { data } = await client.put<TitleTranslation>(`/${prefix}/${id}/translations/${locale}`, translation);
-      return data;
+      return parseResponse(nameDescriptionTranslationSchema, await client.put(`/${prefix}/${id}/translations/${locale}`, translation));
     },
   ),
 

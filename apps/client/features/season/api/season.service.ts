@@ -1,44 +1,39 @@
-import { CreateSeasonDto, Season, SeasonTranslation, SeasonTranslationInput, UpdateSeasonDto } from "@/features/season/schemas/season";
-import { parseApiDate } from "@/shared/lib/parse-api-date";
+import {
+  CreateSeasonDto,
+  Season,
+  seasonSchema,
+  SeasonTranslation,
+  SeasonTranslationInput,
+  UpdateSeasonDto,
+} from "@/features/season/schemas/season";
 import { createOperation } from "@shared/api/client";
+import parseResponse from "@shared/api/client/parseResponse";
+import { imageUploadUrlSchema, nameDescriptionTranslationSchema } from "@shared/api/response-schemas";
 import { type ContentLocale, inLocale, type TranslationLocale } from "@shared/lib/content-locale";
 
 const prefix = "seasons";
 
-interface ApiSeason extends Omit<Season, "createdAt" | "updatedAt"> {
-  createdAt: string;
-  updatedAt: string;
-}
-
-const mapSeason = (season: ApiSeason): Season => ({
-  ...season,
-  createdAt: parseApiDate(season.createdAt),
-  updatedAt: parseApiDate(season.updatedAt),
-});
-
 const SeasonService = {
   getAll: createOperation(async (client, titleId: string, locale: ContentLocale): Promise<Season[]> => {
-    const { data } = await client.get<ApiSeason[]>(`/${prefix}`, {
-      params: { filter: [`titleId:eq:${titleId}`] },
-      paramsSerializer: { indexes: null },
-      ...inLocale(locale),
-    });
-    return data.map(mapSeason);
+    return parseResponse(
+      seasonSchema.array(),
+      await client.get(`/${prefix}`, {
+        params: { filter: [`titleId:eq:${titleId}`] },
+        paramsSerializer: { indexes: null },
+        ...inLocale(locale),
+      }),
+    );
   }),
 
   getById: createOperation(async (client, id: string, locale: ContentLocale): Promise<Season> => {
-    const { data } = await client.get<ApiSeason>(`/${prefix}/${id}`, inLocale(locale));
-
-    return mapSeason(data);
+    return parseResponse(seasonSchema, await client.get(`/${prefix}/${id}`, inLocale(locale)));
   }),
   create: createOperation(async (client, seasonData: CreateSeasonDto): Promise<Season> => {
-    const { data } = await client.post<ApiSeason>(`/${prefix}`, seasonData);
-    return mapSeason(data);
+    return parseResponse(seasonSchema, await client.post(`/${prefix}`, seasonData));
   }),
 
   update: createOperation(async (client, id: string, seasonData: UpdateSeasonDto): Promise<Season> => {
-    const { data } = await client.patch<ApiSeason>(`/${prefix}/${id}`, seasonData);
-    return mapSeason(data);
+    return parseResponse(seasonSchema, await client.patch(`/${prefix}/${id}`, seasonData));
   }),
 
   delete: createOperation(async (client, id: string): Promise<void> => {
@@ -46,8 +41,7 @@ const SeasonService = {
   }),
 
   getPosterUploadUrl: createOperation(async (client, id: string, contentType: string): Promise<{ uploadUrl: string; rawKey: string }> => {
-    const { data } = await client.post<{ uploadUrl: string; rawKey: string }>(`/${prefix}/${id}/poster/upload-url`, { contentType });
-    return data;
+    return parseResponse(imageUploadUrlSchema, await client.post(`/${prefix}/${id}/poster/upload-url`, { contentType }));
   }),
 
   completePosterUpload: createOperation(async (client, id: string, rawKey: string): Promise<void> => {
@@ -55,14 +49,12 @@ const SeasonService = {
   }),
 
   getTranslations: createOperation(async (client, id: string): Promise<SeasonTranslation[]> => {
-    const { data } = await client.get<SeasonTranslation[]>(`/${prefix}/${id}/translations`);
-    return data;
+    return parseResponse(nameDescriptionTranslationSchema.array(), await client.get(`/${prefix}/${id}/translations`));
   }),
 
   saveTranslation: createOperation(
     async (client, id: string, locale: TranslationLocale, translation: SeasonTranslationInput): Promise<SeasonTranslation> => {
-      const { data } = await client.put<SeasonTranslation>(`/${prefix}/${id}/translations/${locale}`, translation);
-      return data;
+      return parseResponse(nameDescriptionTranslationSchema, await client.put(`/${prefix}/${id}/translations/${locale}`, translation));
     },
   ),
 

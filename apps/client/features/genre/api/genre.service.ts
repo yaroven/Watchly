@@ -1,20 +1,20 @@
-import { parseApiDate } from "@/shared/lib/parse-api-date";
 import { createOperation } from "@shared/api/client";
+import parseResponse from "@shared/api/client/parseResponse";
+import { nameTranslationSchema, pageSchema } from "@shared/api/response-schemas";
 import { type ContentLocale, inLocale, type TranslationLocale } from "@shared/lib/content-locale";
-import { CreateGenreDto, Genre, GenreTranslation, GenreTranslationInput, GetAllGenresDto, UpdateGenreDto } from "../schemas/genre";
+import {
+  CreateGenreDto,
+  Genre,
+  genreSchema,
+  GenreTranslation,
+  GenreTranslationInput,
+  GetAllGenresDto,
+  UpdateGenreDto,
+} from "../schemas/genre";
 
 const prefix = "genres";
 
-interface ApiGenre extends Omit<Genre, "createdAt" | "updatedAt"> {
-  createdAt: string;
-  updatedAt: string;
-}
-
-const mapGenre = (genre: ApiGenre): Genre => ({
-  ...genre,
-  createdAt: parseApiDate(genre.createdAt),
-  updatedAt: parseApiDate(genre.updatedAt),
-});
+const genrePageSchema = pageSchema(genreSchema);
 
 const GenreService = {
   getAll: createOperation(
@@ -26,25 +26,22 @@ const GenreService = {
       items: Genre[];
       totalCount: number;
     }> => {
-      const { data } = await client.get<{ items: ApiGenre[]; totalCount: number }>(`/${prefix}`, {
-        params: { page, limit },
-        ...inLocale(locale),
-      });
-      return {
-        ...data,
-        items: data.items.map(mapGenre),
-      };
+      return parseResponse(
+        genrePageSchema,
+        await client.get(`/${prefix}`, {
+          params: { page, limit },
+          ...inLocale(locale),
+        }),
+      );
     },
   ),
 
   create: createOperation(async (client, data: CreateGenreDto): Promise<Genre> => {
-    const { data: genre } = await client.post<ApiGenre>(`/${prefix}`, data);
-    return mapGenre(genre);
+    return parseResponse(genreSchema, await client.post(`/${prefix}`, data));
   }),
 
   update: createOperation(async (client, id: string, data: UpdateGenreDto): Promise<Genre> => {
-    const { data: genre } = await client.patch<ApiGenre>(`/${prefix}/${id}`, data);
-    return mapGenre(genre);
+    return parseResponse(genreSchema, await client.patch(`/${prefix}/${id}`, data));
   }),
 
   delete: createOperation(async (client, id: string): Promise<void> => {
@@ -52,14 +49,12 @@ const GenreService = {
   }),
 
   getTranslations: createOperation(async (client, id: string): Promise<GenreTranslation[]> => {
-    const { data } = await client.get<GenreTranslation[]>(`/${prefix}/${id}/translations`);
-    return data;
+    return parseResponse(nameTranslationSchema.array(), await client.get(`/${prefix}/${id}/translations`));
   }),
 
   saveTranslation: createOperation(
     async (client, id: string, locale: TranslationLocale, translation: GenreTranslationInput): Promise<GenreTranslation> => {
-      const { data } = await client.put<GenreTranslation>(`/${prefix}/${id}/translations/${locale}`, translation);
-      return data;
+      return parseResponse(nameTranslationSchema, await client.put(`/${prefix}/${id}/translations/${locale}`, translation));
     },
   ),
 

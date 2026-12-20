@@ -7,7 +7,7 @@ const credit = (id: string, order: number, characterTranslations: CastCredit["ch
   character: `Character ${id}`,
   characterTranslations,
   order,
-  artist: { id, name: `Artist ${id}` },
+  artist: { id, name: `Artist ${id}`, photoUrl: null },
   content: { locale: "en", fallback: false },
 });
 

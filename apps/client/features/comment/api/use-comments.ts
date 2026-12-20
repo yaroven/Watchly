@@ -1,8 +1,8 @@
 import { useViewer } from "@shared/lib/use-viewer";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { CommentSortMode } from "../schemas/comment";
+import { CommentPage, CommentSortMode } from "../schemas/comment";
 import commentKeys from "./comment.keys";
-import commentService, { CommentPage } from "./comment.service";
+import commentService from "./comment.service";
 
 const useComments = (titleId: string, sort: CommentSortMode = "newest", limit = 10, enabled = true) => {
   const viewer = useViewer();

@@ -159,6 +159,14 @@ back as `ApiError` and `Accept-Language` is set whichever is used:
 - `.jwt(token, ...)` sends the token it is given;
 - `.unauthenticated(...)` sends none.
 
+Services validate what comes back: `parseResponse(schema, await client.get(...))`, with the
+zod schema in `<slice>/schemas` and the shared pieces (dates, pages, translations) in
+`shared/api/response-schemas`. The entity type is `z.infer` of that schema, and dates
+arrive as `Date`. A body of another shape is logged with the paths that differ and thrown
+as `InvalidResponseError`, so a field the api starts omitting or nulling fails the whole
+read: change the schema in the same change as the api's DTO. Fields a schema does not name
+are dropped. `/auth/refresh` stays outside this, since `identityFrom` decides what is usable.
+
 Only the default refreshes or retries. A request whose `Authorization` was set by the
 caller is never retried with the viewer's token, so an anonymous or foreign-token call
 cannot come back as the viewer. `createBaseAxiosClient` registers the response

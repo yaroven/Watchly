@@ -14,7 +14,7 @@ interface EpisodeItemProps {
   transcodingStatus: TranscodingStatus;
   isActive: boolean;
   onClick: () => void;
-  thumbnailUrl?: string;
+  thumbnailUrl?: string | null;
   score?: number;
 }
 
