@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ApiError, describeApiError, SessionUnusableError } from "./api-error";
+import { ApiError, describeApiError, SessionUnusableError } from "../api-error";
 
 const t = (key: string) => `t:${key}`;
 

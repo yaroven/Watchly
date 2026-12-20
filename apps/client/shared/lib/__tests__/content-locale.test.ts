@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { languageName, translationCoverage } from "./content-locale";
+import { languageName, translationCoverage } from "../content-locale";
 
 const FIELDS = ["name", "description"] as const;
 

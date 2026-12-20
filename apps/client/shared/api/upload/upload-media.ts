@@ -1,4 +1,4 @@
-import { putFileToS3, putPartToS3 } from "./s3-upload";
+import { putFileToS3, putPartToS3 } from "@shared/api/upload/s3-upload";
 
 type UploadProgressHandler = (progress: number) => void;
 type UploadToUrl = (url: string, file: File, onProgress: UploadProgressHandler) => Promise<void>;

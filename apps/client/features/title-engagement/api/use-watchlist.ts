@@ -1,13 +1,19 @@
 import type { CardTitle } from "@/features/title/schemas/title";
-import { type LocalizedQueryOptions, useLocalizedQuery } from "@shared/api/localized-query";
+import { type LocalizedQueryOptions, type LocalizedRead, useLocalizedQuery } from "@shared/api/localized-query";
 import { useViewer } from "@shared/lib/use-viewer";
-import { titleEngagementReads } from "./title-engagement.reads";
+import titleEngagementKeys from "./title-engagement.keys";
+import titleEngagementService from "./title-engagement.service";
 
 type WatchlistPage = { items: CardTitle[]; totalCount: number };
 
+export const watchlistRead = (params: { page?: number; limit?: number } = {}): LocalizedRead<WatchlistPage> => ({
+  key: ({ locale, viewerKey }) => titleEngagementKeys.watchlist(params, viewerKey, locale),
+  fetch: (locale) => titleEngagementService.getWatchlist(params, locale),
+});
+
 const useWatchlist = (params: { page?: number; limit?: number } = {}, options?: LocalizedQueryOptions<WatchlistPage>) => {
   const viewer = useViewer();
-  return useLocalizedQuery(titleEngagementReads.watchlist(params), {
+  return useLocalizedQuery(watchlistRead(params), {
     ...options,
     enabled: viewer.status === "signed-in" && (options?.enabled ?? true),
   });

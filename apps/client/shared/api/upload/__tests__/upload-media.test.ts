@@ -1,5 +1,5 @@
+import { uploadImageFile } from "@shared/api/upload/upload-media";
 import { describe, expect, it, vi } from "vitest";
-import { uploadImageFile } from "./upload-media";
 
 const fileList = (file: File) => ({ 0: file, length: 1, item: () => file }) as unknown as FileList;
 

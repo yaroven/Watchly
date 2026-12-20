@@ -59,9 +59,10 @@ response entirely.
 
 Public read routes use `@OptionalAuth()`: they answer anonymously when there is no
 viewer, and still answer anonymously (not 401) when a credential is present but
-rejected. Keeping the access token fresh is therefore the client's job — the request
-interceptor in `shared/api/axios.ts` refreshes before sending an expired token. See
-ADR-0006.
+rejected. Keeping the access token fresh is therefore the client's job. The client
+(`apps/client/shared/api/client/attachAuth.ts`) currently refreshes only after a 401, so an
+expired token on these routes reads as anonymous until one arrives; see the auth section
+of `apps/client/CLAUDE.md`. See ADR-0006.
 
 ## Deploy
 

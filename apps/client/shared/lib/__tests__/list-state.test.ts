@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampPage, lastPage, parseEnumValue } from "./list-state";
+import { clampPage, lastPage, parseEnumValue } from "../list-state";
 
 describe("clampPage", () => {
   it("moves back to the last page when a delete empties the page you were on", () => {

@@ -1,5 +1,5 @@
+import { combinedProgress, createWithMedia, type MediaAsset, updateWithMedia } from "@shared/api/upload/media-backed-write";
 import { describe, expect, it } from "vitest";
-import { combinedProgress, createWithMedia, type MediaAsset, updateWithMedia } from "./media-backed-write";
 
 interface Entity {
   id: string;

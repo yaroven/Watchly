@@ -1,25 +1,28 @@
-import { episodeReads } from "@/features/episodes/api/episode.reads";
 import { episodeTranslations } from "@/features/episodes/api/episode.translations";
-import { genreReads } from "@/features/genre/api/genre.reads";
+import { episodeRead } from "@/features/episodes/api/use-episode";
+import { episodeListRead } from "@/features/episodes/api/use-episodes";
 import { genreTranslations } from "@/features/genre/api/genre.translations";
-import { seasonReads } from "@/features/season/api/season.reads";
+import { genreListRead } from "@/features/genre/api/use-all-genres";
 import { seasonTranslations } from "@/features/season/api/season.translations";
-import { titleEngagementReads } from "@/features/title-engagement/api/title-engagement.reads";
+import { seasonRead } from "@/features/season/api/use-season";
+import { seasonListRead } from "@/features/season/api/use-seasons";
+import { watchlistRead } from "@/features/title-engagement/api/use-watchlist";
 import type { TranslatableContent } from "@shared/api/content-translations";
 import type { LocalizedRead } from "@shared/api/localized-query";
 import type { ViewerKey } from "@shared/lib/use-viewer";
 import { partialMatchKey } from "@tanstack/react-query";
 import { describe, expect, it } from "vitest";
-import { titleReads } from "./title.reads";
 import { titleTranslations } from "./title.translations";
+import { titleRead } from "./use-title";
+import { titleListRead } from "./use-titles";
 
 const VIEWER = "user-a" as string as ViewerKey;
 
 const cases: [string, TranslatableContent<string>, string, LocalizedRead<unknown>[]][] = [
-  ["title", titleTranslations, "t-1", [titleReads.detail("t-1"), titleReads.list(), titleEngagementReads.watchlist()]],
-  ["season", seasonTranslations, "s-1", [seasonReads.detail("s-1"), seasonReads.list("t-1")]],
-  ["episode", episodeTranslations, "e-1", [episodeReads.detail("e-1"), episodeReads.list("s-1")]],
-  ["genre", genreTranslations, "g-1", [genreReads.list(), titleReads.detail("t-1"), titleEngagementReads.watchlist()]],
+  ["title", titleTranslations, "t-1", [titleRead("t-1"), titleListRead(), watchlistRead()]],
+  ["season", seasonTranslations, "s-1", [seasonRead("s-1"), seasonListRead("t-1")]],
+  ["episode", episodeTranslations, "e-1", [episodeRead("e-1"), episodeListRead("s-1")]],
+  ["genre", genreTranslations, "g-1", [genreListRead(), titleRead("t-1"), watchlistRead()]],
 ];
 
 describe.each(cases)("a %s translation write", (_kind, content, id, reads) => {

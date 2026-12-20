@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { decodeAccessToken, isAccessTokenExpired } from "./decode-jwt";
+import { decodeAccessToken, isAccessTokenExpired } from "../decode-jwt";
 
 function tokenWith(payload: Record<string, unknown>): string {
   const body = Buffer.from(JSON.stringify(payload)).toString("base64url");

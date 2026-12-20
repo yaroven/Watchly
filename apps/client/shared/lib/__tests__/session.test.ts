@@ -1,6 +1,6 @@
 import Role from "@/types/role";
 import { describe, expect, it } from "vitest";
-import { identityFrom } from "./session";
+import { identityFrom } from "../session";
 
 const token = (claims: object) => `h.${btoa(JSON.stringify(claims))}.s`;
 

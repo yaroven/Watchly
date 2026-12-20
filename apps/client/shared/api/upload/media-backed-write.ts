@@ -1,4 +1,4 @@
-import { uploadImageFile, uploadMultipartFile } from "./upload-media";
+import { uploadImageFile, uploadMultipartFile } from "@shared/api/upload/upload-media";
 
 type Percent = number;
 

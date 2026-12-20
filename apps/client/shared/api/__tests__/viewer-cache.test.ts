@@ -1,7 +1,7 @@
 import type { Query } from "@tanstack/react-query";
 import { describe, expect, it } from "vitest";
-import type { ViewerKey } from "../lib/use-viewer";
-import { forViewer } from "./viewer-cache";
+import type { ViewerKey } from "../../lib/use-viewer";
+import { forViewer } from "../viewer-cache";
 
 const key = (viewerKey: string) => viewerKey as string as ViewerKey;
 

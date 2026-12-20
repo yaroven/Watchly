@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { localizedLoginUrl, loginPath, safeReturnPath, stripLocale } from "./login-redirect";
+import { localizedLoginUrl, loginPath, safeReturnPath, stripLocale } from "../login-redirect";
 
 describe("login redirects", () => {
   it("keeps the page language when a session ends", () => {

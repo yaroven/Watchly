@@ -1,7 +1,13 @@
-import { type LocalizedQueryOptions, useLocalizedQuery } from "@shared/api/localized-query";
+import { type LocalizedQueryOptions, type LocalizedRead, useLocalizedQuery } from "@shared/api/localized-query";
 import type { Title } from "../schemas/title";
-import { titleReads } from "./title.reads";
+import titleKeys from "./title.keys";
+import titleService from "./title.service";
 
-const useTitle = (id: string, options?: LocalizedQueryOptions<Title>) => useLocalizedQuery(titleReads.detail(id), options);
+export const titleRead = (id: string): LocalizedRead<Title> => ({
+  key: ({ locale, viewerKey }) => titleKeys.detailFor(id, viewerKey, locale),
+  fetch: (locale) => titleService.getById(id, locale),
+});
+
+const useTitle = (id: string, options?: LocalizedQueryOptions<Title>) => useLocalizedQuery(titleRead(id), options);
 
 export default useTitle;

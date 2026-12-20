@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isErrorUnhandled } from "./write-errors";
+import { isErrorUnhandled } from "../write-errors";
 
 const mutation = (meta: { errorShownInline?: boolean; callerHandlesError?: boolean } | undefined, onError?: () => void) =>
   ({ meta, options: { onError } }) as Parameters<typeof isErrorUnhandled>[0];

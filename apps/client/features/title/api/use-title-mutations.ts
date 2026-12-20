@@ -1,6 +1,6 @@
 import createMutationHook from "@/shared/api/createMutationHook";
-import { createWithMedia, imageAsset, multipartAsset, updateWithMedia } from "@/shared/api/media-backed-write";
-import { useUploadProgress, withUploadProgress } from "@/shared/api/use-upload-progress";
+import { createWithMedia, imageAsset, multipartAsset, updateWithMedia } from "@shared/api/upload/media-backed-write";
+import { useUploadProgress, withUploadProgress } from "@shared/api/upload/use-upload-progress";
 import { BASE_CONTENT_LOCALE } from "@shared/lib/content-locale";
 import { UseMutationOptions } from "@tanstack/react-query";
 import {

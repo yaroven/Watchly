@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextVote, viewerControl } from "./viewer-control";
+import { nextVote, viewerControl } from "../viewer-control";
 
 describe("viewerControl", () => {
   it.each([

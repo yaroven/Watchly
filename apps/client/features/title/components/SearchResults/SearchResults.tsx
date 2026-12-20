@@ -1,7 +1,7 @@
 "use client";
 
 import { useAllGenres } from "@/features/genre";
-import { titleReads } from "@/features/title/api/title.reads";
+import { titleListRead } from "@/features/title/api/use-titles";
 import { ExternalRatingSource, Title, TitleType } from "@/features/title/schemas/title";
 import { useRouter } from "@/i18n/navigation";
 import { getOptimizedImageSrc } from "@/shared/lib/get-optimized-image-src";
@@ -112,7 +112,7 @@ export default function SearchResults() {
   const scope = { locale: useContentLocale(), viewerKey: useViewer().viewerKey };
   const results = usePagedRead((page) =>
     localizedQuery(
-      titleReads.list({
+      titleListRead({
         searchString: query,
         page,
         limit: PAGE_SIZE,

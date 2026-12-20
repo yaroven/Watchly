@@ -1,7 +1,13 @@
-import { type LocalizedQueryOptions, useLocalizedQuery } from "@shared/api/localized-query";
+import { type LocalizedQueryOptions, type LocalizedRead, useLocalizedQuery } from "@shared/api/localized-query";
 import type { Episode } from "../schemas/episode";
-import { episodeReads } from "./episode.reads";
+import { episodeKeys } from "./episode.keys";
+import EpisodeService from "./episode.service";
 
-const useEpisode = (id: string, options?: LocalizedQueryOptions<Episode>) => useLocalizedQuery(episodeReads.detail(id), options);
+export const episodeRead = (id: string): LocalizedRead<Episode> => ({
+  key: ({ locale }) => episodeKeys.detailFor(id, locale),
+  fetch: (locale) => EpisodeService.getById(id, locale),
+});
+
+const useEpisode = (id: string, options?: LocalizedQueryOptions<Episode>) => useLocalizedQuery(episodeRead(id), options);
 
 export default useEpisode;

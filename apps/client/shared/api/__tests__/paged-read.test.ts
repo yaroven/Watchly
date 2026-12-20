@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasMorePages, mergePages } from "./paged-read";
+import { hasMorePages, mergePages } from "../paged-read";
 
 const item = (id: string) => ({ id });
 

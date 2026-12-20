@@ -31,8 +31,8 @@ say so when you do.
   `components/`, `schemas/` (zod), `index.ts` as the public surface. Slices: `admin`
   `artist` `auth` `comment` `episodes` `feature-flags` `genre` `player` `season` `title`
   `title-engagement` `transcoding` `user`.
-- `shared/` — `api/` (axios instance and the auth plumbing), `lib/`, `mui/` (theme
-  tokens), `ui/`, `assets/`.
+- `shared/` — `api/` (`client/`: the axios client, its interceptors and `createOperation`;
+  `upload/`: files sent straight to storage; query and error helpers beside them), `lib/`, `mui/` (theme tokens), `ui/`, `assets/`.
 
 Layer rules are ESLint-enforced: `shared/**` may not import `features/*` or `app/*`, and
 `features/**` may not import `app/*`. Nothing enforces the feature-to-feature direction.
@@ -96,10 +96,12 @@ This is where the bugs have been. The rules exist because each was broken:
   whether or not it already holds data (that is what `isRefetchError` is derived from).
   Don't reach for `failureCount` — it is also non-zero mid-retry on a fetch that will
   succeed, which disables controls for no reason.
-- A failed mutation is invisible by default — every control renders from server values,
-  so a rejected click looks identical to no click. Pass `onError` and show something —
-  the QueryClient's mutation cache logs every failure but shows the viewer nothing. An
-  app-level surface reading from that cache is still missing.
+- A failed mutation is invisible in the control itself — every control renders from server
+  values, so a rejected click looks identical to no click. The QueryClient's mutation cache
+  logs every failure and shows the unhandled ones in `WriteErrorToast`
+  (`shared/api/write-errors`). A mutation counts as handled when it passes `onError` or
+  `meta: INLINE_ERROR`, and then the toast stays silent: do either only where the screen
+  shows the error itself.
 
 ### Anything that depends on the language asked for
 
@@ -108,7 +110,8 @@ characters) comes back in the language of `Accept-Language`, with English as the
 the fallback. Every localized entity carries `content: { locale, fallback }`.
 
 - **The content locale belongs in the cache key**, beside the viewer key. A localized read
-  is a `LocalizedRead` (`<slice>/api/<slice>.reads.ts`): one `key({ locale, viewerKey })`
+  is a `LocalizedRead`, exported beside the hook that runs it (`titleRead` in
+  `title/api/use-title.ts`): one `key({ locale, viewerKey })`
   and one `fetch(locale)`, run by `useLocalizedQuery` (`shared/api/localized-query`),
   which resolves the locale once and hands the same value to both. Don't build a full key
   or call a localized service from a hook by hand — that is how a key and a request end
@@ -131,20 +134,36 @@ the fallback. Every localized entity carries `content: { locale, fallback }`.
 - **A cast save replaces every credit**, so the cast manager resends each credit's
   `characterTranslations` on every save; dropping them wipes the translations.
 
-### Auth plumbing (`shared/api/axios.ts`)
+### Auth plumbing (`shared/api/client/`)
 
-The request interceptor refreshes an expired access token **before** sending it, because
-`@OptionalAuth()` routes answer a dead token with 200-anonymous and no 401 would ever
-arrive to trigger a retry. Two invariants there, both of which were violated once:
+The access token is attached as it is and refreshed only after a **401**: there is no
+pre-emptive refresh for now. That leaves a known bug open. `@OptionalAuth()` routes
+answer a dead token with 200-anonymous, not 401, so once the token expires (1h) a
+viewer who keeps the tab open gets anonymous engagement ("not liked", "not on your
+watchlist") cached under their own viewer key, until some request answers 401 and the
+retry refreshes the session. Fixing it means refreshing an expired token before sending
+it, with expiry measured against the server's `Date` header and a bounded backoff after
+a failed refresh.
 
-- Only a **401 from `/auth/refresh`** clears the session. A timeout, a 5xx or a 429 must
-  not — clearing on any failure signs a viewer out over a dropped packet.
-- A failed refresh pauses the pre-emptive path for a bounded window, and the window
-  pauses the reactive retry too. While it is open the viewer reads as signed-out on
-  public routes — bounded, not removed, so keep the windows short.
-- Expiry is measured against the server's `Date` header, not this device's clock. A
-  machine an hour fast would otherwise read every token as expired and refresh on every
-  request forever.
+Only a **401 from `/auth/refresh`** (or a refresh response with no usable identity)
+clears the session. A timeout, a 5xx or a 429 must not — clearing on any failure signs a
+viewer out over a dropped packet. Concurrent refreshes share one request
+(`refreshOnce`), the boot exchange in `Providers` included.
+
+Services call the api through `createOperation` from `shared/api/client`. Every
+operation has three modes, and each goes through the same interceptors, so errors come
+back as `ApiError` and `Accept-Language` is set whichever is used:
+
+- the default sends the viewer's token from `authStore`, refreshed pre-emptively and
+  retried once on a 401;
+- `.jwt(token, ...)` sends the token it is given;
+- `.unauthenticated(...)` sends none.
+
+Only the default refreshes or retries. A request whose `Authorization` was set by the
+caller is never retried with the viewer's token, so an anonymous or foreign-token call
+cannot come back as the viewer. `createBaseAxiosClient` registers the response
+interceptors in a fixed order (auth, then error mapping): the retry has to see
+the raw `AxiosError` with its status, so error mapping goes last.
 
 ## Placeholder data
 

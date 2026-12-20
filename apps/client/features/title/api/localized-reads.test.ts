@@ -1,22 +1,26 @@
 import { episodeKeys } from "@/features/episodes/api/episode.keys";
-import { episodeReads } from "@/features/episodes/api/episode.reads";
 import EpisodeService from "@/features/episodes/api/episode.service";
+import { episodeRead } from "@/features/episodes/api/use-episode";
+import { episodeListRead } from "@/features/episodes/api/use-episodes";
 import genreKeys from "@/features/genre/api/genre.keys";
-import { genreReads } from "@/features/genre/api/genre.reads";
 import genreService from "@/features/genre/api/genre.service";
+import { genreListRead } from "@/features/genre/api/use-all-genres";
 import seasonKeys from "@/features/season/api/season.keys";
-import { seasonReads } from "@/features/season/api/season.reads";
 import SeasonService from "@/features/season/api/season.service";
-import { titleEngagementReads } from "@/features/title-engagement/api/title-engagement.reads";
+import { seasonRead } from "@/features/season/api/use-season";
+import { seasonListRead } from "@/features/season/api/use-seasons";
 import titleEngagementService from "@/features/title-engagement/api/title-engagement.service";
+import { watchlistRead } from "@/features/title-engagement/api/use-watchlist";
 import { localizedQuery, type LocalizedRead } from "@shared/api/localized-query";
 import type { ContentLocale } from "@shared/lib/content-locale";
 import type { ViewerKey } from "@shared/lib/use-viewer";
 import { partialMatchKey, type QueryKey } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, type MockInstance, vi } from "vitest";
 import { catalogueCopies } from "./catalogue-copies";
-import { titleReads } from "./title.reads";
 import titleService from "./title.service";
+import { titleRead } from "./use-title";
+import { titleCastRead } from "./use-title-cast";
+import { titleListRead } from "./use-titles";
 
 const VIEWER = "user-a" as string as ViewerKey;
 const LOCALES: ContentLocale[] = ["en", "uk"];
@@ -25,20 +29,15 @@ type ServiceSpy = MockInstance<(...args: never[]) => Promise<unknown>>;
 type Case = [name: string, read: LocalizedRead<unknown>, spy: () => ServiceSpy, writePrefixes: QueryKey[]];
 
 const cases: Case[] = [
-  ["title detail", titleReads.detail("t-1"), () => vi.spyOn(titleService, "getById"), catalogueCopies.title("t-1")],
-  ["title list", titleReads.list({ limit: 5 }), () => vi.spyOn(titleService, "getAll"), catalogueCopies.anyTitle()],
-  ["title cast", titleReads.cast("t-1"), () => vi.spyOn(titleService, "getCast"), catalogueCopies.titleCast("t-1")],
-  ["season detail", seasonReads.detail("s-1"), () => vi.spyOn(SeasonService, "getById"), [seasonKeys.detailPrefix("s-1")]],
-  ["season list", seasonReads.list("t-1"), () => vi.spyOn(SeasonService, "getAll"), [seasonKeys.all()]],
-  ["episode detail", episodeReads.detail("e-1"), () => vi.spyOn(EpisodeService, "getById"), [episodeKeys.detailPrefix("e-1")]],
-  ["episode list", episodeReads.list("s-1"), () => vi.spyOn(EpisodeService, "getAll"), [episodeKeys.all()]],
-  ["genre list", genreReads.list({ limit: 100 }), () => vi.spyOn(genreService, "getAll"), catalogueCopies.anyGenre()],
-  [
-    "watchlist",
-    titleEngagementReads.watchlist({ page: 1 }),
-    () => vi.spyOn(titleEngagementService, "getWatchlist"),
-    catalogueCopies.titleEngagement("t-1"),
-  ],
+  ["title detail", titleRead("t-1"), () => vi.spyOn(titleService, "getById"), catalogueCopies.title("t-1")],
+  ["title list", titleListRead({ limit: 5 }), () => vi.spyOn(titleService, "getAll"), catalogueCopies.anyTitle()],
+  ["title cast", titleCastRead("t-1"), () => vi.spyOn(titleService, "getCast"), catalogueCopies.titleCast("t-1")],
+  ["season detail", seasonRead("s-1"), () => vi.spyOn(SeasonService, "getById"), [seasonKeys.detailPrefix("s-1")]],
+  ["season list", seasonListRead("t-1"), () => vi.spyOn(SeasonService, "getAll"), [seasonKeys.all()]],
+  ["episode detail", episodeRead("e-1"), () => vi.spyOn(EpisodeService, "getById"), [episodeKeys.detailPrefix("e-1")]],
+  ["episode list", episodeListRead("s-1"), () => vi.spyOn(EpisodeService, "getAll"), [episodeKeys.all()]],
+  ["genre list", genreListRead({ limit: 100 }), () => vi.spyOn(genreService, "getAll"), catalogueCopies.anyGenre()],
+  ["watchlist", watchlistRead({ page: 1 }), () => vi.spyOn(titleEngagementService, "getWatchlist"), catalogueCopies.titleEngagement("t-1")],
 ];
 
 afterEach(() => vi.restoreAllMocks());
@@ -70,9 +69,9 @@ describe.each(cases)("the %s read", (_name, read, spy, writePrefixes) => {
 
 describe("viewer-dependent reads", () => {
   it.each([
-    ["title detail", titleReads.detail("t-1")],
-    ["title list", titleReads.list()],
-    ["watchlist", titleEngagementReads.watchlist()],
+    ["title detail", titleRead("t-1")],
+    ["title list", titleListRead()],
+    ["watchlist", watchlistRead()],
   ])("should keep each viewer's %s apart", (_name, read) => {
     const a = read.key({ locale: "en", viewerKey: VIEWER });
     const b = read.key({ locale: "en", viewerKey: "user-b" as string as ViewerKey });
@@ -82,6 +81,6 @@ describe("viewer-dependent reads", () => {
 
 describe("the genre list", () => {
   it("should not be confused with a translation read", () => {
-    expect(partialMatchKey(genreReads.list().key({ locale: "uk", viewerKey: VIEWER }), genreKeys.translations("g-1"))).toBe(false);
+    expect(partialMatchKey(genreListRead().key({ locale: "uk", viewerKey: VIEWER }), genreKeys.translations("g-1"))).toBe(false);
   });
 });
