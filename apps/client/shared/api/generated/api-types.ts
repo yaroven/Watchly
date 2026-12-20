@@ -174,7 +174,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Get a presigned playback URL for a movie */
+    /** Get the playback URL for a movie */
     get: operations["TitlesController_getPlaybackUrl"];
     put?: never;
     post?: never;
@@ -325,7 +325,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Get a presigned playback URL for an episode */
+    /** Get the playback URL for an episode */
     get: operations["EpisodesController_getStreamUrl"];
     put?: never;
     post?: never;

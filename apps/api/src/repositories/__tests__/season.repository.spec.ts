@@ -9,7 +9,6 @@ import { SeasonRepository } from "../season.repository";
 describe("SeasonRepository", () => {
   let service: SeasonRepository;
   let prismaMock: jest.Mocked<PrismaService>;
-  let s3ServiceMock: jest.Mocked<S3Service>;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -31,7 +30,6 @@ describe("SeasonRepository", () => {
         {
           provide: S3Service,
           useValue: {
-            getReadPresignedUrl: jest.fn(),
             getUploadPresignedUrl: jest.fn(),
             deleteObject: jest.fn(),
             objectExists: jest.fn(),
@@ -44,7 +42,6 @@ describe("SeasonRepository", () => {
 
     service = module.get<SeasonRepository>(SeasonRepository);
     prismaMock = module.get(PrismaService) as jest.Mocked<PrismaService>;
-    s3ServiceMock = module.get(S3Service) as jest.Mocked<S3Service>;
   });
 
   afterEach(() => {
@@ -222,7 +219,6 @@ describe("SeasonRepository", () => {
 
         const result = await service.update("season-1", updateData);
 
-        expect(s3ServiceMock.getReadPresignedUrl).not.toHaveBeenCalled();
         expect(prismaMock.season.update).toHaveBeenCalledWith({
           where: { id: "season-1" },
           data: updateData,

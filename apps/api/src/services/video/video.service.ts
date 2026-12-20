@@ -68,7 +68,7 @@ export class VideoService {
       throw new NotFoundException("This title has no playable media yet");
     }
 
-    return { url: await this.s3Service.getReadPresignedUrl(key, BucketType.PROCESSED) };
+    return { url: this.s3Service.getPublicUrl(key, BucketType.PROCESSED) };
   }
 
   @Logged()

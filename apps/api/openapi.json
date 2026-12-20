@@ -443,7 +443,7 @@
           },
           "404": { "description": "This title has no playable media yet" }
         },
-        "summary": "Get a presigned playback URL for a movie",
+        "summary": "Get the playback URL for a movie",
         "tags": ["titles"]
       }
     },
@@ -942,7 +942,7 @@
           },
           "404": { "description": "Episode not found" }
         },
-        "summary": "Get a presigned playback URL for an episode",
+        "summary": "Get the playback URL for an episode",
         "tags": ["episodes"]
       }
     },

@@ -180,22 +180,6 @@ describe("S3Service", () => {
     });
   });
 
-  describe("getReadPresignedUrl", () => {
-    it("should return presigned URL with public endpoint mapping", async () => {
-      const signedUrl = "http://localhost:9000/bucket/key?signature=abc";
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (getSignedUrl as jest.Mock).mockResolvedValueOnce(signedUrl);
-
-      const result = await service.getReadPresignedUrl("my-key", BucketType.PROCESSED);
-
-      expect(getSignedUrl).toHaveBeenCalledWith(expect.anything(), expect.any(GetObjectCommand), {
-        expiresIn: 3600,
-      });
-      const mapped = new URL(result);
-      expect(mapped.hostname).toBe("cdn.example.com");
-    });
-  });
-
   describe("objectExists", () => {
     it("should report an object that is there", async () => {
       mockSend.mockResolvedValueOnce({});

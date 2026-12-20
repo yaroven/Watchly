@@ -210,13 +210,6 @@ export class S3Service implements OnModuleInit {
     );
   }
 
-  @Logged()
-  async getReadPresignedUrl(key: string, type: BucketType, expiresIn: number = 3600) {
-    const command = new GetObjectCommand({ Bucket: this.getBucketName(type), Key: key });
-    const signedUrl = await getSignedUrl(this.s3Client, command, { expiresIn });
-    return this.mapSignedUrlToPublicEndpoint(signedUrl);
-  }
-
   getPublicUrl(key: string, type: BucketType): string {
     if (type === BucketType.PROCESSED && this.s3Config.processedPublicUrl) {
       return `${this.s3Config.processedPublicUrl.replace(/\/$/, "")}/${key}`;

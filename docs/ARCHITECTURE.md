@@ -44,8 +44,9 @@ Every raw object carries a kind prefix. `RawKey` (`src/services/s3/raw-key.ts`) 
 | `season-poster/<seasonId>/<uploadId>` | `image-transcode` | a 600×900 webp, plus `Season.posterKey`                                               |
 | `artist-photo/<artistId>/<uploadId>`  | `image-transcode` | a 400×600 webp, plus `Artist.photoKey`                                                |
 
-Playback is Video.js (on hls.js) against a presigned URL. Avatars are served unsigned, since a public
-avatar gains nothing from an expiring link and loses browser caching.
+Playback is Video.js (on hls.js) against a public URL. An HLS manifest names its playlists and
+segments by relative path, so a signature on the manifest would not reach them. Images are served the
+same way, which also keeps them cacheable.
 
 Ingest is confirmed by the client rather than by a bucket event, and the worker is a
 separate process, so a long transcode cannot occupy an API request thread. See ADR-0004 and
