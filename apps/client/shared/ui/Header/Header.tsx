@@ -4,8 +4,8 @@ import { APP } from "@/shared/lib/routes";
 import { Box, Tab } from "@mui/material";
 import Tabs from "@mui/material/Tabs";
 import { Link, usePathname, useRouter } from "@shared/i18n/navigation";
-import Avatar from "@shared/ui/Avatar";
 import MenuButton from "@shared/ui/Sidebar/components/MenuButton";
+import UserMenu from "@shared/ui/UserMenu";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -70,7 +70,7 @@ export default function Header() {
             if (e.key === "Enter") submitSearch();
           }}
         />
-        <Avatar src="https://www.svgrepo.com/show/384670/account-avatar-profile-user.svg" alt={t("profileAlt")} />
+        <UserMenu />
       </Box>
     </Box>
   );

@@ -1,13 +1,11 @@
 import { episodeKeys } from "@/features/episodes/api/episode.keys";
 import EpisodeService from "@/features/episodes/api/episode.service";
-import { episodeRead } from "@/features/episodes/api/use-episode";
 import { episodeListRead } from "@/features/episodes/api/use-episodes";
 import genreKeys from "@/features/genre/api/genre.keys";
 import genreService from "@/features/genre/api/genre.service";
 import { genreListRead } from "@/features/genre/api/use-all-genres";
 import seasonKeys from "@/features/season/api/season.keys";
 import SeasonService from "@/features/season/api/season.service";
-import { seasonRead } from "@/features/season/api/use-season";
 import { seasonListRead } from "@/features/season/api/use-seasons";
 import { watchlistRead } from "@/features/watchlist/api/use-watchlist";
 import WatchlistService from "@/features/watchlist/api/watchlist.service";
@@ -32,9 +30,7 @@ const cases: Case[] = [
   ["title detail", titleRead("t-1"), () => vi.spyOn(titleService, "getById"), catalogueCopies.title("t-1")],
   ["title list", titleListRead({ limit: 5 }), () => vi.spyOn(titleService, "getAll"), catalogueCopies.anyTitle()],
   ["title cast", titleCastRead("t-1"), () => vi.spyOn(titleService, "getCast"), catalogueCopies.titleCast("t-1")],
-  ["season detail", seasonRead("s-1"), () => vi.spyOn(SeasonService, "getById"), [seasonKeys.detailPrefix("s-1")]],
   ["season list", seasonListRead("t-1"), () => vi.spyOn(SeasonService, "getAll"), [seasonKeys.all()]],
-  ["episode detail", episodeRead("e-1"), () => vi.spyOn(EpisodeService, "getById"), [episodeKeys.detailPrefix("e-1")]],
   ["episode list", episodeListRead("s-1"), () => vi.spyOn(EpisodeService, "getAll"), [episodeKeys.all()]],
   ["genre list", genreListRead({ limit: 100 }), () => vi.spyOn(genreService, "getAll"), catalogueCopies.anyGenre()],
   ["watchlist", watchlistRead({ page: 1 }), () => vi.spyOn(WatchlistService, "getAll"), catalogueCopies.titleEngagement("t-1")],

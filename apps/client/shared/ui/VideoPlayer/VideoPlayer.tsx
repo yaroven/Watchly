@@ -24,7 +24,7 @@ interface VideoPlayerProps {
   src: string;
   startAt?: number;
   autoPlay?: boolean;
-  onTimeChange?: (seconds: number) => void;
+  onTimeChange?: (seconds: number, duration: number) => void;
   onEnded?: () => void;
 }
 
@@ -49,7 +49,7 @@ export default function VideoPlayer({ src, startAt = 0, autoPlay = false, onTime
     if (startAt > 0) video.currentTime = Math.min(startAt, video.duration || startAt);
   };
 
-  const reportTime = ({ currentTarget: video }: VideoEvent) => onTimeChange?.(video.currentTime);
+  const reportTime = ({ currentTarget: video }: VideoEvent) => onTimeChange?.(video.currentTime, video.duration);
 
   return (
     <I18nProvider locale={locale}>
@@ -65,7 +65,10 @@ export default function VideoPlayer({ src, startAt = 0, autoPlay = false, onTime
             onSeeked={reportTime}
             onVolumeChange={({ currentTarget }) => savePreferences(currentTarget)}
             onRateChange={({ currentTarget }) => savePreferences(currentTarget)}
-            onEnded={onEnded}
+            onEnded={(event) => {
+              reportTime(event);
+              onEnded?.();
+            }}
           />
         </NeutralVideoSkin>
       </Player>

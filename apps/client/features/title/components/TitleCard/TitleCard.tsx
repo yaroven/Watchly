@@ -6,6 +6,7 @@ import { getOptimizedImageSrc } from "@/shared/lib/get-optimized-image-src";
 import { BookmarkBorder as BookmarkBorderIcon, Bookmark as BookmarkIcon, Star as StarIcon } from "@mui/icons-material";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
+import LinearProgress from "@mui/material/LinearProgress";
 import Typography from "@mui/material/Typography";
 import { useRouter } from "@shared/i18n/navigation";
 import { useLoginPath } from "@shared/lib/use-login-path";
@@ -16,11 +17,18 @@ import TruncatedText from "@shared/ui/TruncatedText";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 
+export interface CardPlayback {
+  href: string;
+  note: string;
+  progress: number;
+}
+
 type TitleProps = Pick<CardTitle, "id" | "name" | "posterUrl" | "type" | "genres" | "externalRatings" | "engagement"> & {
+  playback?: CardPlayback;
   onClick: () => void;
 };
 
-export default function TitleCard({ id, name, posterUrl, type, genres, externalRatings, engagement, onClick }: TitleProps) {
+export default function TitleCard({ id, name, posterUrl, type, genres, externalRatings, engagement, playback, onClick }: TitleProps) {
   const t = useTranslations("title");
   const posterSrc = getOptimizedImageSrc(posterUrl);
   const subtitle = genres.length ? genres.map((genre) => genre.name).join(", ") : t(`type.${type}`);
@@ -226,9 +234,18 @@ export default function TitleCard({ id, name, posterUrl, type, genres, externalR
               color: tokens.text.field,
             }}
           >
-            {subtitle}
+            {playback?.note ?? subtitle}
           </TruncatedText>
         </Box>
+
+        {playback && (
+          <LinearProgress
+            variant="determinate"
+            value={playback.progress}
+            aria-label={t("card.watched")}
+            sx={{ position: "absolute", left: 0, right: 0, bottom: 0, zIndex: 3, height: 4, pointerEvents: "none" }}
+          />
+        )}
       </Box>
     </Card>
   );

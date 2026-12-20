@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "@shared/i18n/navigation";
 import { ADMIN } from "@shared/lib/routes";
 import { inputVariants, tokens } from "@shared/mui/theme";
 import MenuButton from "@shared/ui/Sidebar/components/MenuButton";
+import UserMenu from "@shared/ui/UserMenu";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
@@ -103,6 +104,7 @@ export default function AdminHeader() {
               }}
             />
           </Box>
+          <UserMenu />
         </Box>
       </Box>
     </Box>

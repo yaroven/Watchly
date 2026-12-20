@@ -28,6 +28,7 @@ export default function SeriesStream({ title, season, episodes, initialEpisodeUr
   const router = useRouter();
   const {
     episode: activeEpisode,
+    next,
     streamUrl,
     startAt,
     autoPlay,
@@ -40,6 +41,12 @@ export default function SeriesStream({ title, season, episodes, initialEpisodeUr
     initialEpisodeUrl,
   });
   const activeEpisodeId = activeEpisode?.id ?? "";
+  const watched = (episode: Episode) => ({ id: episode.id, season: season.number, number: episode.number });
+  const subject = {
+    titleId: title.id,
+    episode: activeEpisode && watched(activeEpisode),
+    next: next && watched(next),
+  };
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: "40px", pb: "64px" }}>
@@ -53,7 +60,14 @@ export default function SeriesStream({ title, season, episodes, initialEpisodeUr
           {isStreamLoading ? (
             <VideoPlayerSkeleton />
           ) : streamUrl ? (
-            <StreamPlayer key={activeEpisodeId} src={streamUrl} startAt={startAt} autoPlay={autoPlay} onEnded={playNext} />
+            <StreamPlayer
+              key={activeEpisodeId}
+              src={streamUrl}
+              subject={subject}
+              startAt={startAt}
+              autoPlay={autoPlay}
+              onEnded={playNext}
+            />
           ) : (
             <Typography sx={{ color: "text.secondary", p: "24px" }}>{t("streamUnavailable")}</Typography>
           )}

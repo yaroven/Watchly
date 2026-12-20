@@ -30,7 +30,7 @@ say so when you do.
 - `features/<domain>/` — the real code: `api/` (service + query keys + hooks),
   `components/`, `schemas/` (zod), `index.ts` as the public surface. Slices: `admin`
   `artist` `auth` `comment` `episodes` `feature-flags` `genre` `player` `season` `title`
-  `title-engagement` `transcoding` `user` `watchlist`.
+  `title-engagement` `transcoding` `user` `watch-progress` `watchlist`.
 - `shared/` — `api/` (`client/`: the axios client, its interceptors and `createOperation`;
   `upload/`: files sent straight to storage; query and error helpers beside them), `lib/`, `mui/` (theme tokens), `ui/`, `assets/`.
 
@@ -59,7 +59,7 @@ barrel there would make a load-order cycle.
   another script is a separate `localFont` with its `unicode-range`, joined in one family list.
 - A slice's `index.ts` exports only what another slice or a route uses.
 - MUI: use theme tokens from `shared/mui/theme` (`tokens`, `inputVariants`) rather than
-  raw hex. There is a sass dependency but it is not the styling path.
+  raw hex.
 - Images come from our own storage, so `next.config.ts` allows only the `NEXT_PUBLIC_S3_*`
   hosts. Read an env var the deployed app cannot work without through `requireInProduction`
   (`shared/lib/env`), which fails `next build` when it is missing. Pass it as a literal
@@ -165,6 +165,11 @@ clears the session. A timeout, a 5xx or a 429 must not — clearing on any failu
 viewer out over a dropped packet. Concurrent refreshes share one request
 (`refreshOnce`), the boot exchange in `Providers` included.
 
+Signing out is `endSession`. It asks the api to drop the cookie first and keeps the session
+when that fails, since a reload would sign the viewer back in. Then it clears the store and
+tells the other tabs through `session-channel`, which reload. `UserMenu` follows it with a
+full page load, so nothing of the viewer stays in the query cache.
+
 Services call the api through `createOperation` from `shared/api/client`. Every
 operation has three modes, and each goes through the same interceptors, so errors come
 back as `ApiError` and `Accept-Language` is set whichever is used:
@@ -198,6 +203,13 @@ through its documented `--media-*` properties: its class names are private. Volu
 speed persist in `localStorage` (`player-preferences`). `StreamPlayer` in `features/player`
 adds the `?t=` position for the watch pages; the admin preview uses `VideoPlayer` directly, so
 it leaves the url alone.
+
+`StreamPlayer` also saves where the viewer stopped (`features/watch-progress`), and "Continue
+watching" on the home page, the hero and the title page's play button resume from it. It lives
+in `localStorage` only, so it does not follow the viewer to another device, and it is kept per
+viewer key. An entry holds ids and numbers, never a name or a poster: those are read from the
+api in the page's language. A title is kept from 5% (or 30 seconds) to 95%; past that a movie
+leaves the list and a series moves to the next episode of the same season.
 
 A new `src` restarts the player, and the api signs a different stream url on every request
 (valid for an hour). So both stream url hooks spread `streamUrlQueryOptions`

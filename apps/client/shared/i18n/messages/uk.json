@@ -45,7 +45,6 @@
         "series": "Серіали",
         "genres": "Жанри"
       },
-      "profileAlt": "Профіль користувача",
       "searchPlaceholder": "Шукайте серіали, фільми ..."
     },
     "sidebar": {
@@ -88,6 +87,11 @@
       "previewAlt": "Попередній перегляд вибраного файлу",
       "replace": "Замінити файл",
       "remove": "Видалити файл"
+    },
+    "userMenu": {
+      "open": "Меню акаунта",
+      "signIn": "Увійти",
+      "signOut": "Вийти"
     }
   },
   "pages": {
@@ -144,7 +148,6 @@
       "save": "Зберегти склад",
       "characterLabel": "Персонаж для {name}",
       "addActorLabel": "Додати актора до складу",
-      "charactersLanguage": "Мова персонажів",
       "characterTranslatedLabel": "Персонаж для {name}, мова: {language}",
       "characterTranslatedPlaceholder": "Переклад «{character}»",
       "characterNeedsBase": "Спершу вкажіть персонажа англійською"
@@ -213,7 +216,8 @@
       "movies": "Фільми",
       "series": "Серіали",
       "myWatchlist": "Мій список",
-      "watchlistError": "Зараз не вдалося завантажити ваш список."
+      "watchlistError": "Зараз не вдалося завантажити ваш список.",
+      "continueWatching": "Продовжити перегляд"
     },
     "sections": {
       "information": "Інформація",
@@ -258,7 +262,9 @@
       "runtime": "{minutes} хв",
       "playLastEpisode": "Дивитися останній епізод",
       "play": "Дивитися",
-      "watchTrailer": "Дивитися трейлер"
+      "watchTrailer": "Дивитися трейлер",
+      "resume": "Продовжити перегляд",
+      "resumeEpisode": "Продовжити {code}"
     },
     "card": {
       "watchlistFailed": "Не вдалося оновити ваш список — спробуйте ще раз",
@@ -267,7 +273,9 @@
       "signInToAdd": "Увійдіть, щоб додати до списку",
       "removeFromWatchlist": "Прибрати зі списку",
       "addToWatchlist": "Додати до списку",
-      "saveFailed": "Не вдалося зберегти — натисніть, щоб повторити"
+      "saveFailed": "Не вдалося зберегти — натисніть, щоб повторити",
+      "minutesLeft": "Залишилося {minutes} хв",
+      "watched": "Переглянуто"
     },
     "spotlight": {
       "watchNow": "Дивитися зараз"
