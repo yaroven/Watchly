@@ -15,7 +15,7 @@ const skinStyle = {
   "--media-accent-color": tokens.accent.primary,
   "--media-accent-text-color": tokens.surface.default,
   "--media-border-color": "transparent",
-  "--media-border-radius": "0",
+  "--media-focus-ring-color": tokens.accent.primary,
   "--media-controls-before-start": "visible",
   "--media-font-family": "inherit",
 } as CSSProperties;

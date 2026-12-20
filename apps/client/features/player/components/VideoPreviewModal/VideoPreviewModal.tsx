@@ -28,8 +28,8 @@ export default function VideoPreviewModal({ isOpen, onClose, streamUrl, title, i
 
         <Box
           sx={{
+            "--media-border-radius": "12px",
             borderRadius: "12px",
-            overflow: "hidden",
             backgroundColor: tokens.surface.dropzone,
             minHeight: 260,
             display: "flex",

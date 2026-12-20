@@ -48,10 +48,6 @@ export default function SeriesStream({ title, season, episodes, initialEpisodeUr
           sx={{
             flex: "2 1 500px",
             minWidth: 0,
-            borderRadius: "20px",
-            border: "1px solid",
-            borderColor: "primary.main",
-            overflow: "hidden",
           }}
         >
           {isStreamLoading ? (

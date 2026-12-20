@@ -1,5 +1,6 @@
 "use client";
 
+import Box from "@mui/material/Box";
 import VideoPlayer from "@shared/ui/VideoPlayer";
 import { parseAsInteger, useQueryState } from "nuqs";
 import { useEffect, useState } from "react";
@@ -21,5 +22,9 @@ export default function StreamPlayer({ src, startAt, onEnded }: StreamPlayerProp
     void setUrlTime(startTime > 0 ? startTime : null);
   }, [setUrlTime, startTime]);
 
-  return <VideoPlayer src={src} startAt={startTime} onTimeChange={(seconds) => void setUrlTime(Math.floor(seconds))} onEnded={onEnded} />;
+  return (
+    <Box sx={{ "--media-border-radius": "20px", padding: "2px", borderRadius: "22px", backgroundColor: "primary.main" }}>
+      <VideoPlayer src={src} startAt={startTime} onTimeChange={(seconds) => void setUrlTime(Math.floor(seconds))} onEnded={onEnded} />
+    </Box>
+  );
 }
