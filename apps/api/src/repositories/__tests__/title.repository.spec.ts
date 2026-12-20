@@ -13,7 +13,6 @@ describe("TitleRepository", () => {
     engagementCounters: { deleteMany: jest.Mock };
     reaction: { deleteMany: jest.Mock };
   };
-  let s3ServiceMock: jest.Mocked<S3Service>;
 
   beforeEach(async () => {
     txMock = {
@@ -73,7 +72,6 @@ describe("TitleRepository", () => {
           provide: S3Service,
           useValue: {
             getUploadPresignedUrl: jest.fn(),
-            getReadPresignedUrl: jest.fn(),
             deleteObject: jest.fn(),
             objectExists: jest.fn(),
             getPublicUrl: jest.fn((key: string) => `https://cdn.example.com/${key}`),
@@ -85,7 +83,6 @@ describe("TitleRepository", () => {
 
     service = module.get<TitleRepository>(TitleRepository);
     prismaServiceMock = module.get(PrismaService) as jest.Mocked<PrismaService>;
-    s3ServiceMock = module.get(S3Service) as jest.Mocked<S3Service>;
   });
 
   afterEach(() => {
@@ -478,7 +475,7 @@ describe("TitleRepository", () => {
   });
 
   describe("update", () => {
-    describe("should update the title without a presigned url check", () => {
+    describe("should update the title without touching the poster", () => {
       it("if updating without a poster url", async () => {
         const title = { id: "title-1", name: "Old Name", genres: [] };
         const updateData = { name: "New Name" };
@@ -488,7 +485,6 @@ describe("TitleRepository", () => {
 
         const result = await service.update("title-1", updateData as any);
 
-        expect(s3ServiceMock.getReadPresignedUrl).not.toHaveBeenCalled();
         expect(prismaServiceMock.title.update).toHaveBeenCalledWith({
           where: { id: "title-1" },
           data: { ...updateData, genres: undefined },
@@ -503,9 +499,6 @@ describe("TitleRepository", () => {
         const title = { id: "title-1", genres: [] };
         const updateData = { posterUrl: "https://s3.amazonaws.com/poster" };
         (prismaServiceMock.title.findUnique as jest.Mock).mockResolvedValue(title);
-        (s3ServiceMock.getReadPresignedUrl as jest.Mock).mockResolvedValue(
-          "https://s3.amazonaws.com/poster",
-        );
         (prismaServiceMock.title.update as jest.Mock).mockResolvedValue({
           ...title,
           ...updateData,

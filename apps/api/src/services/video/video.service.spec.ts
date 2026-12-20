@@ -30,7 +30,7 @@ describe("VideoService", () => {
             startMultipartUpload: jest.fn(),
             completeMultipartUpload: jest.fn(),
             abortMultipartUpload: jest.fn(),
-            getReadPresignedUrl: jest.fn(),
+            getPublicUrl: jest.fn(),
             objectExists: jest.fn(),
             deleteObject: jest.fn(),
             deleteFolder: jest.fn(),
@@ -150,13 +150,13 @@ describe("VideoService", () => {
     const MOVIE = VideoLocation.movie("title-1");
     const EPISODE = VideoLocation.episode("title-1", "season-1", "episode-1");
 
-    it("returns a presigned url for the movie's manifest", async () => {
+    it("returns the public url, so the files the manifest names resolve beside it", async () => {
       s3ServiceMock.objectExists.mockResolvedValue(true);
-      s3ServiceMock.getReadPresignedUrl.mockResolvedValue("read-url");
+      s3ServiceMock.getPublicUrl.mockReturnValue("read-url");
 
       const result = await service.getPlaybackUrl(MOVIE);
 
-      expect(s3ServiceMock.getReadPresignedUrl).toHaveBeenCalledWith(
+      expect(s3ServiceMock.getPublicUrl).toHaveBeenCalledWith(
         "videos/title-1/master.m3u8",
         BucketType.PROCESSED,
       );
@@ -165,11 +165,11 @@ describe("VideoService", () => {
 
     it("builds the nested key for an episode", async () => {
       s3ServiceMock.objectExists.mockResolvedValue(true);
-      s3ServiceMock.getReadPresignedUrl.mockResolvedValue("read-url");
+      s3ServiceMock.getPublicUrl.mockReturnValue("read-url");
 
       await service.getPlaybackUrl(EPISODE);
 
-      expect(s3ServiceMock.getReadPresignedUrl).toHaveBeenCalledWith(
+      expect(s3ServiceMock.getPublicUrl).toHaveBeenCalledWith(
         "videos/title-1/season-1/episode-1/master.m3u8",
         BucketType.PROCESSED,
       );
@@ -181,11 +181,11 @@ describe("VideoService", () => {
       await expect(service.getPlaybackUrl(MOVIE)).rejects.toThrow(NotFoundException);
     });
 
-    it("does not presign a key it could not confirm", async () => {
+    it("does not answer a key it could not confirm", async () => {
       s3ServiceMock.objectExists.mockResolvedValue(false);
 
       await expect(service.getPlaybackUrl(MOVIE)).rejects.toThrow(NotFoundException);
-      expect(s3ServiceMock.getReadPresignedUrl).not.toHaveBeenCalled();
+      expect(s3ServiceMock.getPublicUrl).not.toHaveBeenCalled();
     });
 
     it("lets a stat failure surface instead of reading as absent", async () => {

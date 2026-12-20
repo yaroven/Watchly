@@ -127,7 +127,7 @@ export class EpisodesController {
     return this.episodesService.delete(id);
   }
 
-  @ApiOperation({ summary: "Get a presigned playback URL for an episode" })
+  @ApiOperation({ summary: "Get the playback URL for an episode" })
   @ApiParam({ name: "id", format: "uuid" })
   @ApiOkResponse({ type: UrlResponseDto })
   @ApiNotFoundResponse({ description: "Episode not found" })

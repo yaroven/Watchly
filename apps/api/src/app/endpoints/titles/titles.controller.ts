@@ -237,7 +237,7 @@ export class TitlesController {
     return this.titlesService.scheduleTranscode(id);
   }
 
-  @ApiOperation({ summary: "Get a presigned playback URL for a movie" })
+  @ApiOperation({ summary: "Get the playback URL for a movie" })
   @ApiParam({ name: "id", format: "uuid" })
   @ApiOkResponse({ type: UrlResponseDto })
   @ApiNotFoundResponse({ description: "This title has no playable media yet" })
