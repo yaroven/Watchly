@@ -30,6 +30,9 @@ cookie. `/auth/refresh` returns the new access token **and** the viewer's `userI
 - Only two things end a session: a 401 from `/auth/refresh`, and a refresh that answered
   with nothing usable. Clearing on any failure signed viewers out over transient network
   errors.
+- `POST /auth/logout` only drops the refresh cookie. Tokens are stateless and nothing is
+  stored per session, so a refresh token copied before signing out stays valid until it
+  expires. Ending sessions on the server needs a token version or a session table.
 - Expiry is measured against the server's `Date` header, not the device clock. Without
   that, a machine whose clock is wrong reads every token as expired and refreshes on
   every request forever.

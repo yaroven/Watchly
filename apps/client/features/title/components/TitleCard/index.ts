@@ -1,1 +1,1 @@
-export { default } from "./TitleCard";
+export { default, type CardPlayback } from "./TitleCard";

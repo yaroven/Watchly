@@ -36,7 +36,7 @@ describe("AuthController", () => {
 
     controller = module.get<AuthController>(AuthController);
     authServiceMock = module.get(AuthEndpointService) as jest.Mocked<AuthEndpointService>;
-    res = { cookie: jest.fn() } as unknown as jest.Mocked<Response>;
+    res = { cookie: jest.fn(), clearCookie: jest.fn() } as unknown as jest.Mocked<Response>;
   });
 
   afterEach(() => {
@@ -144,6 +144,26 @@ describe("AuthController", () => {
           userId: "user-1",
           role: "USER",
         });
+      });
+    });
+  });
+
+  describe("logout", () => {
+    describe("should drop the refresh cookie with the attributes it was set with", () => {
+      it("without needing a session", async () => {
+        (authServiceMock.login as jest.Mock).mockResolvedValue({
+          accessToken: "access-token",
+          refreshToken: "refresh-token",
+          userId: "user-1",
+          role: "USER",
+        });
+        await controller.login({ email: "user@example.com", password: "correct-password" }, res);
+        const { maxAge, ...setWith } = (res.cookie as jest.Mock).mock.calls[0][2];
+
+        controller.logout(res);
+
+        expect(maxAge).toEqual(expect.any(Number));
+        expect(res.clearCookie).toHaveBeenCalledWith("refreshToken", setWith);
       });
     });
   });

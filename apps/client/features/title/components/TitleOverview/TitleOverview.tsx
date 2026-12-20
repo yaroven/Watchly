@@ -4,6 +4,7 @@ import { useTitleEngagement } from "@/features/title-engagement";
 import { ExternalRatingSource, type Title, TitleType } from "@/features/title/schemas/title";
 import { getOptimizedImageSrc } from "@/shared/lib/get-optimized-image-src";
 import { releaseYear } from "@features/title/lib/release-date";
+import { resumeLink, useWatchEntries } from "@features/watch-progress";
 import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
 import Typography from "@mui/material/Typography";
@@ -36,7 +37,14 @@ export default function TitleOverview({ title }: TitleOverviewProps) {
   const ratingBySource = new Map(title.externalRatings.map((rating) => [rating.source, rating.rating]));
   const isSeries = title.type === TitleType.SERIES;
   const posterSrc = getOptimizedImageSrc(title.posterUrl);
-  const handlePlay = () => router.push(APP.WATCH(title.id));
+  const watchEntry = useWatchEntries().find((entry) => entry.titleId === title.id);
+  const handlePlay = () => router.push(watchEntry ? resumeLink(watchEntry) : APP.WATCH(title.id));
+  const resumeLabel = watchEntry?.episode
+    ? t("overview.resumeEpisode", {
+        code: t("episodes.shortCode", { season: watchEntry.episode.season, episode: watchEntry.episode.number }),
+      })
+    : t("overview.resume");
+  const startLabel = isSeries ? t("overview.playLastEpisode") : t("overview.play");
   return (
     <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" } }}>
       <InvertedCornerBox
@@ -169,7 +177,7 @@ export default function TitleOverview({ title }: TitleOverviewProps) {
           </Box>
           <Box sx={{ display: "flex", flexWrap: "wrap", gap: "12px", "& > *": { flex: { xs: "1 1 auto", sm: "0 1 auto" } } }}>
             <Button variant="contained" onClick={handlePlay}>
-              {isSeries ? t("overview.playLastEpisode") : t("overview.play")}
+              {watchEntry ? resumeLabel : startLabel}
             </Button>
             {title.trailerUrl && (
               <Button variant="outlined" href={title.trailerUrl} target="_blank" rel="noopener noreferrer">

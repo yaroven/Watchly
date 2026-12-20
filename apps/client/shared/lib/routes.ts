@@ -12,7 +12,13 @@ export const APP = {
   MOVIES: createDiscoverPath("movie"),
   SERIES_LIST: createDiscoverPath("series"),
   TITLE: (id: string) => createTitlePath(id),
-  WATCH: (id: string, episodeId?: string) => `${createTitlePath(`${id}/watch`)}${episodeId ? `?episode=${episodeId}` : ""}`,
+  WATCH: (id: string, episodeId?: string, seconds?: number) => {
+    const search = new URLSearchParams();
+    if (episodeId) search.set("episode", episodeId);
+    if (seconds) search.set("t", String(seconds));
+    const query = search.toString();
+    return `${createTitlePath(`${id}/watch`)}${query ? `?${query}` : ""}`;
+  },
   GENRES: createDiscoverPath("genres"),
   SEARCH: (params?: { q?: string; type?: "MOVIE" | "SERIES"; director?: string; network?: string; genreId?: string }) => {
     const search = new URLSearchParams();

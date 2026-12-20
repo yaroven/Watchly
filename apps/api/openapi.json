@@ -1552,6 +1552,16 @@
         "tags": ["Auth"]
       }
     },
+    "/auth/logout": {
+      "post": {
+        "description": "Needs no access token, so an expired session can still be ended.",
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "responses": { "204": { "description": "" } },
+        "summary": "Sign out by dropping the refresh cookie",
+        "tags": ["Auth"]
+      }
+    },
     "/users": {
       "get": {
         "description": "`filter` (repeatable): `property:rule:value`. Filterable: email, role. `sort`: `property:direction`. Sortable: email, createdAt.",

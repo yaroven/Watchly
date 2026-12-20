@@ -9,11 +9,13 @@ import useTitles from "@features/title/api/use-titles";
 import Catalog from "@features/title/components/Catalog";
 import type { SpotlightTitle } from "@features/title/components/SpotlightGrid";
 import SpotlightGrid from "@features/title/components/SpotlightGrid";
+import { resumeLink, useWatchEntries, type WatchEntry } from "@features/watch-progress";
 import { Box } from "@mui/material";
 import Typography from "@mui/material/Typography";
 import { useRouter } from "@shared/i18n/navigation";
 import HeroSlider, { type SliderTitle } from "@shared/ui/HeroSlider";
 import { useTranslations } from "next-intl";
+import ContinueWatchingRow from "./components/ContinueWatchingRow";
 import TitleRow from "./components/TitleRow";
 
 const HERO_SLOTS = 3;
@@ -24,7 +26,7 @@ function imdbRatingOf(title: Title): number | undefined {
   return title.externalRatings.find((rating) => rating.source === ExternalRatingSource.IMDB)?.rating;
 }
 
-function toSliderTitle(title: Title, noScore: string): SliderTitle {
+function toSliderTitle(title: Title, noScore: string, entry?: WatchEntry): SliderTitle {
   const rating = imdbRatingOf(title);
   return {
     id: title.id,
@@ -32,7 +34,7 @@ function toSliderTitle(title: Title, noScore: string): SliderTitle {
     description: title.description,
     score: rating !== undefined ? rating.toFixed(1) : noScore,
     backdropUrl: title.posterUrl,
-    watchLink: APP.WATCH(title.id),
+    watchLink: entry ? resumeLink(entry) : APP.WATCH(title.id),
     trailerLink: title.trailerUrl,
     genres: title.genres.map((genre) => genre.name),
   };
@@ -62,16 +64,24 @@ export default function DiscoverScreen() {
   const { data: watchlist, isError: watchlistFailed } = useWatchlist({ page: 1, limit: ROW_SIZE });
   const watchlistItems = watchlist?.items ?? [];
 
+  const watchEntries = useWatchEntries();
   const items = data?.items || [];
   const viewAllTitles = () => router.push(APP.SEARCH());
 
-  const heroTitles = items.slice(0, HERO_SLOTS).map((title) => toSliderTitle(title, t("noScore")));
+  const heroTitles = items.slice(0, HERO_SLOTS).map((title) =>
+    toSliderTitle(
+      title,
+      t("noScore"),
+      watchEntries.find((entry) => entry.titleId === title.id),
+    ),
+  );
   const spotlightItems = items.slice(HERO_SLOTS, HERO_SLOTS + SPOTLIGHT_SLOTS);
 
   return (
     <Box>
       <Box sx={{ display: "flex", flexDirection: "column", gap: "32px", mb: "40px" }}>
         {!!heroTitles.length && <HeroSlider titles={heroTitles} />}
+        <ContinueWatchingRow />
         <Catalog title={t("recommended")} items={items} onViewAll={viewAllTitles} />
       </Box>
       <Box sx={{ display: "flex", flexDirection: "column", gap: "34px" }}>
