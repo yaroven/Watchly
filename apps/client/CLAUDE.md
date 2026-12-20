@@ -1,7 +1,7 @@
 # apps/client
 
 Next.js 16 App Router, React 19, MUI + Emotion, TanStack Query, zustand, zod,
-react-hook-form, hls.js. Dev server on port 4000. `README.md` here is
+react-hook-form, Video.js 10. Dev server on port 4000. `README.md` here is
 `create-next-app` boilerplate — ignore it.
 
 Tests are **vitest, unit only** (`pnpm --filter client test`, run in CI by Build Client).
@@ -172,6 +172,16 @@ caller is never retried with the viewer's token, so an anonymous or foreign-toke
 cannot come back as the viewer. `createBaseAxiosClient` registers the response
 interceptors in a fixed order (auth, then error mapping): the retry has to see
 the raw `AxiosError` with its status, so error mapping goes last.
+
+## Video player
+
+`shared/ui/VideoPlayer` wraps the packaged Video.js 10 skin around `HlsJsVideo`. The player
+package is `@videojs/react`; `@videojs/hlsjs-video` must stay on exactly the same version. The
+skin owns the controls, shortcuts, error dialog and their translations, and is styled only
+through its documented `--media-*` properties: its class names are private. Volume, mute and
+speed persist in `localStorage` (`player-preferences`). `StreamPlayer` in `features/player`
+adds the `?t=` position for the watch pages; the admin preview uses `VideoPlayer` directly, so
+it leaves the url alone.
 
 ## Placeholder data
 

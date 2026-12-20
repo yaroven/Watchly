@@ -628,39 +628,6 @@
     "movieStreamUnavailable": "This film's video is not available yet."
   },
   "player": {
-    "videoPlayer": "Video player",
-    "play": "Play",
-    "pause": "Pause",
-    "playVideo": "Play video",
-    "pauseVideo": "Pause video",
-    "mute": "Mute",
-    "unmute": "Unmute",
-    "muteVideo": "Mute video",
-    "unmuteVideo": "Unmute video",
-    "volume": "Volume",
-    "fullscreen": "Fullscreen",
-    "enterFullscreen": "Enter fullscreen",
-    "exitFullscreen": "Exit fullscreen",
-    "buffering": "Buffering",
-    "seekVideo": "Seek video",
-    "settings": {
-      "label": "Video settings",
-      "title": "Settings ({rate})",
-      "tabs": {
-        "quality": "Quality",
-        "speed": "Speed"
-      }
-    },
-    "quality": {
-      "auto": "Auto",
-      "autoWith": "Auto ({label})",
-      "numbered": "Quality {number}"
-    },
-    "errors": {
-      "networkRetrying": "Network error while loading video. Retrying...",
-      "playbackRecovering": "Playback error. Recovering...",
-      "streamUnavailable": "Video stream is unavailable"
-    },
     "preview": {
       "title": "Preview",
       "loading": "Fetching stream URL...",

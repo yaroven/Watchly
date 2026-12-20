@@ -1,2 +1,2 @@
-export { default } from "./CustomVideoPlayer";
+export { default } from "./VideoPlayer";
 export { default as VideoPlayerSkeleton } from "./VideoPlayerSkeleton";

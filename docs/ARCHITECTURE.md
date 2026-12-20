@@ -44,7 +44,7 @@ Every raw object carries a kind prefix. `RawKey` (`src/services/s3/raw-key.ts`) 
 | `season-poster/<seasonId>/<uploadId>` | `image-transcode` | a 600×900 webp, plus `Season.posterKey`                                               |
 | `artist-photo/<artistId>/<uploadId>`  | `image-transcode` | a 400×600 webp, plus `Artist.photoKey`                                                |
 
-Playback is hls.js against a presigned URL. Avatars are served unsigned, since a public
+Playback is Video.js (on hls.js) against a presigned URL. Avatars are served unsigned, since a public
 avatar gains nothing from an expiring link and loses browser caching.
 
 Ingest is confirmed by the client rather than by a bucket event, and the worker is a

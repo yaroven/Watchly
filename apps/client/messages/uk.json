@@ -628,39 +628,6 @@
     "movieStreamUnavailable": "Відео цього фільму ще недоступне."
   },
   "player": {
-    "videoPlayer": "Відеоплеєр",
-    "play": "Відтворити",
-    "pause": "Пауза",
-    "playVideo": "Відтворити відео",
-    "pauseVideo": "Призупинити відео",
-    "mute": "Вимкнути звук",
-    "unmute": "Увімкнути звук",
-    "muteVideo": "Вимкнути звук відео",
-    "unmuteVideo": "Увімкнути звук відео",
-    "volume": "Гучність",
-    "fullscreen": "Повний екран",
-    "enterFullscreen": "Увімкнути повноекранний режим",
-    "exitFullscreen": "Вийти з повноекранного режиму",
-    "buffering": "Буферизація",
-    "seekVideo": "Перемотати відео",
-    "settings": {
-      "label": "Налаштування відео",
-      "title": "Налаштування ({rate})",
-      "tabs": {
-        "quality": "Якість",
-        "speed": "Швидкість"
-      }
-    },
-    "quality": {
-      "auto": "Авто",
-      "autoWith": "Авто ({label})",
-      "numbered": "Якість {number}"
-    },
-    "errors": {
-      "networkRetrying": "Помилка мережі під час завантаження відео. Повторюємо спробу...",
-      "playbackRecovering": "Помилка відтворення. Відновлюємо...",
-      "streamUnavailable": "Відеострім недоступний"
-    },
     "preview": {
       "title": "Попередній перегляд",
       "loading": "Отримуємо посилання на стрім...",

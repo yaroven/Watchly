@@ -2,7 +2,7 @@
 
 import { useRouter } from "@/i18n/navigation";
 import type { Episode } from "@features/episodes";
-import { CustomVideoPlayer, VideoPlayerSkeleton } from "@features/player";
+import { StreamPlayer } from "@features/player";
 import type { Season } from "@features/season";
 import StreamEpisodesSidebar from "@features/title/components/StreamEpisodesSidebar";
 import StreamFilmInfo from "@features/title/components/StreamFilmInfo";
@@ -12,6 +12,7 @@ import type { Title } from "@features/title/schemas/title";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { APP } from "@shared/lib/routes";
+import { VideoPlayerSkeleton } from "@shared/ui/VideoPlayer";
 import { useTranslations } from "next-intl";
 import { useSeriesPlayback } from "./use-series-playback";
 
@@ -56,7 +57,7 @@ export default function SeriesStream({ title, season, episodes, initialEpisodeUr
           {isStreamLoading ? (
             <VideoPlayerSkeleton />
           ) : streamUrl ? (
-            <CustomVideoPlayer key={activeEpisodeId} src={streamUrl} startAt={startAt} onEnded={playNext} />
+            <StreamPlayer key={activeEpisodeId} src={streamUrl} startAt={startAt} onEnded={playNext} />
           ) : (
             <Typography sx={{ color: "text.secondary", p: "24px" }}>{t("streamUnavailable")}</Typography>
           )}

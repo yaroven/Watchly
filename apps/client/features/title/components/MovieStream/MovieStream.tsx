@@ -1,4 +1,4 @@
-import { CustomVideoPlayer } from "@features/player";
+import { StreamPlayer } from "@features/player";
 import StreamFilmInfo from "@features/title/components/StreamFilmInfo";
 import StreamPhotos from "@features/title/components/StreamPhotos";
 import TitleReviews from "@features/title/components/TitleReviews";
@@ -25,7 +25,7 @@ export default function MovieStream({ title, streamUrl }: MovieStreamProps) {
         }}
       >
         {streamUrl ? (
-          <CustomVideoPlayer src={streamUrl} />
+          <StreamPlayer src={streamUrl} />
         ) : (
           <Typography sx={{ color: "text.secondary", p: "24px" }}>{t("movieStreamUnavailable")}</Typography>
         )}
