@@ -1,9 +1,9 @@
 "use client";
 
-import { usePathname, useRouter } from "@/i18n/navigation";
 import { Search as SearchIcon } from "@mui/icons-material";
 import { Box, Input, InputAdornment, Typography } from "@mui/material";
 import { alpha } from "@mui/material/styles";
+import { usePathname, useRouter } from "@shared/i18n/navigation";
 import { ADMIN } from "@shared/lib/routes";
 import { inputVariants, tokens } from "@shared/mui/theme";
 import Avatar from "@shared/ui/Avatar";

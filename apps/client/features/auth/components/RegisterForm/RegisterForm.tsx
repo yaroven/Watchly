@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
 import { APP } from "@/shared/lib/routes";
 import { zodResolver } from "@hookform/resolvers/zod";
 import LockIcon from "@mui/icons-material/Lock";
@@ -11,6 +10,7 @@ import Box from "@mui/material/Box";
 import InputAdornment from "@mui/material/InputAdornment";
 import Typography from "@mui/material/Typography";
 import { describeApiError, SessionUnusableError } from "@shared/api/api-error";
+import { useRouter } from "@shared/i18n/navigation";
 import { LOGIN_RETURN_PARAM, safeReturnPath } from "@shared/lib/login-redirect";
 import { startSession } from "@shared/lib/session";
 import { tokens } from "@shared/mui/theme";

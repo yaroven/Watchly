@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
 import type { Episode } from "@features/episodes";
 import { StreamPlayer } from "@features/player";
 import type { Season } from "@features/season";
@@ -11,6 +10,7 @@ import TitleReviews from "@features/title/components/TitleReviews";
 import type { Title } from "@features/title/schemas/title";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import { useRouter } from "@shared/i18n/navigation";
 import { APP } from "@shared/lib/routes";
 import { VideoPlayerSkeleton } from "@shared/ui/VideoPlayer";
 import { useTranslations } from "next-intl";

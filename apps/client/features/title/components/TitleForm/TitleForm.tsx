@@ -2,7 +2,6 @@
 
 import { useAllGenres } from "@/features/genre";
 import { createCreateTitleSchema, createUpdateTitleSchema, Title, TitleFormValues, TitleType } from "@/features/title/schemas/title";
-import { useRouter } from "@/i18n/navigation";
 import { ADMIN } from "@/shared/lib/routes";
 import Modal from "@/shared/ui/Modal";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -11,6 +10,7 @@ import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { useApiErrorMessage } from "@shared/api/use-api-error-message";
+import { useRouter } from "@shared/i18n/navigation";
 import { tokens } from "@shared/mui/theme";
 import Button from "@shared/ui/Button";
 import UploadProgress from "@shared/ui/UploadProgress";

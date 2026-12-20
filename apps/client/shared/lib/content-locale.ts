@@ -1,4 +1,4 @@
-import { type Locale, routing } from "@/i18n/routing";
+import { type Locale, routing } from "@shared/i18n/routing";
 
 export type ContentLocale = Locale;
 

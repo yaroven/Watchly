@@ -1,6 +1,5 @@
 "use client";
 
-import { usePathname } from "@/i18n/navigation";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import GroupsIcon from "@mui/icons-material/Groups";
@@ -9,6 +8,7 @@ import SellIcon from "@mui/icons-material/Sell";
 import VideoLibraryIcon from "@mui/icons-material/VideoLibrary";
 import { Box, Drawer, List, Typography } from "@mui/material";
 import { alpha } from "@mui/material/styles";
+import { usePathname } from "@shared/i18n/navigation";
 import { ADMIN, APP } from "@shared/lib/routes";
 import { tokens } from "@shared/mui/theme";
 import CollapseButton from "@shared/ui/Sidebar/components/CollapseButton";

@@ -13,7 +13,6 @@ import {
   useSetCommentReaction,
 } from "@/features/comment";
 import { FeatureGate } from "@/features/feature-flags";
-import { useRouter } from "@/i18n/navigation";
 import Role from "@/types/role";
 import { ThumbDown as DislikeIcon, ThumbUp as LikeIcon, ChatBubble as ReplyIcon } from "@mui/icons-material";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlineOutlined";
@@ -22,6 +21,7 @@ import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { useApiErrorMessage } from "@shared/api/use-api-error-message";
+import { useRouter } from "@shared/i18n/navigation";
 import { formatCount } from "@shared/lib/format-count";
 import { useViewer } from "@shared/lib/use-viewer";
 import { nextVote, viewerControl } from "@shared/lib/viewer-control";

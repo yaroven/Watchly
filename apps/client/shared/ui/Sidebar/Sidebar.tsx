@@ -1,10 +1,10 @@
 "use client";
 
-import { Link, usePathname } from "@/i18n/navigation";
 import { ADMIN, APP } from "@/shared/lib/routes";
 import Role from "@/types/role";
 import { AdminPanelSettings as AdminPanelSettingsIcon, Bookmark as BookmarkIcon, Explore as ExploreIcon } from "@mui/icons-material";
 import { Box, Drawer, List, Typography } from "@mui/material";
+import { Link, usePathname } from "@shared/i18n/navigation";
 import { useViewer } from "@shared/lib/use-viewer";
 import { tokens } from "@shared/mui/theme";
 import { useTranslations } from "next-intl";

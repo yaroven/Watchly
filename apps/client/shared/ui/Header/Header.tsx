@@ -1,9 +1,9 @@
 "use client";
 
-import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { APP } from "@/shared/lib/routes";
 import { Box, Tab } from "@mui/material";
 import Tabs from "@mui/material/Tabs";
+import { Link, usePathname, useRouter } from "@shared/i18n/navigation";
 import Avatar from "@shared/ui/Avatar";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";

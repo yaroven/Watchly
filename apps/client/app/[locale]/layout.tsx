@@ -1,4 +1,4 @@
-import { routing } from "@/i18n/routing";
+import { routing } from "@shared/i18n/routing";
 import Providers from "@shared/providers";
 import type { Metadata } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";

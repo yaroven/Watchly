@@ -1,4 +1,4 @@
-import { routing } from "@/i18n/routing";
+import { routing } from "@shared/i18n/routing";
 import { type ContentLocaleInfo, TRANSLATION_LOCALES } from "@shared/lib/content-locale";
 import { z } from "zod";
 

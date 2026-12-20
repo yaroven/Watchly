@@ -3,7 +3,6 @@
 import { useAllGenres } from "@/features/genre";
 import { titleListRead } from "@/features/title/api/use-titles";
 import { ExternalRatingSource, Title, TitleType } from "@/features/title/schemas/title";
-import { useRouter } from "@/i18n/navigation";
 import { getOptimizedImageSrc } from "@/shared/lib/get-optimized-image-src";
 import { APP } from "@/shared/lib/routes";
 import ExpandMore from "@mui/icons-material/ExpandMore";
@@ -17,6 +16,7 @@ import Typography from "@mui/material/Typography";
 import { localizedQuery } from "@shared/api/localized-query";
 import { usePagedRead } from "@shared/api/paged-read";
 import { IMDB } from "@shared/assets/icons";
+import { useRouter } from "@shared/i18n/navigation";
 import { useContentLocale } from "@shared/lib/content-locale-scope";
 import { parseEnumValue } from "@shared/lib/list-state";
 import { useViewer } from "@shared/lib/use-viewer";

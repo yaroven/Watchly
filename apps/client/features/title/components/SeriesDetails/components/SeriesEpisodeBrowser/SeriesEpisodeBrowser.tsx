@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
 import type { Episode } from "@features/episodes";
 import { EpisodeList } from "@features/episodes";
 import type { Season } from "@features/season";
@@ -8,6 +7,7 @@ import { SeasonTabs } from "@features/season";
 import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
 import Typography from "@mui/material/Typography";
+import { useRouter } from "@shared/i18n/navigation";
 import { APP } from "@shared/lib/routes";
 import { tokens } from "@shared/mui/theme";
 import { useTranslations } from "next-intl";

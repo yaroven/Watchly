@@ -1,7 +1,6 @@
 "use client";
 
 import { useWatchlist } from "@/features/title-engagement";
-import { useRouter } from "@/i18n/navigation";
 import { APP } from "@/shared/lib/routes";
 import BookmarkBorderIcon from "@mui/icons-material/BookmarkBorder";
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutlineOutlined";
@@ -9,6 +8,7 @@ import Box from "@mui/material/Box";
 import Skeleton from "@mui/material/Skeleton";
 import Typography from "@mui/material/Typography";
 import { useApiErrorMessage } from "@shared/api/use-api-error-message";
+import { useRouter } from "@shared/i18n/navigation";
 import { formatCount } from "@shared/lib/format-count";
 import { useClampedPage, useSearchPageParams } from "@shared/lib/list-state";
 import { useLoginPath } from "@shared/lib/use-login-path";

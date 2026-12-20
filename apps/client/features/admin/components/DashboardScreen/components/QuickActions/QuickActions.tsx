@@ -1,12 +1,12 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
 import { ADMIN } from "@/shared/lib/routes";
 import AddCircleIcon from "@mui/icons-material/AddCircle";
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import ListAltIcon from "@mui/icons-material/ListAlt";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import { useRouter } from "@shared/i18n/navigation";
 import GradientCard from "@shared/ui/GradientCard";
 import { useTranslations } from "next-intl";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "@/i18n/navigation";
+import { usePathname } from "@shared/i18n/navigation";
 import { useCallback } from "react";
 import { loginPath } from "./login-redirect";
 

@@ -2,12 +2,12 @@
 
 import { useSetTitleWatchlist } from "@/features/title-engagement";
 import { type CardTitle, ExternalRatingSource } from "@/features/title/schemas/title";
-import { useRouter } from "@/i18n/navigation";
 import { getOptimizedImageSrc } from "@/shared/lib/get-optimized-image-src";
 import { BookmarkBorder as BookmarkBorderIcon, Bookmark as BookmarkIcon, Star as StarIcon } from "@mui/icons-material";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import Typography from "@mui/material/Typography";
+import { useRouter } from "@shared/i18n/navigation";
 import { useLoginPath } from "@shared/lib/use-login-path";
 import { useViewer } from "@shared/lib/use-viewer";
 import { viewerControl } from "@shared/lib/viewer-control";

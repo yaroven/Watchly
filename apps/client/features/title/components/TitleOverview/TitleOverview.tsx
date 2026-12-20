@@ -2,12 +2,12 @@
 
 import { useTitleEngagement } from "@/features/title-engagement";
 import { ExternalRatingSource, type Title, TitleType } from "@/features/title/schemas/title";
-import { useRouter } from "@/i18n/navigation";
 import { getOptimizedImageSrc } from "@/shared/lib/get-optimized-image-src";
 import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
 import Typography from "@mui/material/Typography";
 import { IMDB, Metacritic, RottenTomatoes, WMovie } from "@shared/assets/icons";
+import { useRouter } from "@shared/i18n/navigation";
 import { APP } from "@shared/lib/routes";
 import { tokens } from "@shared/mui/theme";
 import Button from "@shared/ui/Button";

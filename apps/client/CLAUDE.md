@@ -23,9 +23,9 @@ say so when you do.
   `(main)/discover`, `(main)/title`, `(main)/watchlist`, `(admin)/admin`. Pages compose
   features and stay thin. An ESLint rule rejects any file here that is not a recognised
   App Router filename.
-- `i18n/` + `messages/{en,uk}.json` — next-intl. User-facing text goes through
+- `shared/i18n/`, with `messages/{en,uk}.json` inside — next-intl. User-facing text goes through
   `useTranslations` / `getTranslations`, never a literal; add the key to both files.
-  Navigate with `Link` / `usePathname` / `useRouter` from `@/i18n/navigation`, which
+  Navigate with `Link` / `usePathname` / `useRouter` from `@shared/i18n/navigation`, which
   strip and add the locale prefix.
 - `features/<domain>/` — the real code: `api/` (service + query keys + hooks),
   `components/`, `schemas/` (zod), `index.ts` as the public surface. Slices: `admin`

@@ -3,7 +3,6 @@
 import { type CommentSortMode, useComments, useCreateComment } from "@/features/comment";
 import { useRemoveTitleRating, useSetTitleRating, useTitleEngagement } from "@/features/title-engagement";
 import type { Title } from "@/features/title/schemas/title";
-import { useRouter } from "@/i18n/navigation";
 import ExpandMore from "@mui/icons-material/ExpandMore";
 import ForumIcon from "@mui/icons-material/Forum";
 import SortIcon from "@mui/icons-material/Sort";
@@ -14,6 +13,7 @@ import Switch from "@mui/material/Switch";
 import Typography from "@mui/material/Typography";
 import { useApiErrorMessage } from "@shared/api/use-api-error-message";
 import { INLINE_ERROR } from "@shared/api/write-errors";
+import { useRouter } from "@shared/i18n/navigation";
 import { formatCount } from "@shared/lib/format-count";
 import { useLoginPath } from "@shared/lib/use-login-path";
 import { useViewer } from "@shared/lib/use-viewer";

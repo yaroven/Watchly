@@ -1,13 +1,13 @@
 "use client";
 
 import { CardTitle } from "@/features/title/schemas/title";
-import { useRouter } from "@/i18n/navigation";
 import { APP } from "@/shared/lib/routes";
 import TitleCard from "@features/title/components/TitleCard";
 import { ArrowForward as ArrowForwardIcon } from "@mui/icons-material";
 import { Box } from "@mui/material";
 import Skeleton from "@mui/material/Skeleton";
 import Typography from "@mui/material/Typography";
+import { useRouter } from "@shared/i18n/navigation";
 import { tokens } from "@shared/mui/theme";
 import { useTranslations } from "next-intl";
 

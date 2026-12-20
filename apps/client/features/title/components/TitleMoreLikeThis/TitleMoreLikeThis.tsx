@@ -2,13 +2,13 @@
 
 import useTitles from "@/features/title/api/use-titles";
 import { ExternalRatingSource, type Title } from "@/features/title/schemas/title";
-import { useRouter } from "@/i18n/navigation";
 import { getOptimizedImageSrc } from "@/shared/lib/get-optimized-image-src";
 import { APP } from "@/shared/lib/routes";
 import ArrowForward from "@mui/icons-material/ArrowForward";
 import StarIcon from "@mui/icons-material/Star";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import { useRouter } from "@shared/i18n/navigation";
 import { tokens } from "@shared/mui/theme";
 import TruncatedText from "@shared/ui/TruncatedText";
 import { useTranslations } from "next-intl";
