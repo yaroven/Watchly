@@ -5,6 +5,7 @@ import { titleListRead } from "@/features/title/api/use-titles";
 import { ExternalRatingSource, Title, TitleType } from "@/features/title/schemas/title";
 import { getOptimizedImageSrc } from "@/shared/lib/get-optimized-image-src";
 import { APP } from "@/shared/lib/routes";
+import { releaseYear } from "@features/title/lib/release-date";
 import ExpandMore from "@mui/icons-material/ExpandMore";
 import SearchOffIcon from "@mui/icons-material/SearchOff";
 import Box from "@mui/material/Box";
@@ -24,7 +25,7 @@ import { inputVariants, tokens } from "@shared/mui/theme";
 import Button from "@shared/ui/Button";
 import CustomIcon from "@shared/ui/CustomIcon";
 import TruncatedText from "@shared/ui/TruncatedText";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { type ReactNode, useState } from "react";
@@ -301,11 +302,6 @@ function ResultRows({ items, onOpen }: { items: Title[]; onOpen: (id: string) =>
 }
 
 function ResultItem({ title, onClick }: { title: Title; onClick: () => void }) {
-  const format = useFormatter();
-  const year =
-    title.createdAt && !Number.isNaN(new Date(title.createdAt).getTime())
-      ? format.dateTime(new Date(title.createdAt), { year: "numeric" })
-      : undefined;
   const imdbRating = title.externalRatings.find((r) => r.source === ExternalRatingSource.IMDB)?.rating;
 
   return (
@@ -340,7 +336,7 @@ function ResultItem({ title, onClick }: { title: Title; onClick: () => void }) {
         >
           {title.name}
         </TruncatedText>
-        {year && <Typography sx={{ mt: "4px", fontSize: "14px", color: "text.secondary" }}>{year}</Typography>}
+        {title.releaseDate && <Typography sx={{ mt: "4px", fontSize: "14px", color: "text.secondary" }}>{releaseYear(title)}</Typography>}
         {imdbRating !== undefined && (
           <Box sx={{ display: "flex", alignItems: "center", gap: "6px", mt: "10px" }}>
             <CustomIcon icon={IMDB} sx={{ fontSize: "22px" }} />

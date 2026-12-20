@@ -1,4 +1,5 @@
 import TranscodingStatus from "@/types/transcoding-status";
+import { isPlayable } from "@features/transcoding";
 
 interface SeasonLike {
   id: string;
@@ -23,8 +24,6 @@ export interface ResolvedSeason<S, E> {
   season: S | null;
   episodes: E[];
 }
-
-export const isPlayable = (item: { transcodingStatus: TranscodingStatus }) => item.transcodingStatus === TranscodingStatus.COMPLETED;
 
 export async function resolveCurrentSeason<S extends SeasonLike, E extends EpisodeLike>(
   ports: PlaybackPorts<S, E>,

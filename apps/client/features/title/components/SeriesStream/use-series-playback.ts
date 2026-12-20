@@ -1,9 +1,9 @@
 "use client";
 
 import { type Episode, useEpisodeStreamUrl } from "@features/episodes";
+import { isPlayable } from "@features/transcoding";
 import { useQueryState } from "nuqs";
 import { useCallback, useMemo, useState } from "react";
-import { isPlayable } from "../../lib/playback-resolution";
 import { nextEpisode, startEpisode } from "./episode-session";
 
 interface SeriesPlaybackInput {

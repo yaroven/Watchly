@@ -1,4 +1,5 @@
-import TranscodingStatus from "@/types/transcoding-status";
+import type TranscodingStatus from "@/types/transcoding-status";
+import { isPlayable } from "@features/transcoding";
 
 interface SessionEpisode {
   id: string;
@@ -6,7 +7,6 @@ interface SessionEpisode {
   transcodingStatus: TranscodingStatus;
 }
 
-const isPlayable = (episode: SessionEpisode) => episode.transcodingStatus === TranscodingStatus.COMPLETED;
 const inOrder = <T extends SessionEpisode>(episodes: readonly T[]) => [...episodes].sort((a, b) => a.number - b.number);
 
 export function startEpisode<T extends SessionEpisode>(episodes: readonly T[], requestedId?: string | null): T | undefined {

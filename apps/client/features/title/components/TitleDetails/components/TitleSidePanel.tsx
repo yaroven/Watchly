@@ -4,6 +4,7 @@ import TitleStatusBadge from "@/features/title/components/AdminTitle/components/
 import { ExternalRatingSource, Title, TitleType } from "@/features/title/schemas/title";
 import { getOptimizedImageSrc } from "@/shared/lib/get-optimized-image-src";
 import TranscodingStatus from "@/types/transcoding-status";
+import { isPlayable } from "@features/transcoding";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import ReplayIcon from "@mui/icons-material/Replay";
 import SyncIcon from "@mui/icons-material/Sync";
@@ -73,7 +74,7 @@ export default function TitleSidePanel({
         {isMovie ? (
           <>
             <TitleStatusBadge status={transcodingStatus} />
-            {transcodingStatus === TranscodingStatus.COMPLETED && (
+            {isPlayable({ transcodingStatus }) && (
               <PanelAction icon={<PlayArrowIcon />} onClick={onPreview}>
                 {tDetails("preview")}
               </PanelAction>

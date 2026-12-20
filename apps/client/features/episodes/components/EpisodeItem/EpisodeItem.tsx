@@ -8,6 +8,8 @@ import TruncatedText from "@shared/ui/TruncatedText";
 import { useFormatter, useTranslations } from "next-intl";
 import Image from "next/image";
 
+import { isPlayable } from "@features/transcoding";
+
 interface EpisodeItemProps {
   number: number;
   name: string;
@@ -34,7 +36,7 @@ function getStatusLabelKey(status: TranscodingStatus) {
 export default function EpisodeItem({ number, name, transcodingStatus, isActive, onClick, thumbnailUrl, score }: EpisodeItemProps) {
   const t = useTranslations("episodes");
   const format = useFormatter();
-  const isAvailable = transcodingStatus === TranscodingStatus.COMPLETED;
+  const isAvailable = isPlayable({ transcodingStatus });
   const statusLabelKey = isAvailable ? null : getStatusLabelKey(transcodingStatus);
   const statusLabel = statusLabelKey ? t(statusLabelKey) : null;
   const thumbnailSrc = getOptimizedImageSrc(thumbnailUrl);

@@ -22,7 +22,7 @@ import { useViewer } from "@shared/lib/use-viewer";
 import { nextVote, viewerControl } from "@shared/lib/viewer-control";
 import { tokens } from "@shared/mui/theme";
 import Button from "@shared/ui/Button";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
@@ -33,6 +33,7 @@ interface StreamFilmInfoProps {
 }
 
 export default function StreamFilmInfo({ title, episodeLabel, rating }: StreamFilmInfoProps) {
+  const locale = useLocale();
   const t = useTranslations("title.engagement");
   const router = useRouter();
   const signInPath = useLoginPath();
@@ -122,7 +123,7 @@ export default function StreamFilmInfo({ title, episodeLabel, rating }: StreamFi
             >
               <ThumbUpIcon sx={{ fontSize: "18px" }} />
               <Typography component="span" sx={{ fontSize: "13px" }}>
-                {formatCount(engagement.likes)}
+                {formatCount(engagement.likes, locale)}
               </Typography>
             </Box>
             <Box
@@ -211,7 +212,7 @@ export default function StreamFilmInfo({ title, episodeLabel, rating }: StreamFi
               {viewerEngagement ? (viewerEngagement.inWatchlist ? t("inWatchlist") : t("addToWatchlist")) : t("watchlist")}
             </Typography>
             <Typography sx={{ fontSize: "11px", color: tokens.surface.default, opacity: 0.75, lineHeight: 1.2 }}>
-              {t("addedBy", { count: engagement.watchlistCount, formatted: formatCount(engagement.watchlistCount) })}
+              {t("addedBy", { count: engagement.watchlistCount, formatted: formatCount(engagement.watchlistCount, locale) })}
             </Typography>
           </Box>
         </Box>

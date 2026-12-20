@@ -7,9 +7,8 @@ import useTitle from "@/features/title/api/use-title";
 import { useDeleteTitle, useTranscodeTitle } from "@/features/title/api/use-title-mutations";
 import useTitleStreamUrl from "@/features/title/api/use-title-stream-url";
 import { Title, TitleType } from "@/features/title/schemas/title";
-import { transcodingPollInterval } from "@/features/transcoding";
+import { isPlayable, transcodingPollInterval } from "@/features/transcoding";
 import { ADMIN } from "@/shared/lib/routes";
-import TranscodingStatus from "@/types/transcoding-status";
 import { INLINE_ERROR } from "@shared/api/write-errors";
 import { useRouter } from "@shared/i18n/navigation";
 import { useState } from "react";
@@ -67,7 +66,7 @@ export function useTitleDetails({ title, initialSeasons }: UseTitleDetailsContro
   });
 
   const { data: streamUrl } = useTitleStreamUrl(title.id, {
-    enabled: isPreviewModalOpen && currentTranscodingStatus === TranscodingStatus.COMPLETED,
+    enabled: isPreviewModalOpen && isPlayable({ transcodingStatus: currentTranscodingStatus }),
   });
 
   return {

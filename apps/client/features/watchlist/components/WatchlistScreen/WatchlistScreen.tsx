@@ -15,7 +15,7 @@ import { useLoginPath } from "@shared/lib/use-login-path";
 import { useViewer } from "@shared/lib/use-viewer";
 import Button from "@shared/ui/Button";
 import Pagination from "@shared/ui/Pagination";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import useWatchlist from "../../api/use-watchlist";
 
 const PAGE_SIZE = 12;
@@ -30,6 +30,7 @@ const gridSx = {
 } as const;
 
 export default function WatchlistScreen() {
+  const locale = useLocale();
   const t = useTranslations("title.watchlist");
   const describeError = useApiErrorMessage();
   const router = useRouter();
@@ -59,7 +60,7 @@ export default function WatchlistScreen() {
         <Typography variant="h3">{t("heading")}</Typography>
         {totalCount > 0 && (
           <Typography sx={{ fontSize: "15px", color: "text.secondary" }}>
-            {t("count", { count: totalCount, formatted: formatCount(totalCount) })}
+            {t("count", { count: totalCount, formatted: formatCount(totalCount, locale) })}
           </Typography>
         )}
       </Box>

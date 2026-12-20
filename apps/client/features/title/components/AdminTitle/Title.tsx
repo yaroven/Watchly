@@ -2,6 +2,7 @@
 
 import { useDeleteTitle } from "@/features/title/api/use-title-mutations";
 import { type Title } from "@/features/title/schemas/title";
+import { releaseYear } from "@features/title/lib/release-date";
 import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
 import DeleteIcon from "@mui/icons-material/Delete";
 import Box from "@mui/material/Box";
@@ -15,7 +16,7 @@ import { useApiErrorMessage } from "@shared/api/use-api-error-message";
 import { INLINE_ERROR } from "@shared/api/write-errors";
 import { tokens } from "@shared/mui/theme";
 import ConfirmDialog from "@shared/ui/ConfirmDialog";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Fragment, useState } from "react";
 import TitleIdentity from "./components/TitleIdentity";
@@ -27,9 +28,8 @@ interface TitleProps extends Title {
 
 const wideCellSx = { display: { xs: "none", sm: "table-cell" } };
 
-export default function Title({ id, createdAt, name, posterUrl, transcodingStatus, type, content, to }: TitleProps) {
+export default function Title({ id, releaseDate, name, posterUrl, transcodingStatus, type, content, to }: TitleProps) {
   const t = useTranslations("title");
-  const format = useFormatter();
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const describeError = useApiErrorMessage();
   const {
@@ -39,8 +39,6 @@ export default function Title({ id, createdAt, name, posterUrl, transcodingStatu
     reset: resetDelete,
   } = useDeleteTitle({ meta: INLINE_ERROR, onSuccess: () => setIsDeleteOpen(false) });
 
-  const createdDate = new Date(createdAt);
-  const createdYear = Number.isNaN(createdDate.getTime()) ? "----" : format.dateTime(createdDate, { year: "numeric" });
   const typeLabel = t(`type.${type}`);
 
   return (
@@ -60,7 +58,7 @@ export default function Title({ id, createdAt, name, posterUrl, transcodingStatu
           </Box>
         </TableCell>
 
-        <TableCell sx={{ ...wideCellSx, color: "text.secondary", fontWeight: 700 }}>{createdYear}</TableCell>
+        <TableCell sx={{ ...wideCellSx, color: "text.secondary", fontWeight: 700 }}>{releaseYear({ releaseDate })}</TableCell>
 
         <TableCell sx={wideCellSx}>
           <Chip size="small" label={typeLabel} />

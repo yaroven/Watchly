@@ -28,7 +28,7 @@ import { nextVote, viewerControl } from "@shared/lib/viewer-control";
 import { tokens } from "@shared/mui/theme";
 import Avatar from "@shared/ui/Avatar";
 import Button from "@shared/ui/Button";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 interface CommentCardProps {
@@ -50,6 +50,7 @@ function relativeTimeArgs(postedAt: Date): [Date, { now: Date; unit: "minute" | 
 }
 
 export default function CommentCard({ comment, titleId, depth = 0, listRefreshFailed = false }: CommentCardProps) {
+  const locale = useLocale();
   const t = useTranslations("title.reviews.comment");
   const format = useFormatter();
   const router = useRouter();
@@ -163,7 +164,7 @@ export default function CommentCard({ comment, titleId, depth = 0, listRefreshFa
               >
                 <LikeIcon sx={{ fontSize: "18px" }} />
                 <Typography component="span" sx={{ fontSize: "13px" }}>
-                  {formatCount(comment.likes)}
+                  {formatCount(comment.likes, locale)}
                 </Typography>
               </Box>
               <Box
@@ -177,7 +178,7 @@ export default function CommentCard({ comment, titleId, depth = 0, listRefreshFa
               >
                 <DislikeIcon sx={{ fontSize: "18px" }} />
                 <Typography component="span" sx={{ fontSize: "13px" }}>
-                  {formatCount(comment.dislikes)}
+                  {formatCount(comment.dislikes, locale)}
                 </Typography>
               </Box>
             </FeatureGate>
@@ -192,7 +193,7 @@ export default function CommentCard({ comment, titleId, depth = 0, listRefreshFa
               >
                 <ReplyIcon sx={{ fontSize: "18px" }} />
                 <Typography component="span" sx={{ fontSize: "13px" }}>
-                  {formatCount(comment.replyCount)}
+                  {formatCount(comment.replyCount, locale)}
                 </Typography>
               </Box>
             )}

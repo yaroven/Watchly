@@ -3,6 +3,7 @@
 import { useTitleEngagement } from "@/features/title-engagement";
 import { ExternalRatingSource, type Title, TitleType } from "@/features/title/schemas/title";
 import { getOptimizedImageSrc } from "@/shared/lib/get-optimized-image-src";
+import { releaseYear } from "@features/title/lib/release-date";
 import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
 import Typography from "@mui/material/Typography";
@@ -13,7 +14,7 @@ import { tokens } from "@shared/mui/theme";
 import Button from "@shared/ui/Button";
 import CustomIcon from "@shared/ui/CustomIcon";
 import InvertedCornerBox from "@shared/ui/InvertedCornerBox";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 
 interface TitleOverviewProps {
@@ -36,11 +37,6 @@ export default function TitleOverview({ title }: TitleOverviewProps) {
   const isSeries = title.type === TitleType.SERIES;
   const posterSrc = getOptimizedImageSrc(title.posterUrl);
   const handlePlay = () => router.push(APP.WATCH(title.id));
-  const format = useFormatter();
-  const releaseYear =
-    title.createdAt && !Number.isNaN(new Date(title.createdAt).getTime())
-      ? format.dateTime(new Date(title.createdAt), { year: "numeric" })
-      : undefined;
   return (
     <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" } }}>
       <InvertedCornerBox
@@ -100,9 +96,9 @@ export default function TitleOverview({ title }: TitleOverviewProps) {
               <Typography component="h1" variant="h2" sx={{ color: tokens.text.primary }}>
                 {title.name}
               </Typography>
-              {releaseYear && (
+              {title.releaseDate && (
                 <Typography component="span" sx={{ fontSize: "18px", color: "text.secondary" }}>
-                  ({releaseYear}
+                  ({releaseYear(title)}
                   {isSeries ? "-" : ""})
                 </Typography>
               )}

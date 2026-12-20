@@ -20,7 +20,7 @@ import { useViewer } from "@shared/lib/use-viewer";
 import { viewerControl } from "@shared/lib/viewer-control";
 import { tokens } from "@shared/mui/theme";
 import Button from "@shared/ui/Button";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import CommentCard from "./components/CommentCard";
 
@@ -33,6 +33,7 @@ const SORT_OPTIONS: CommentSortMode[] = ["newest", "oldest", "hottest"];
 const PAGE_SIZE = 5;
 
 export default function TitleReviews({ title }: TitleReviewsProps) {
+  const locale = useLocale();
   const t = useTranslations("title.reviews");
   const describeError = useApiErrorMessage();
   const viewer = useViewer();
@@ -103,7 +104,7 @@ export default function TitleReviews({ title }: TitleReviewsProps) {
             : t("averageScore", {
                 score: engagement.averageScore,
                 count: engagement.ratingCount,
-                formatted: formatCount(engagement.ratingCount),
+                formatted: formatCount(engagement.ratingCount, locale),
               })}
         </Typography>
       </Box>
@@ -246,7 +247,7 @@ export default function TitleReviews({ title }: TitleReviewsProps) {
             {t(`sort.${key}`)}
           </Box>
         ))}
-        <Typography sx={{ fontSize: "14px", color: "text.secondary", ml: "auto" }}>({formatCount(totalCount)})</Typography>
+        <Typography sx={{ fontSize: "14px", color: "text.secondary", ml: "auto" }}>({formatCount(totalCount, locale)})</Typography>
       </Box>
 
       <Box sx={{ display: "flex", flexDirection: "column", gap: "16px" }}>

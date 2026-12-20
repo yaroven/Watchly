@@ -2,7 +2,6 @@
 
 import { Title, TitleType } from "@/features/title/schemas/title";
 import { ADMIN } from "@/shared/lib/routes";
-import TranscodingStatus from "@/types/transcoding-status";
 import CheckIcon from "@mui/icons-material/Check";
 import GroupsIcon from "@mui/icons-material/Groups";
 import HourglassTopIcon from "@mui/icons-material/HourglassTop";
@@ -17,6 +16,9 @@ import InvertedCornerBox from "@shared/ui/InvertedCornerBox";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
+import { releaseYear } from "@features/title/lib/release-date";
+import { isPlayable } from "@features/transcoding";
+
 interface TitleCreatedProps {
   title: Title;
   onCreateAnother: () => void;
@@ -25,11 +27,10 @@ interface TitleCreatedProps {
 export default function TitleCreated({ title, onCreateAnother }: TitleCreatedProps) {
   const t = useTranslations("title");
   const isSeries = title.type === TitleType.SERIES;
-  const releaseYear = title.releaseDate?.slice(0, 4);
 
   const chips = [
     isSeries ? t("type.SERIES") : t("type.MOVIE"),
-    releaseYear,
+    releaseYear(title),
     title.runtime ? t("form.rail.runtime", { minutes: title.runtime }) : null,
   ].filter(Boolean) as string[];
 
@@ -165,9 +166,7 @@ export default function TitleCreated({ title, onCreateAnother }: TitleCreatedPro
           ) : (
             <TodoRow
               icon={<HourglassTopIcon sx={{ fontSize: 20, color: tokens.feedback.warning }} />}
-              title={
-                title.transcodingStatus === TranscodingStatus.COMPLETED ? t("created.transcoding.ready") : t("created.transcoding.pending")
-              }
+              title={isPlayable(title) ? t("created.transcoding.ready") : t("created.transcoding.pending")}
               description={t("created.transcoding.description")}
               action={
                 <Typography sx={{ fontSize: "13px", color: tokens.text.placeholder }}>{t("created.transcoding.automatic")}</Typography>
