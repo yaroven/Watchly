@@ -183,6 +183,11 @@ speed persist in `localStorage` (`player-preferences`). `StreamPlayer` in `featu
 adds the `?t=` position for the watch pages; the admin preview uses `VideoPlayer` directly, so
 it leaves the url alone.
 
+A new `src` restarts the player, and the api signs a different stream url on every request
+(valid for an hour). So both stream url hooks spread `streamUrlQueryOptions`
+(`shared/api/stream-url-query`): the url is reused for 50 minutes and never refetched on
+focus or reconnect while something is playing.
+
 ## Placeholder data
 
 Two fixture files are left, both inside `title`: `components/TitleOverview/mocks.ts`
