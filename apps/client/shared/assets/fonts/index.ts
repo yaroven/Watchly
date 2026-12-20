@@ -1,25 +1,15 @@
 import localFont from "next/font/local";
 
-const poppins = localFont({
-  src: [
-    { path: "./files/poppins-latin-300-normal.woff2", weight: "300" },
-    { path: "./files/poppins-latin-400-normal.woff2", weight: "400" },
-    { path: "./files/poppins-latin-500-normal.woff2", weight: "500" },
-    { path: "./files/poppins-latin-600-normal.woff2", weight: "600" },
-    { path: "./files/poppins-latin-700-normal.woff2", weight: "700" },
-  ],
+const onest = localFont({
+  src: "./files/onest-latin-wght-normal.woff2",
+  weight: "100 900",
   display: "swap",
   adjustFontFallback: false,
 });
 
-const poppinsExtended = localFont({
-  src: [
-    { path: "./files/poppins-latin-ext-300-normal.woff2", weight: "300" },
-    { path: "./files/poppins-latin-ext-400-normal.woff2", weight: "400" },
-    { path: "./files/poppins-latin-ext-500-normal.woff2", weight: "500" },
-    { path: "./files/poppins-latin-ext-600-normal.woff2", weight: "600" },
-    { path: "./files/poppins-latin-ext-700-normal.woff2", weight: "700" },
-  ],
+const onestExtended = localFont({
+  src: "./files/onest-latin-ext-wght-normal.woff2",
+  weight: "100 900",
   declarations: [
     {
       prop: "unicode-range",
@@ -29,9 +19,15 @@ const poppinsExtended = localFont({
   ],
   display: "swap",
   preload: false,
+  adjustFontFallback: false,
 });
 
-const fredoka = localFont({ src: "./files/fredoka-latin-wght-normal.woff2", weight: "300 700", display: "swap" });
+const onestCyrillic = localFont({
+  src: "./files/onest-cyrillic-wght-normal.woff2",
+  weight: "100 900",
+  declarations: [{ prop: "unicode-range", value: "U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116" }],
+  display: "swap",
+});
 
 const anton = localFont({ src: "./files/anton-latin-400-normal.woff2", weight: "400", display: "swap", preload: false });
 
@@ -54,8 +50,7 @@ const alumniSansCyrillic = localFont({
 const families = (...fonts: { style: { fontFamily: string } }[]) => fonts.map((font) => font.style.fontFamily).join(", ");
 
 export const fontVariables = {
-  "--font-body": families(poppins, poppinsExtended),
-  "--font-heading": families(fredoka),
+  "--font-body": families(onest, onestExtended, onestCyrillic),
   "--font-display": `${families(anton)}, Impact, "Arial Narrow", sans-serif`,
   "--font-tagline": `${families(alumniSans, alumniSansCyrillic)}, "Arial Narrow", sans-serif`,
 } as React.CSSProperties;

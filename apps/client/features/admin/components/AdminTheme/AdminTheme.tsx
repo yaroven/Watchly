@@ -5,15 +5,11 @@ import { createTheme, ThemeProvider, useTheme } from "@mui/material/styles";
 import { tokens } from "@shared/mui/theme";
 import { type ReactNode, useMemo } from "react";
 
-interface AdminThemeProps {
-  fontFamily: string;
-  children: ReactNode;
-}
+const ui = "var(--font-body), system-ui, sans-serif";
 
-export default function AdminTheme({ fontFamily, children }: AdminThemeProps) {
+export default function AdminTheme({ children }: { children: ReactNode }) {
   const base = useTheme();
   const theme = useMemo(() => {
-    const ui = `${fontFamily}, system-ui, sans-serif`;
     const heading = { fontFamily: ui, fontWeight: 600, letterSpacing: "-0.01em" };
     const control = { minHeight: 36, paddingBlock: 6, fontSize: "14px", fontWeight: 500, borderRadius: 8 };
 
@@ -54,15 +50,13 @@ export default function AdminTheme({ fontFamily, children }: AdminThemeProps) {
         MuiTabs: { styleOverrides: { root: { minHeight: 44 } } },
       },
     });
-  }, [base, fontFamily]);
+  }, [base]);
 
   return (
     <ThemeProvider theme={theme}>
       <GlobalStyles
         styles={{
           body: {
-            "--font-body": fontFamily,
-            "--font-heading": fontFamily,
             "--modal-bg": tokens.surface.default,
             "--modal-border": tokens.border.subtle,
             "--modal-radius": "14px",

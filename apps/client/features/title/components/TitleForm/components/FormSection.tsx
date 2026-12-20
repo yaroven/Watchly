@@ -42,10 +42,7 @@ export default function FormSection({ index, title, description, status, anchorI
         </Typography>
 
         <Box sx={{ flex: "1 1 0", minWidth: 0 }}>
-          <Typography
-            component="h2"
-            sx={{ fontFamily: "var(--font-heading)", fontSize: "19px", fontWeight: 600, color: tokens.text.primary }}
-          >
+          <Typography component="h2" sx={{ fontSize: "19px", fontWeight: 600, color: tokens.text.primary }}>
             {title}
           </Typography>
           <Typography sx={{ mt: "3px", fontSize: "13px", color: "text.secondary" }}>{description}</Typography>
