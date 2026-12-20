@@ -217,7 +217,8 @@
       "movies": "Movies",
       "series": "Series",
       "myWatchlist": "My Watchlist",
-      "watchlistError": "Could not load your watchlist right now."
+      "watchlistError": "Could not load your watchlist right now.",
+      "continueWatching": "Continue watching"
     },
     "sections": {
       "information": "Information",
@@ -262,7 +263,9 @@
       "runtime": "{minutes}m",
       "playLastEpisode": "Play Last Episode",
       "play": "Play",
-      "watchTrailer": "Watch Trailer"
+      "watchTrailer": "Watch Trailer",
+      "resume": "Continue watching",
+      "resumeEpisode": "Continue {code}"
     },
     "card": {
       "watchlistFailed": "Could not update your watchlist — try again",
@@ -271,7 +274,9 @@
       "signInToAdd": "Sign in to add to your watchlist",
       "removeFromWatchlist": "Remove from watchlist",
       "addToWatchlist": "Add to watchlist",
-      "saveFailed": "Could not save — tap to retry"
+      "saveFailed": "Could not save — tap to retry",
+      "minutesLeft": "{minutes} min left",
+      "watched": "Watched"
     },
     "spotlight": {
       "watchNow": "Watch now"

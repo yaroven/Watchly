@@ -30,7 +30,7 @@ say so when you do.
 - `features/<domain>/` — the real code: `api/` (service + query keys + hooks),
   `components/`, `schemas/` (zod), `index.ts` as the public surface. Slices: `admin`
   `artist` `auth` `comment` `episodes` `feature-flags` `genre` `player` `season` `title`
-  `title-engagement` `transcoding` `user` `watchlist`.
+  `title-engagement` `transcoding` `user` `watch-progress` `watchlist`.
 - `shared/` — `api/` (`client/`: the axios client, its interceptors and `createOperation`;
   `upload/`: files sent straight to storage; query and error helpers beside them), `lib/`, `mui/` (theme tokens), `ui/`, `assets/`.
 
@@ -203,6 +203,13 @@ through its documented `--media-*` properties: its class names are private. Volu
 speed persist in `localStorage` (`player-preferences`). `StreamPlayer` in `features/player`
 adds the `?t=` position for the watch pages; the admin preview uses `VideoPlayer` directly, so
 it leaves the url alone.
+
+`StreamPlayer` also saves where the viewer stopped (`features/watch-progress`), and "Continue
+watching" on the home page, the hero and the title page's play button resume from it. It lives
+in `localStorage` only, so it does not follow the viewer to another device, and it is kept per
+viewer key. An entry holds ids and numbers, never a name or a poster: those are read from the
+api in the page's language. A title is kept from 5% (or 30 seconds) to 95%; past that a movie
+leaves the list and a series moves to the next episode of the same season.
 
 A new `src` restarts the player, and the api signs a different stream url on every request
 (valid for an hour). So both stream url hooks spread `streamUrlQueryOptions`

@@ -14,7 +14,7 @@ interface SeriesPlaybackInput {
 
 export function useSeriesPlayback({ episodes, initialEpisodeId, initialEpisodeUrl }: SeriesPlaybackInput) {
   const [episodeParam, setEpisodeParam] = useQueryState("episode", { history: "replace", shallow: true, scroll: false });
-  const [startAt, setStartAt] = useState(readStartTime);
+  const [startAt, setStartAt] = useState<number>();
   const [autoPlay, setAutoPlay] = useState(false);
 
   const episode = useMemo(() => startEpisode(episodes, episodeParam ?? initialEpisodeId), [episodeParam, episodes, initialEpisodeId]);
@@ -34,13 +34,15 @@ export function useSeriesPlayback({ episodes, initialEpisodeId, initialEpisodeUr
     [setEpisodeParam],
   );
 
+  const next = useMemo(() => nextEpisode(episodes, episodeId), [episodes, episodeId]);
+
   const playNext = useCallback(() => {
-    const next = episodeId ? nextEpisode(episodes, episodeId) : undefined;
     if (next) select(next.id);
-  }, [episodeId, episodes, select]);
+  }, [next, select]);
 
   return {
     episode,
+    next,
     streamUrl,
     startAt,
     autoPlay,
@@ -48,10 +50,4 @@ export function useSeriesPlayback({ episodes, initialEpisodeId, initialEpisodeUr
     select,
     playNext,
   };
-}
-
-function readStartTime(): number {
-  if (typeof window === "undefined") return 0;
-  const seconds = Number.parseInt(new URLSearchParams(window.location.search).get("t") ?? "", 10);
-  return Number.isFinite(seconds) && seconds > 0 ? seconds : 0;
 }

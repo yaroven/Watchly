@@ -217,7 +217,8 @@
       "movies": "Фільми",
       "series": "Серіали",
       "myWatchlist": "Мій список",
-      "watchlistError": "Зараз не вдалося завантажити ваш список."
+      "watchlistError": "Зараз не вдалося завантажити ваш список.",
+      "continueWatching": "Продовжити перегляд"
     },
     "sections": {
       "information": "Інформація",
@@ -262,7 +263,9 @@
       "runtime": "{minutes} хв",
       "playLastEpisode": "Дивитися останній епізод",
       "play": "Дивитися",
-      "watchTrailer": "Дивитися трейлер"
+      "watchTrailer": "Дивитися трейлер",
+      "resume": "Продовжити перегляд",
+      "resumeEpisode": "Продовжити {code}"
     },
     "card": {
       "watchlistFailed": "Не вдалося оновити ваш список — спробуйте ще раз",
@@ -271,7 +274,9 @@
       "signInToAdd": "Увійдіть, щоб додати до списку",
       "removeFromWatchlist": "Прибрати зі списку",
       "addToWatchlist": "Додати до списку",
-      "saveFailed": "Не вдалося зберегти — натисніть, щоб повторити"
+      "saveFailed": "Не вдалося зберегти — натисніть, щоб повторити",
+      "minutesLeft": "Залишилося {minutes} хв",
+      "watched": "Переглянуто"
     },
     "spotlight": {
       "watchNow": "Дивитися зараз"

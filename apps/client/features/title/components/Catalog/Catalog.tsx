@@ -2,7 +2,7 @@
 
 import { CardTitle } from "@/features/title/schemas/title";
 import { APP } from "@/shared/lib/routes";
-import TitleCard from "@features/title/components/TitleCard";
+import TitleCard, { type CardPlayback } from "@features/title/components/TitleCard";
 import { ArrowForward as ArrowForwardIcon } from "@mui/icons-material";
 import { Box } from "@mui/material";
 import Skeleton from "@mui/material/Skeleton";
@@ -13,7 +13,7 @@ import { useTranslations } from "next-intl";
 
 interface CatalogProps {
   title: string;
-  items: CardTitle[];
+  items: (CardTitle & { playback?: CardPlayback })[];
   onViewAll?: () => void;
   viewAllLabel?: string;
   bleed?: boolean;
@@ -107,7 +107,9 @@ export default function Catalog({
       >
         {isLoading
           ? Array.from({ length: skeletonCount }, (_, index) => <TitleCardSkeleton key={index} />)
-          : items.map((item) => <TitleCard key={item.id} onClick={() => router.push(APP.TITLE(item.id))} {...item}></TitleCard>)}
+          : items.map((item) => (
+              <TitleCard key={item.id} onClick={() => router.push(item.playback?.href ?? APP.TITLE(item.id))} {...item}></TitleCard>
+            ))}
       </Box>
     </Box>
   );

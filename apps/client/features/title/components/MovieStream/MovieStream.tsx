@@ -16,7 +16,7 @@ export default function MovieStream({ title, streamUrl }: MovieStreamProps) {
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: "40px", pb: "64px" }}>
       {streamUrl ? (
-        <StreamPlayer src={streamUrl} />
+        <StreamPlayer src={streamUrl} subject={{ titleId: title.id }} />
       ) : (
         <Typography sx={{ color: "text.secondary", p: "24px" }}>{t("movieStreamUnavailable")}</Typography>
       )}

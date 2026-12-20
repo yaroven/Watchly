@@ -1,5 +1,6 @@
 "use client";
 
+import { useRecordWatch, type WatchSubject } from "@features/watch-progress";
 import Box from "@mui/material/Box";
 import VideoPlayer from "@shared/ui/VideoPlayer";
 import { parseAsInteger, useQueryState } from "nuqs";
@@ -7,16 +8,18 @@ import { useEffect, useState } from "react";
 
 interface StreamPlayerProps {
   src: string;
+  subject: WatchSubject;
   startAt?: number;
   autoPlay?: boolean;
   onEnded?: () => void;
 }
 
-export default function StreamPlayer({ src, startAt, autoPlay, onEnded }: StreamPlayerProps) {
+export default function StreamPlayer({ src, subject, startAt, autoPlay, onEnded }: StreamPlayerProps) {
   const [urlTime, setUrlTime] = useQueryState(
     "t",
     parseAsInteger.withDefault(0).withOptions({ shallow: true, history: "replace", throttleMs: 1000, scroll: false }),
   );
+  const recordWatch = useRecordWatch(subject);
   const [startTime] = useState(() => startAt ?? urlTime);
 
   useEffect(() => {
@@ -29,7 +32,10 @@ export default function StreamPlayer({ src, startAt, autoPlay, onEnded }: Stream
         src={src}
         startAt={startTime}
         autoPlay={autoPlay}
-        onTimeChange={(seconds) => void setUrlTime(Math.floor(seconds))}
+        onTimeChange={(seconds, duration) => {
+          void setUrlTime(Math.floor(seconds));
+          recordWatch(seconds, duration);
+        }}
         onEnded={onEnded}
       />
     </Box>
