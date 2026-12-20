@@ -1,9 +1,24 @@
 import { JwtConfig, JwtConfigName } from "@config/jwt.config";
 import { Auth } from "@decorators/auth.decorator";
 import { CurrentUserId } from "@decorators/current-user-id.decorator";
-import { Body, Controller, Get, Post, Req, Res, UnauthorizedException } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Req,
+  Res,
+  UnauthorizedException,
+} from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { ApiCreatedResponse, ApiOkResponse } from "@nestjs/swagger";
+import {
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiOperation,
+} from "@nestjs/swagger";
 import { AuthTokens } from "@services/auth/auth.service";
 import type { Request, Response } from "express";
 import { UserResponseDto } from "../users/dto/response/user-response.dto";
@@ -11,7 +26,11 @@ import { AuthEndpointService } from "./auth-endpoint.service";
 import { LoginRequestDto } from "./dto/request/login.dto";
 import { RegistrationRequestDto } from "./dto/request/registration.dto";
 import { AuthSessionResponseDto } from "./dto/response/auth-session-response.dto";
-import { REFRESH_COOKIE_NAME, setRefreshCookie } from "./utils/refresh-cookie.util";
+import {
+  clearRefreshCookie,
+  REFRESH_COOKIE_NAME,
+  setRefreshCookie,
+} from "./utils/refresh-cookie.util";
 
 @Controller("auth")
 export class AuthController {
@@ -50,6 +69,17 @@ export class AuthController {
 
     const tokens = await this.authService.refreshTokens(refreshToken);
     return this.respondWithSession(res, tokens);
+  }
+
+  @ApiOperation({
+    summary: "Sign out by dropping the refresh cookie",
+    description: "Needs no access token, so an expired session can still be ended.",
+  })
+  @ApiNoContentResponse()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Post("logout")
+  logout(@Res({ passthrough: true }) res: Response): void {
+    clearRefreshCookie(res);
   }
 
   private respondWithSession(res: Response, tokens: AuthTokens): AuthSessionResponseDto {

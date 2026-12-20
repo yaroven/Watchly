@@ -45,7 +45,6 @@
         "series": "Series",
         "genres": "Genres"
       },
-      "profileAlt": "User profile",
       "searchPlaceholder": "Search the series, movies ..."
     },
     "sidebar": {
@@ -88,6 +87,11 @@
       "previewAlt": "Selected file preview",
       "replace": "Replace file",
       "remove": "Remove file"
+    },
+    "userMenu": {
+      "open": "Account menu",
+      "signIn": "Sign in",
+      "signOut": "Sign out"
     }
   },
   "pages": {

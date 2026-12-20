@@ -165,6 +165,11 @@ clears the session. A timeout, a 5xx or a 429 must not — clearing on any failu
 viewer out over a dropped packet. Concurrent refreshes share one request
 (`refreshOnce`), the boot exchange in `Providers` included.
 
+Signing out is `endSession`. It asks the api to drop the cookie first and keeps the session
+when that fails, since a reload would sign the viewer back in. Then it clears the store and
+tells the other tabs through `session-channel`, which reload. `UserMenu` follows it with a
+full page load, so nothing of the viewer stays in the query cache.
+
 Services call the api through `createOperation` from `shared/api/client`. Every
 operation has three modes, and each goes through the same interceptors, so errors come
 back as `ApiError` and `Accept-Language` is set whichever is used:

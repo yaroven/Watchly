@@ -10,6 +10,10 @@ export default function refreshOnce(api: AxiosInstance): Promise<string> {
   return refreshPromise;
 }
 
+export async function pendingRefresh(): Promise<void> {
+  await refreshPromise?.catch(() => undefined);
+}
+
 export function __resetRefreshForTests() {
   refreshPromise = null;
 }
