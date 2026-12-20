@@ -23,13 +23,14 @@ const skinStyle = {
 interface VideoPlayerProps {
   src: string;
   startAt?: number;
+  autoPlay?: boolean;
   onTimeChange?: (seconds: number) => void;
   onEnded?: () => void;
 }
 
 type VideoEvent = SyntheticEvent<HTMLVideoElement>;
 
-export default function VideoPlayer({ src, startAt = 0, onTimeChange, onEnded }: VideoPlayerProps) {
+export default function VideoPlayer({ src, startAt = 0, autoPlay = false, onTimeChange, onEnded }: VideoPlayerProps) {
   const locale = useLocale();
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -58,6 +59,7 @@ export default function VideoPlayer({ src, startAt = 0, onTimeChange, onEnded }:
             ref={videoRef}
             src={src}
             playsInline
+            autoPlay={autoPlay}
             onLoadedMetadata={seekToStart}
             onTimeUpdate={(event) => !event.currentTarget.paused && reportTime(event)}
             onSeeked={reportTime}

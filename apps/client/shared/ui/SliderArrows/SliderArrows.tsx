@@ -7,7 +7,7 @@ import type { SxProps, Theme } from "@mui/material/styles";
 import { tokens } from "@shared/mui/theme";
 import { useTranslations } from "next-intl";
 
-export type SliderItemLabel = "item" | "title" | "story" | "episode";
+export type SliderItemLabel = "item" | "title" | "episode";
 
 interface SliderArrowsProps {
   onPrev: () => void;

@@ -8,10 +8,11 @@ import { useEffect, useState } from "react";
 interface StreamPlayerProps {
   src: string;
   startAt?: number;
+  autoPlay?: boolean;
   onEnded?: () => void;
 }
 
-export default function StreamPlayer({ src, startAt, onEnded }: StreamPlayerProps) {
+export default function StreamPlayer({ src, startAt, autoPlay, onEnded }: StreamPlayerProps) {
   const [urlTime, setUrlTime] = useQueryState(
     "t",
     parseAsInteger.withDefault(0).withOptions({ shallow: true, history: "replace", throttleMs: 1000, scroll: false }),
@@ -24,7 +25,13 @@ export default function StreamPlayer({ src, startAt, onEnded }: StreamPlayerProp
 
   return (
     <Box sx={{ "--media-border-radius": "20px", padding: "2px", borderRadius: "22px", backgroundColor: "primary.main" }}>
-      <VideoPlayer src={src} startAt={startTime} onTimeChange={(seconds) => void setUrlTime(Math.floor(seconds))} onEnded={onEnded} />
+      <VideoPlayer
+        src={src}
+        startAt={startTime}
+        autoPlay={autoPlay}
+        onTimeChange={(seconds) => void setUrlTime(Math.floor(seconds))}
+        onEnded={onEnded}
+      />
     </Box>
   );
 }

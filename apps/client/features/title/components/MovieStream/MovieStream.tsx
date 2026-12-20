@@ -1,6 +1,5 @@
 import { StreamPlayer } from "@features/player";
 import StreamFilmInfo from "@features/title/components/StreamFilmInfo";
-import StreamPhotos from "@features/title/components/StreamPhotos";
 import TitleReviews from "@features/title/components/TitleReviews";
 import type { Title } from "@features/title/schemas/title";
 import Box from "@mui/material/Box";
@@ -23,7 +22,6 @@ export default function MovieStream({ title, streamUrl }: MovieStreamProps) {
       )}
 
       <StreamFilmInfo title={title} />
-      <StreamPhotos title={title} />
       <TitleReviews title={title} />
     </Box>
   );

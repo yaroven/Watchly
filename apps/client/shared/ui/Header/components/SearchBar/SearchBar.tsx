@@ -1,6 +1,6 @@
 "use client";
 
-import { Search as SearchIcon, Tune as TuneIcon } from "@mui/icons-material";
+import { Search as SearchIcon } from "@mui/icons-material";
 import Input, { InputProps } from "@mui/material/Input";
 import InputAdornment from "@mui/material/InputAdornment";
 import { inputVariants, tokens } from "@shared/mui/theme";
@@ -19,11 +19,6 @@ export default function SearchBar({ placeholder, ...rest }: SearchBarProps) {
       startAdornment={
         <InputAdornment position="start">
           <SearchIcon sx={{ color: tokens.text.secondary }} />
-        </InputAdornment>
-      }
-      endAdornment={
-        <InputAdornment position="end" sx={{ display: { xs: "none", sm: "flex" } }}>
-          <TuneIcon sx={{ fontSize: 20, color: tokens.text.field }} />
         </InputAdornment>
       }
       sx={{

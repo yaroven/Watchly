@@ -38,16 +38,8 @@ const nextConfig: NextConfig = {
     dangerouslyAllowLocalIP: Boolean(s3InternalOrigin) && process.env.NODE_ENV !== "production",
     remotePatterns: [
       {
-        protocol: "https",
-        hostname: process.env.NEXT_PUBLIC_REMOTE_IMAGE_HOSTNAME || "m.media-amazon.com",
-      },
-      {
         protocol: "http",
         hostname: "localhost",
-      },
-      {
-        protocol: "https",
-        hostname: "picsum.photos",
       },
       {
         protocol: s3ImageProtocol,

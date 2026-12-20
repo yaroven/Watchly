@@ -70,26 +70,12 @@ const filterFieldSx = {
   alignItems: "center",
 } as const;
 
-const DISABLED_FILTERS = ["ageRating", "artist", "country", "order", "quality"] as const;
-
 function FilterField({ label, children }: { label: string; children: ReactNode }) {
   return (
     <Box sx={filterFieldSx}>
       <Typography sx={{ fontWeight: 600, color: tokens.text.primary }}>{label}</Typography>
       {children}
     </Box>
-  );
-}
-
-function DisabledFilter({ label }: { label: string }) {
-  const t = useTranslations("title.search.filters");
-
-  return (
-    <FilterField label={label}>
-      <MuiSelect fullWidth displayEmpty value="" disabled MenuProps={menuProps} sx={selectSx}>
-        <MenuItem value="">{t("all")}</MenuItem>
-      </MuiSelect>
-    </FilterField>
   );
 }
 
@@ -241,10 +227,6 @@ export default function SearchResults() {
               sx={selectSx}
             />
           </FilterField>
-
-          {DISABLED_FILTERS.map((key) => (
-            <DisabledFilter key={key} label={t(`filters.${key}`)} />
-          ))}
         </Box>
       </Box>
 

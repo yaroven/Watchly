@@ -15,7 +15,6 @@
     "login": {
       "heading": "вхід",
       "rememberMe": "Запам'ятати мене",
-      "forgotPassword": "Забули пароль?",
       "submit": "Увійти",
       "submitting": "Вхід…",
       "noAccount": "Немає акаунта? <link>Створіть його!</link>"
@@ -25,14 +24,6 @@
       "submit": "Зареєструватися",
       "submitting": "Створюємо акаунт…",
       "haveAccount": "Вже маєте акаунт? <link>Увійдіть!</link>"
-    },
-    "social": {
-      "divider": "Або через",
-      "provider": {
-        "google": "Продовжити з Google",
-        "apple": "Продовжити з Apple",
-        "facebook": "Продовжити з Facebook"
-      }
     },
     "errors": {
       "invalidCredentials": "Невірний email або пароль.",
@@ -72,23 +63,17 @@
       "previous": {
         "item": "Попередній елемент",
         "title": "Попередній тайтл",
-        "story": "Попередня новина",
         "episode": "Попередній епізод"
       },
       "next": {
         "item": "Наступний елемент",
         "title": "Наступний тайтл",
-        "story": "Наступна новина",
         "episode": "Наступний епізод"
       }
     },
     "heroSlider": {
       "watch": "Дивитися",
       "trailer": "Трейлер"
-    },
-    "hotNews": {
-      "heading": "Гарячі новини",
-      "position": "{current}/{total}"
     },
     "pagination": {
       "previous": "Попередня сторінка",
@@ -248,10 +233,6 @@
       "emptySeason": "Епізоди цього сезону ще не додано.",
       "streamUnavailable": "Відеострім для вибраного епізоду ще недоступний.",
       "streamLabel": "(Сезон {season}, епізод {episode})"
-    },
-    "photos": {
-      "heading": "Фото",
-      "add": "Додати фото"
     },
     "engagement": {
       "copied": "Скопійовано",
@@ -530,12 +511,7 @@
         "all": "Усі",
         "genre": "Жанр",
         "director": "Режисер",
-        "network": "Мережа",
-        "ageRating": "Вікове обмеження",
-        "artist": "Актор",
-        "country": "Країна",
-        "order": "Порядок",
-        "quality": "Якість"
+        "network": "Мережа"
       }
     },
     "validation": {
@@ -776,10 +752,7 @@
         "titles": "Керування контентом",
         "fallback": "Адмінка"
       },
-      "searchPlaceholder": "Пошук тайтлів...",
-      "avatarAlt": "Адміністратор",
-      "userName": "Адміністратор",
-      "userRole": "Суперадмін"
+      "searchPlaceholder": "Пошук тайтлів..."
     },
     "sidebar": {
       "badge": "Адмін",

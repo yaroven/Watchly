@@ -1,4 +1,5 @@
 import { routing } from "@shared/i18n/routing";
+import { APP_URL } from "@shared/lib/env";
 import Providers from "@shared/providers";
 import type { Metadata } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const t = await getTranslations({ locale, namespace: "pages.metadata" });
 
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:4000"),
+    metadataBase: new URL(APP_URL),
     title: "Watchly",
     description: t("description"),
   };

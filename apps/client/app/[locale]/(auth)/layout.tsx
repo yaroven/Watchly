@@ -1,9 +1,10 @@
 import ExpandMore from "@mui/icons-material/ExpandMore";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import { Link } from "@shared/i18n/navigation";
+import { APP } from "@shared/lib/routes";
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
-import Link from "next/link";
 
 const NAV_LINKS = ["home", "about", "contact"] as const;
 
@@ -72,7 +73,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         }}
       >
         <Box sx={{ position: { md: "absolute" }, top: 32, right: 48 }}>
-          <Link href="/apps/client/public" style={{ display: "flex" }}>
+          <Link href={APP.DISCOVER} style={{ display: "flex" }}>
             <Image src="/logo.png" alt="Watchly" width={140} height={31} />
           </Link>
         </Box>

@@ -38,8 +38,6 @@ interface CommentCardProps {
   listRefreshFailed?: boolean;
 }
 
-const FALLBACK_AVATAR = "https://picsum.photos/id/1074/120/120";
-
 function relativeTimeArgs(postedAt: Date): [Date, { now: Date; unit: "minute" | "hour" | "day" }] {
   const now = new Date();
   const diffMs = now.getTime() - postedAt.getTime();
@@ -132,7 +130,7 @@ export default function CommentCard({ comment, titleId, depth = 0, listRefreshFa
           </Box>
         )}
 
-        <Avatar src={comment.author.avatarUrl ?? FALLBACK_AVATAR} alt={comment.author.name} size={isReply ? 36 : 48} />
+        <Avatar src={comment.author.avatarUrl} alt={comment.author.name} size={isReply ? 36 : 48} />
         <Box sx={{ flex: 1, display: "flex", flexDirection: "column", gap: "8px", minWidth: 0 }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
             <Typography sx={{ fontSize: isReply ? "15px" : "16px", fontWeight: 600 }}>{comment.author.name}</Typography>

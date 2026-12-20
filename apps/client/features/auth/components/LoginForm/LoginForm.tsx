@@ -23,7 +23,6 @@ import { useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import AuthService from "../../api/auth.service";
 import { createLoginSchema, LoginFormValues } from "../../schemas/auth";
-import SocialAuthButtons from "../SocialAuthButtons";
 
 export default function LoginForm() {
   const t = useTranslations("auth");
@@ -118,8 +117,6 @@ export default function LoginForm() {
             />
           )}
         />
-
-        <Typography sx={{ fontSize: "14px", color: "text.secondary", cursor: "default" }}>{t("login.forgotPassword")}</Typography>
       </Box>
 
       {error && (
@@ -141,8 +138,6 @@ export default function LoginForm() {
       >
         {isSubmitting ? t("login.submitting") : t("login.submit")}
       </Button>
-
-      <SocialAuthButtons />
 
       <Typography sx={{ textAlign: "center", fontSize: "14px", color: "text.secondary" }}>
         {t.rich("login.noAccount", {

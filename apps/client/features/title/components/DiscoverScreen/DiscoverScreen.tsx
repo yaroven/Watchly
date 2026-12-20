@@ -13,10 +13,8 @@ import { Box } from "@mui/material";
 import Typography from "@mui/material/Typography";
 import { useRouter } from "@shared/i18n/navigation";
 import HeroSlider, { type SliderTitle } from "@shared/ui/HeroSlider";
-import HotNewsSection from "@shared/ui/HotNewsSection";
 import { useTranslations } from "next-intl";
 import TitleRow from "./components/TitleRow";
-import { news } from "./mocks";
 
 const HERO_SLOTS = 3;
 const SPOTLIGHT_SLOTS = 3;
@@ -72,12 +70,9 @@ export default function DiscoverScreen() {
 
   return (
     <Box>
-      <Box sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, gap: "32px", mb: "40px" }}>
-        <Box sx={{ flex: "1 1 auto", minWidth: 0, display: "flex", flexDirection: "column", gap: "32px" }}>
-          {!!heroTitles.length && <HeroSlider titles={heroTitles} />}
-          <Catalog title={t("recommended")} items={items} onViewAll={viewAllTitles} />
-        </Box>
-        <HotNewsSection news={news} />
+      <Box sx={{ display: "flex", flexDirection: "column", gap: "32px", mb: "40px" }}>
+        {!!heroTitles.length && <HeroSlider titles={heroTitles} />}
+        <Catalog title={t("recommended")} items={items} onViewAll={viewAllTitles} />
       </Box>
       <Box sx={{ display: "flex", flexDirection: "column", gap: "34px" }}>
         <TitleRow heading={t("movies")} type={TitleType.MOVIE} />

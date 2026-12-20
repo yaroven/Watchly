@@ -9,7 +9,6 @@ import MenuButton from "@shared/ui/Sidebar/components/MenuButton";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import Notification from "./components/Notification";
 import SearchBar from "./components/SearchBar";
 
 export default function Header() {
@@ -71,7 +70,6 @@ export default function Header() {
             if (e.key === "Enter") submitSearch();
           }}
         />
-        <Notification hasNotifications={false} />
         <Avatar src="https://www.svgrepo.com/show/384670/account-avatar-profile-user.svg" alt={t("profileAlt")} />
       </Box>
     </Box>

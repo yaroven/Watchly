@@ -15,7 +15,6 @@
     "login": {
       "heading": "login",
       "rememberMe": "Remember Me",
-      "forgotPassword": "Forgot Password?",
       "submit": "Login",
       "submitting": "Logging in…",
       "noAccount": "Don't have an account? <link>Create Account!</link>"
@@ -25,14 +24,6 @@
       "submit": "Register",
       "submitting": "Creating account…",
       "haveAccount": "Already have an account? <link>Login!</link>"
-    },
-    "social": {
-      "divider": "Continue With",
-      "provider": {
-        "google": "Continue with Google",
-        "apple": "Continue with Apple",
-        "facebook": "Continue with Facebook"
-      }
     },
     "errors": {
       "invalidCredentials": "Wrong email or password.",
@@ -72,23 +63,17 @@
       "previous": {
         "item": "Previous item",
         "title": "Previous title",
-        "story": "Previous story",
         "episode": "Previous episode"
       },
       "next": {
         "item": "Next item",
         "title": "Next title",
-        "story": "Next story",
         "episode": "Next episode"
       }
     },
     "heroSlider": {
       "watch": "Watch",
       "trailer": "Trailer"
-    },
-    "hotNews": {
-      "heading": "Hot News",
-      "position": "{current}/{total}"
     },
     "pagination": {
       "previous": "Previous page",
@@ -248,10 +233,6 @@
       "emptySeason": "Episodes for this season have not been added yet.",
       "streamUnavailable": "Video stream is not available for the selected episode yet.",
       "streamLabel": "(Season {season}, Episode {episode})"
-    },
-    "photos": {
-      "heading": "Photos",
-      "add": "Add Photo"
     },
     "engagement": {
       "copied": "Copied",
@@ -530,12 +511,7 @@
         "all": "All",
         "genre": "Genre",
         "director": "Director",
-        "network": "Network",
-        "ageRating": "Age rating",
-        "artist": "Artist",
-        "country": "Country",
-        "order": "Order",
-        "quality": "Quality"
+        "network": "Network"
       }
     },
     "validation": {
@@ -776,10 +752,7 @@
         "titles": "Content Management",
         "fallback": "Admin"
       },
-      "searchPlaceholder": "Search titles...",
-      "avatarAlt": "Admin user",
-      "userName": "Admin User",
-      "userRole": "Super Admin"
+      "searchPlaceholder": "Search titles..."
     },
     "sidebar": {
       "badge": "Admin",

@@ -5,7 +5,6 @@ import { StreamPlayer } from "@features/player";
 import type { Season } from "@features/season";
 import StreamEpisodesSidebar from "@features/title/components/StreamEpisodesSidebar";
 import StreamFilmInfo from "@features/title/components/StreamFilmInfo";
-import StreamPhotos from "@features/title/components/StreamPhotos";
 import TitleReviews from "@features/title/components/TitleReviews";
 import type { Title } from "@features/title/schemas/title";
 import Box from "@mui/material/Box";
@@ -31,6 +30,7 @@ export default function SeriesStream({ title, season, episodes, initialEpisodeUr
     episode: activeEpisode,
     streamUrl,
     startAt,
+    autoPlay,
     isLoading: isStreamLoading,
     select,
     playNext,
@@ -53,7 +53,7 @@ export default function SeriesStream({ title, season, episodes, initialEpisodeUr
           {isStreamLoading ? (
             <VideoPlayerSkeleton />
           ) : streamUrl ? (
-            <StreamPlayer key={activeEpisodeId} src={streamUrl} startAt={startAt} onEnded={playNext} />
+            <StreamPlayer key={activeEpisodeId} src={streamUrl} startAt={startAt} autoPlay={autoPlay} onEnded={playNext} />
           ) : (
             <Typography sx={{ color: "text.secondary", p: "24px" }}>{t("streamUnavailable")}</Typography>
           )}
@@ -75,7 +75,6 @@ export default function SeriesStream({ title, season, episodes, initialEpisodeUr
         title={title}
         episodeLabel={activeEpisode ? t("streamLabel", { season: season.number, episode: activeEpisode.number }) : undefined}
       />
-      <StreamPhotos title={title} />
       <TitleReviews title={title} />
     </Box>
   );

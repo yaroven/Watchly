@@ -15,6 +15,7 @@ interface SeriesPlaybackInput {
 export function useSeriesPlayback({ episodes, initialEpisodeId, initialEpisodeUrl }: SeriesPlaybackInput) {
   const [episodeParam, setEpisodeParam] = useQueryState("episode", { history: "replace", shallow: true, scroll: false });
   const [startAt, setStartAt] = useState(readStartTime);
+  const [autoPlay, setAutoPlay] = useState(false);
 
   const episode = useMemo(() => startEpisode(episodes, episodeParam ?? initialEpisodeId), [episodeParam, episodes, initialEpisodeId]);
   const episodeId = episode?.id ?? "";
@@ -27,6 +28,7 @@ export function useSeriesPlayback({ episodes, initialEpisodeId, initialEpisodeUr
   const select = useCallback(
     (id: string) => {
       setStartAt(0);
+      setAutoPlay(true);
       void setEpisodeParam(id);
     },
     [setEpisodeParam],
@@ -41,6 +43,7 @@ export function useSeriesPlayback({ episodes, initialEpisodeId, initialEpisodeUr
     episode,
     streamUrl,
     startAt,
+    autoPlay,
     isLoading: canPlay && !usesServerUrl && isPending,
     select,
     playNext,

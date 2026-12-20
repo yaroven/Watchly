@@ -2,11 +2,9 @@
 
 import { Search as SearchIcon } from "@mui/icons-material";
 import { Box, Input, InputAdornment, Typography } from "@mui/material";
-import { alpha } from "@mui/material/styles";
 import { usePathname, useRouter } from "@shared/i18n/navigation";
 import { ADMIN } from "@shared/lib/routes";
 import { inputVariants, tokens } from "@shared/mui/theme";
-import Avatar from "@shared/ui/Avatar";
 import MenuButton from "@shared/ui/Sidebar/components/MenuButton";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useRef, useState } from "react";
@@ -104,25 +102,6 @@ export default function AdminHeader() {
                 gap: "10px",
               }}
             />
-          </Box>
-
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: "12px",
-              pl: { xs: 0, md: "12px" },
-              pr: { xs: 0, md: "18px" },
-              py: { xs: 0, md: "6px" },
-              borderRadius: "999px",
-              border: { xs: 0, md: `1px solid ${alpha(tokens.border.subtle, 0.8)}` },
-            }}
-          >
-            <Avatar src="https://www.svgrepo.com/show/384670/account-avatar-profile-user.svg" alt={t("header.avatarAlt")} />
-            <Box sx={{ display: { xs: "none", md: "flex" }, flexDirection: "column" }}>
-              <Typography sx={{ fontSize: "16px", fontWeight: 600, color: tokens.text.primary }}>{t("header.userName")}</Typography>
-              <Typography sx={{ fontSize: "14px", color: "text.secondary" }}>{t("header.userRole")}</Typography>
-            </Box>
           </Box>
         </Box>
       </Box>

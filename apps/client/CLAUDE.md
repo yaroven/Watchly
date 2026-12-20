@@ -54,7 +54,10 @@ barrel there would make a load-order cycle.
   bare `1fr` grows with its content and stretches the page.
 - MUI: use theme tokens from `shared/mui/theme` (`tokens`, `inputVariants`) rather than
   raw hex. There is a sass dependency but it is not the styling path.
-- New remote image hosts go in `next.config.ts` **and** `.env.example`.
+- Images come from our own storage, so `next.config.ts` allows only the `NEXT_PUBLIC_S3_*`
+  hosts. Read an env var the deployed app cannot work without through `requireInProduction`
+  (`shared/lib/env`), which fails `next build` when it is missing. Pass it as a literal
+  `process.env.NEXT_PUBLIC_X`: Next inlines it by name.
 - **Feature flags come from the api, never from env.** `GET /feature-flags` is the only
   source; there is no `NEXT_PUBLIC_FF_*` and must not be one, since that is baked at
   build time and would be a second source of truth against the api's own gate. Read a
@@ -170,7 +173,8 @@ zod schema in `<slice>/schemas` and the shared pieces (dates, pages, translation
 `shared/api/response-schemas`. The entity type is `z.infer` of that schema, and dates
 arrive as `Date`. A body of another shape is logged with the paths that differ and thrown
 as `InvalidResponseError`, so a field the api starts omitting or nulling fails the whole
-read: change the schema in the same change as the api's DTO. Fields a schema does not name
+read: change the schema in the same change as the api's DTO (`types/api-contract.ts` catches a
+mismatch, see the root `CLAUDE.md`). Fields a schema does not name
 are dropped. `/auth/refresh` stays outside this, since `identityFrom` decides what is usable.
 
 Only the default refreshes or retries. A request whose `Authorization` was set by the
@@ -196,7 +200,6 @@ focus or reconnect while something is playing.
 
 ## Placeholder data
 
-Two fixture files are left, both inside `title`: `components/TitleOverview/mocks.ts`
-(stream photos, read by `StreamPhotos`) and `components/DiscoverScreen/mocks.ts` (the
-news rail). The public cast is the real localized read. Delete a fixture when its screen
-gets a backend.
+No screen renders fixture data. A control or section whose backend does not exist yet stays
+out of the interface instead of showing a mock or a disabled button; add it together with
+the api it needs.

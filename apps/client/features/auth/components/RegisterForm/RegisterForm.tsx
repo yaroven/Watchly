@@ -22,7 +22,6 @@ import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import AuthService from "../../api/auth.service";
 import { createRegisterSchema, RegisterFormValues } from "../../schemas/auth";
-import SocialAuthButtons from "../SocialAuthButtons";
 
 export default function RegisterForm() {
   const t = useTranslations("auth");
@@ -150,8 +149,6 @@ export default function RegisterForm() {
       >
         {isSubmitting ? t("register.submitting") : t("register.submit")}
       </Button>
-
-      <SocialAuthButtons />
 
       <Typography sx={{ textAlign: "center", fontSize: "14px", color: "text.secondary" }}>
         {t.rich("register.haveAccount", {
