@@ -58,6 +58,7 @@
       "searchPlaceholder": "Search the series, movies ..."
     },
     "sidebar": {
+      "open": "Open menu",
       "menu": "Menu",
       "nav": {
         "discover": "Discover",

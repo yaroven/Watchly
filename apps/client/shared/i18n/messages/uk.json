@@ -58,6 +58,7 @@
       "searchPlaceholder": "Шукайте серіали, фільми ..."
     },
     "sidebar": {
+      "open": "Відкрити меню",
       "menu": "Меню",
       "nav": {
         "discover": "Огляд",

@@ -22,14 +22,16 @@ export default function SearchBar({ placeholder, ...rest }: SearchBarProps) {
         </InputAdornment>
       }
       endAdornment={
-        <InputAdornment position="end">
+        <InputAdornment position="end" sx={{ display: { xs: "none", sm: "flex" } }}>
           <TuneIcon sx={{ fontSize: 20, color: tokens.text.field }} />
         </InputAdornment>
       }
       sx={{
         ...inputVariants.pill,
         height: 48,
-        width: 320,
+        width: { xs: "auto", lg: 320 },
+        flex: { xs: "1 1 0", lg: "0 0 auto" },
+        minWidth: 0,
         borderRadius: "16px",
         backgroundColor: "#141414",
         border: `1px solid ${tokens.border.subtle}`,

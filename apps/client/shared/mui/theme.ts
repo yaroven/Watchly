@@ -80,6 +80,11 @@ export const tmovieTheme = createTheme({
     button: { textTransform: "none", fontWeight: 400 },
   },
   components: {
+    MuiCssBaseline: {
+      styleOverrides: {
+        "@supports (-webkit-touch-callout: none)": { "input, textarea, select": { fontSize: "16px !important" } },
+      },
+    },
     MuiButton: {
       defaultProps: {
         disableElevation: true,

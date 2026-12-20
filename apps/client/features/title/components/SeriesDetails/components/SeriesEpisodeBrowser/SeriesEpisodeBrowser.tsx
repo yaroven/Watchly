@@ -46,6 +46,7 @@ export default function SeriesEpisodeBrowser({ titleId, seasons, episodes, curre
     <Box
       sx={{
         position: "relative",
+        mt: { xs: "56px", md: 0 },
         borderRadius: "20px",
         overflow: "visible",
         border: "1px solid transparent",

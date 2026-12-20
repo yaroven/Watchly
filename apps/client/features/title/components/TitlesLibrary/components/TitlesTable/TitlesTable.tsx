@@ -28,6 +28,8 @@ const HEAD_CELL_SX = {
   fontSize: "12px",
 };
 
+const WIDE_CELL_SX = { display: { xs: "none", sm: "table-cell" } };
+
 const SKELETON_ROWS = Array.from({ length: 6 }, (_, index) => index);
 
 export default function TitlesTable({ titles, loading }: TitlesTableProps) {
@@ -40,9 +42,9 @@ export default function TitlesTable({ titles, loading }: TitlesTableProps) {
           <TableHead>
             <TableRow>
               <TableCell sx={HEAD_CELL_SX}>{t("title")}</TableCell>
-              <TableCell sx={HEAD_CELL_SX}>{t("year")}</TableCell>
-              <TableCell sx={HEAD_CELL_SX}>{t("type")}</TableCell>
-              <TableCell sx={HEAD_CELL_SX}>{t("status")}</TableCell>
+              <TableCell sx={{ ...HEAD_CELL_SX, ...WIDE_CELL_SX }}>{t("year")}</TableCell>
+              <TableCell sx={{ ...HEAD_CELL_SX, ...WIDE_CELL_SX }}>{t("type")}</TableCell>
+              <TableCell sx={{ ...HEAD_CELL_SX, ...WIDE_CELL_SX }}>{t("status")}</TableCell>
               <TableCell sx={HEAD_CELL_SX}>{t("actions")}</TableCell>
             </TableRow>
           </TableHead>
@@ -60,13 +62,13 @@ export default function TitlesTable({ titles, loading }: TitlesTableProps) {
                       </Box>
                     </Box>
                   </TableCell>
-                  <TableCell>
+                  <TableCell sx={WIDE_CELL_SX}>
                     <Skeleton variant="text" width={40} height={22} />
                   </TableCell>
-                  <TableCell>
+                  <TableCell sx={WIDE_CELL_SX}>
                     <Skeleton variant="rounded" width={70} height={24} sx={{ borderRadius: "999px" }} />
                   </TableCell>
-                  <TableCell>
+                  <TableCell sx={WIDE_CELL_SX}>
                     <Skeleton variant="rounded" width={90} height={24} sx={{ borderRadius: "999px" }} />
                   </TableCell>
                   <TableCell>

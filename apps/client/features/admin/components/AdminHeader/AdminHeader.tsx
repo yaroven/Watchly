@@ -7,6 +7,7 @@ import { usePathname, useRouter } from "@shared/i18n/navigation";
 import { ADMIN } from "@shared/lib/routes";
 import { inputVariants, tokens } from "@shared/mui/theme";
 import Avatar from "@shared/ui/Avatar";
+import MenuButton from "@shared/ui/Sidebar/components/MenuButton";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
@@ -59,17 +60,20 @@ export default function AdminHeader() {
         position: "sticky",
         top: 0,
         zIndex: 30,
-        pl: "32px",
-        pr: "24px",
-        pt: "28px",
-        pb: "24px",
+        pl: { xs: "16px", md: "32px" },
+        pr: { xs: "16px", md: "24px" },
+        pt: { xs: "12px", md: "28px" },
+        pb: { xs: "12px", md: "24px" },
         backgroundColor: tokens.surface.default,
         borderBottom: "1px solid",
         borderColor: tokens.border.subtle,
       }}
     >
-      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "24px", flexWrap: "wrap" }}>
-        <Box>
+      <Box
+        sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: { xs: "12px", md: "24px" }, flexWrap: "wrap" }}
+      >
+        <MenuButton />
+        <Box sx={{ flex: { xs: "1 1 0", md: "0 1 auto" }, minWidth: 0 }}>
           <Typography
             sx={{ fontSize: "12px", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "text.secondary" }}
           >
@@ -80,8 +84,8 @@ export default function AdminHeader() {
           </Typography>
         </Box>
 
-        <Box sx={{ display: "flex", alignItems: "center", gap: "20px" }}>
-          <Box component="form" onSubmit={handleSearchSubmit}>
+        <Box sx={{ display: { xs: "contents", md: "flex" }, alignItems: "center", gap: "20px" }}>
+          <Box component="form" onSubmit={handleSearchSubmit} sx={{ order: { xs: 1, md: 0 }, flex: { xs: "1 1 100%", md: "0 0 auto" } }}>
             <Input
               disableUnderline
               placeholder={t("header.searchPlaceholder")}
@@ -94,7 +98,7 @@ export default function AdminHeader() {
               }
               sx={{
                 ...inputVariants.pill,
-                width: 260,
+                width: { xs: "100%", md: 260 },
                 border: "1px solid",
                 borderColor: tokens.border.subtle,
                 gap: "10px",
@@ -107,16 +111,15 @@ export default function AdminHeader() {
               display: "flex",
               alignItems: "center",
               gap: "12px",
-              pl: "12px",
-              pr: "18px",
-              py: "6px",
+              pl: { xs: 0, md: "12px" },
+              pr: { xs: 0, md: "18px" },
+              py: { xs: 0, md: "6px" },
               borderRadius: "999px",
-              border: "1px solid",
-              borderColor: alpha(tokens.border.subtle, 0.8),
+              border: { xs: 0, md: `1px solid ${alpha(tokens.border.subtle, 0.8)}` },
             }}
           >
             <Avatar src="https://www.svgrepo.com/show/384670/account-avatar-profile-user.svg" alt={t("header.avatarAlt")} />
-            <Box sx={{ display: "flex", flexDirection: "column" }}>
+            <Box sx={{ display: { xs: "none", md: "flex" }, flexDirection: "column" }}>
               <Typography sx={{ fontSize: "16px", fontWeight: 600, color: tokens.text.primary }}>{t("header.userName")}</Typography>
               <Typography sx={{ fontSize: "14px", color: "text.secondary" }}>{t("header.userRole")}</Typography>
             </Box>

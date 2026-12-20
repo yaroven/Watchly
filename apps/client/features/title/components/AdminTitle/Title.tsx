@@ -25,6 +25,8 @@ interface TitleProps extends Title {
   to: string;
 }
 
+const wideCellSx = { display: { xs: "none", sm: "table-cell" } };
+
 export default function Title({ id, createdAt, name, posterUrl, transcodingStatus, type, content, to }: TitleProps) {
   const t = useTranslations("title");
   const format = useFormatter();
@@ -53,15 +55,18 @@ export default function Title({ id, createdAt, name, posterUrl, transcodingStatu
       >
         <TableCell>
           <TitleIdentity name={name} posterUrl={posterUrl} to={to} type={type} untranslated={content.fallback} />
+          <Box sx={{ display: { sm: "none" }, mt: "12px" }}>
+            <TitleStatusBadge status={transcodingStatus} />
+          </Box>
         </TableCell>
 
-        <TableCell sx={{ color: "text.secondary", fontWeight: 700 }}>{createdYear}</TableCell>
+        <TableCell sx={{ ...wideCellSx, color: "text.secondary", fontWeight: 700 }}>{createdYear}</TableCell>
 
-        <TableCell>
+        <TableCell sx={wideCellSx}>
           <Chip size="small" label={typeLabel} />
         </TableCell>
 
-        <TableCell>
+        <TableCell sx={wideCellSx}>
           <TitleStatusBadge status={transcodingStatus} />
         </TableCell>
 

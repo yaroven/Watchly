@@ -3,20 +3,18 @@
 import { ADMIN, APP } from "@/shared/lib/routes";
 import Role from "@/types/role";
 import { AdminPanelSettings as AdminPanelSettingsIcon, Bookmark as BookmarkIcon, Explore as ExploreIcon } from "@mui/icons-material";
-import { Box, Drawer, List, Typography } from "@mui/material";
+import { Box, List, Typography } from "@mui/material";
 import { Link, usePathname } from "@shared/i18n/navigation";
 import { useViewer } from "@shared/lib/use-viewer";
 import { tokens } from "@shared/mui/theme";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { ReactNode, useMemo, useRef } from "react";
-import CollapseButton from "./components/CollapseButton";
 import NavItem from "./components/NavItem";
-import { useSidebar } from "./SidebarContext";
+import SidebarFrame from "./components/SidebarFrame";
 import { useActiveIndicator } from "./useActiveIndicator";
 
 const INDICATOR_HEIGHT = 32;
-const BORDER_GRADIENT = `linear-gradient(180deg, #6e6e6e 0%, rgba(178, 178, 178, 0.12) 100%)`;
 
 interface MenuItemConfig {
   key: "discover" | "watchlist" | "admin";
@@ -31,7 +29,7 @@ const menuItems: MenuItemConfig[] = [
   { key: "admin", href: ADMIN.ROOT, icon: <AdminPanelSettingsIcon />, roles: [Role.ADMIN] },
 ];
 
-export default function Sidebar() {
+function SidebarContent({ collapsed }: { collapsed: boolean }) {
   const t = useTranslations("shared.sidebar");
   const pathname = usePathname();
   const viewer = useViewer();
@@ -51,9 +49,6 @@ export default function Sidebar() {
   const itemRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const indicator = useActiveIndicator(activeIndex, listRef, itemRefs, INDICATOR_HEIGHT);
 
-  const { collapsed, toggle } = useSidebar();
-  const width = collapsed ? "clamp(56px, 6vw, 64px)" : "clamp(200px, 18vw, 240px)";
-
   const itemRefCallbacks = useMemo(
     () =>
       visibleItems.map((_, index) => (el: HTMLAnchorElement | null) => {
@@ -63,27 +58,7 @@ export default function Sidebar() {
   );
 
   return (
-    <Drawer
-      variant="permanent"
-      sx={{
-        width,
-        flexShrink: 0,
-        transition: "width 0.3s ease",
-        "& .MuiDrawer-paper": {
-          width,
-          boxSizing: "border-box",
-          backgroundColor: tokens.surface.default,
-          color: "text.primary",
-          border: "none",
-          transition: "width 0.3s ease",
-          overflow: "visible",
-        },
-      }}
-    >
-      <Box sx={{ position: "absolute", top: 0, right: 0, bottom: 0, width: "1px", background: BORDER_GRADIENT, zIndex: 1 }} />
-
-      <CollapseButton collapsed={collapsed} onToggle={toggle} />
-
+    <>
       <Box
         sx={{
           py: 4,
@@ -143,6 +118,10 @@ export default function Sidebar() {
           />
         ))}
       </List>
-    </Drawer>
+    </>
   );
+}
+
+export default function Sidebar() {
+  return <SidebarFrame Content={SidebarContent} />;
 }

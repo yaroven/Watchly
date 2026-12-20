@@ -27,6 +27,7 @@ export default function TitlesPageHero({ onCreate, onSyncAllRatings, isSyncingAl
     <Box
       sx={{
         display: "flex",
+        flexDirection: { xs: "column", md: "row" },
         justifyContent: "space-between",
         alignItems: "flex-start",
         width: "100%",
@@ -43,7 +44,7 @@ export default function TitlesPageHero({ onCreate, onSyncAllRatings, isSyncingAl
         <Typography sx={{ mt: "14px", maxWidth: "640px", color: "text.secondary" }}>{t("subheading")}</Typography>
       </Box>
 
-      <Box sx={{ display: "flex", gap: "12px" }}>
+      <Box sx={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
         <Button
           variant="outlined"
           onClick={onSyncAllRatings}

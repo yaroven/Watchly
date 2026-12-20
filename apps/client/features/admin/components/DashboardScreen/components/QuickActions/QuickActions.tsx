@@ -25,7 +25,7 @@ export default function QuickActions() {
       <Typography variant="h5" sx={{ color: "text.primary" }}>
         {t("dashboard.quickActions.title")}
       </Typography>
-      <Box sx={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "14px" }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(84px, 1fr))", gap: "14px" }}>
         {ACTIONS.map(({ labelKey, icon, to }) => (
           <GradientCard
             key={to}

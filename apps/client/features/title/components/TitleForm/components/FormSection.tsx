@@ -28,12 +28,20 @@ export default function FormSection({ index, title, description, status, anchorI
         scrollMarginTop: "24px",
       }}
     >
-      <Box sx={{ display: "flex", alignItems: "center", gap: "16px", p: "20px 24px 16px" }}>
+      <Box
+        sx={{
+          display: "flex",
+          flexWrap: { xs: "wrap", sm: "nowrap" },
+          alignItems: "center",
+          gap: { xs: "10px 16px", sm: "16px" },
+          p: "20px 24px 16px",
+        }}
+      >
         <Typography component="span" sx={{ fontFamily: "var(--font-display)", fontSize: "30px", lineHeight: 1, color: "primary.main" }}>
           {index}
         </Typography>
 
-        <Box sx={{ flexGrow: 1 }}>
+        <Box sx={{ flex: "1 1 0", minWidth: 0 }}>
           <Typography
             component="h2"
             sx={{ fontFamily: "var(--font-heading)", fontSize: "19px", fontWeight: 600, color: tokens.text.primary }}
@@ -50,6 +58,7 @@ export default function FormSection({ index, title, description, status, anchorI
               fontWeight: 600,
               letterSpacing: "0.06em",
               whiteSpace: "nowrap",
+              flexBasis: { xs: "100%", sm: "auto" },
               color: status.tone === "done" ? tokens.feedback.success : tokens.feedback.warning,
             }}
           >

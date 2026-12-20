@@ -104,7 +104,7 @@ export default function UsersFiltersPanel({
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: { xs: "1fr", md: "minmax(0, 2.4fr) minmax(160px, 1fr)" },
+          gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 2.4fr) minmax(160px, 1fr)" },
           columnGap: "18px",
           rowGap: "20px",
           alignItems: "start",

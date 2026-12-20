@@ -72,7 +72,7 @@ export default function DiscoverScreen() {
 
   return (
     <Box>
-      <Box sx={{ display: "flex", gap: "32px", mb: "40px" }}>
+      <Box sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, gap: "32px", mb: "40px" }}>
         <Box sx={{ flex: "1 1 auto", minWidth: 0, display: "flex", flexDirection: "column", gap: "32px" }}>
           {!!heroTitles.length && <HeroSlider titles={heroTitles} />}
           <Catalog title={t("recommended")} items={items} onViewAll={viewAllTitles} />

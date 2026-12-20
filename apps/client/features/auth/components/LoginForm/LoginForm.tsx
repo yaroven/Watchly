@@ -59,7 +59,7 @@ export default function LoginForm() {
       sx={{
         width: "478px",
         maxWidth: "100%",
-        p: "48px",
+        p: { xs: "32px 20px", sm: "48px" },
         borderRadius: "24px",
         border: "1px solid",
         borderColor: "divider",
@@ -69,7 +69,10 @@ export default function LoginForm() {
         gap: "36px",
       }}
     >
-      <Typography component="h1" sx={{ textAlign: "center", fontSize: "40px", fontWeight: 700, color: tokens.text.primary }}>
+      <Typography
+        component="h1"
+        sx={{ textAlign: "center", fontSize: { xs: "32px", sm: "40px" }, fontWeight: 700, color: tokens.text.primary }}
+      >
         {t("login.heading")}
       </Typography>
 

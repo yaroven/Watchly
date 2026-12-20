@@ -40,7 +40,7 @@ export default function HotNewsSection({ news }: HotNewsSectionProps) {
   return (
     <Box
       sx={{
-        width: { xs: 260, lg: 300, xl: 360, xxl: 420 },
+        width: { xs: "100%", md: 260, lg: 300, xl: 360, xxl: 420 },
         flexShrink: 0,
         background: "transparent",
         position: "relative",
@@ -89,12 +89,20 @@ export default function HotNewsSection({ news }: HotNewsSectionProps) {
             "@media (prefers-reduced-motion: reduce)": { "& > *": { animation: "none" } },
           }}
         >
-          <Box sx={{ order: 1, mb: "32px", position: "relative", width: "100%", aspectRatio: "268 / 170" }}>
+          <Box
+            sx={{
+              order: 1,
+              mb: "32px",
+              position: "relative",
+              width: "100%",
+              aspectRatio: { xs: "268 / 170", sm: "268 / 90", md: "268 / 170" },
+            }}
+          >
             <Image
               src={slide.image}
               alt=""
               fill
-              sizes="(max-width: 1200px) 260px, (max-width: 2200px) 360px, 420px"
+              sizes="(max-width: 900px) 100vw, (max-width: 1200px) 260px, (max-width: 2200px) 360px, 420px"
               style={{ borderRadius: "12px", objectFit: "cover" }}
             />
           </Box>

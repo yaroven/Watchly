@@ -257,7 +257,7 @@ export default function SearchResults() {
       {loading ? (
         <Box sx={{ display: "flex", flexDirection: "column", gap: "24px" }}>
           {SKELETON_ROWS.map((row) => (
-            <Box key={row} sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" }, gap: "24px" }}>
+            <Box key={row} sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(3, 1fr)" }, gap: "24px" }}>
               {[0, 1, 2].map((col) => (
                 <Box key={col} sx={{ display: "flex", gap: "14px" }}>
                   <Skeleton variant="rounded" width={90} height={128} sx={{ borderRadius: "8px", flexShrink: 0 }} />

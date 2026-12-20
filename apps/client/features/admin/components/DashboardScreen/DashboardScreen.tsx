@@ -57,13 +57,20 @@ export default function DashboardScreen() {
         <Typography sx={{ marginTop: "14px", maxWidth: "680px", color: "text.secondary" }}>{t("dashboard.subtitle")}</Typography>
       </Box>
 
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(auto-fit, minmax(240px, 1fr))" }, gap: "22px" }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(auto-fit, minmax(240px, 1fr))" }, gap: "22px" }}>
         {stats.map((stat) => (
           <StatCard key={stat.label} {...stat} />
         ))}
       </Box>
 
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: "24px", alignItems: "start" }}>
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) minmax(0, 1fr)" },
+          gap: "24px",
+          alignItems: "start",
+        }}
+      >
         <QuickActions />
         <RecentAdditions />
       </Box>

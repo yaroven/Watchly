@@ -99,7 +99,7 @@ export default function UserDetail({ id }: UserDetailProps) {
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: "28px", padding: { xs: "24px 16px 40px", md: "40px 36px 56px" } }}>
       <Box sx={{ display: "flex", flexDirection: "column" }}>
-        <Typography component="h1" variant="h2" sx={{ color: tokens.text.primary }}>
+        <Typography component="h1" variant="h2" sx={{ color: tokens.text.primary, overflowWrap: "anywhere" }}>
           {user.email}
         </Typography>
         <Typography sx={{ mt: "14px", maxWidth: "680px", color: "text.secondary" }}>{t("detail.subtitle")}</Typography>
@@ -108,7 +108,7 @@ export default function UserDetail({ id }: UserDetailProps) {
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: { xs: "1fr", md: "minmax(0, 1.15fr) minmax(0, 1fr)" },
+          gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1.15fr) minmax(0, 1fr)" },
           gap: "24px",
           alignItems: "start",
         }}
@@ -166,7 +166,16 @@ export default function UserDetail({ id }: UserDetailProps) {
 function InfoRow({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
     <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "16px", py: "10px" }}>
-      <Typography sx={{ color: "text.secondary", fontWeight: 700, fontSize: "13px", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+      <Typography
+        sx={{
+          color: "text.secondary",
+          fontWeight: 700,
+          fontSize: "13px",
+          textTransform: "uppercase",
+          letterSpacing: "0.06em",
+          flexShrink: 0,
+        }}
+      >
         {label}
       </Typography>
       <Typography
@@ -175,6 +184,7 @@ function InfoRow({ label, value, mono }: { label: string; value: string; mono?: 
           fontFamily: mono ? "monospace" : "inherit",
           fontSize: mono ? "13px" : "15px",
           textAlign: "right",
+          overflowWrap: "anywhere",
         }}
       >
         {value}

@@ -28,6 +28,8 @@ const HEAD_CELL_SX = {
   fontSize: "12px",
 };
 
+const WIDE_CELL_SX = { display: { xs: "none", sm: "table-cell" } };
+
 const SKELETON_ROWS = Array.from({ length: 6 }, (_, index) => index);
 
 export default function UsersTable({ users, loading }: UsersTableProps) {
@@ -40,8 +42,8 @@ export default function UsersTable({ users, loading }: UsersTableProps) {
           <TableHead>
             <TableRow>
               <TableCell sx={HEAD_CELL_SX}>{t("fields.email")}</TableCell>
-              <TableCell sx={HEAD_CELL_SX}>{t("fields.role")}</TableCell>
-              <TableCell sx={HEAD_CELL_SX}>{t("fields.joined")}</TableCell>
+              <TableCell sx={{ ...HEAD_CELL_SX, ...WIDE_CELL_SX }}>{t("fields.role")}</TableCell>
+              <TableCell sx={{ ...HEAD_CELL_SX, ...WIDE_CELL_SX }}>{t("fields.joined")}</TableCell>
               <TableCell sx={HEAD_CELL_SX}>{t("table.actions")}</TableCell>
             </TableRow>
           </TableHead>
@@ -54,10 +56,10 @@ export default function UsersTable({ users, loading }: UsersTableProps) {
                     <Skeleton variant="text" width="60%" height={26} />
                     <Skeleton variant="text" width="30%" height={16} sx={{ mt: "4px" }} />
                   </TableCell>
-                  <TableCell>
+                  <TableCell sx={WIDE_CELL_SX}>
                     <Skeleton variant="rounded" width={70} height={24} sx={{ borderRadius: "999px" }} />
                   </TableCell>
-                  <TableCell>
+                  <TableCell sx={WIDE_CELL_SX}>
                     <Skeleton variant="text" width={90} height={22} />
                   </TableCell>
                   <TableCell>

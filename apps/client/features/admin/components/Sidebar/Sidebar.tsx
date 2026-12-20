@@ -6,13 +6,12 @@ import GroupsIcon from "@mui/icons-material/Groups";
 import PeopleIcon from "@mui/icons-material/People";
 import SellIcon from "@mui/icons-material/Sell";
 import VideoLibraryIcon from "@mui/icons-material/VideoLibrary";
-import { Box, Drawer, List, Typography } from "@mui/material";
+import { Box, List, Typography } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import { usePathname } from "@shared/i18n/navigation";
 import { ADMIN, APP } from "@shared/lib/routes";
 import { tokens } from "@shared/mui/theme";
-import CollapseButton from "@shared/ui/Sidebar/components/CollapseButton";
-import { useSidebar } from "@shared/ui/Sidebar/SidebarContext";
+import SidebarFrame from "@shared/ui/Sidebar/components/SidebarFrame";
 import { useActiveIndicator } from "@shared/ui/Sidebar/useActiveIndicator";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
@@ -21,7 +20,6 @@ import { useMemo, useRef } from "react";
 import AdminNavItem from "./components/AdminNavItem";
 
 const INDICATOR_HEIGHT = 32;
-const BORDER_GRADIENT = `linear-gradient(180deg, #6e6e6e 0%, rgba(178, 178, 178, 0.12) 100%)`;
 
 const menuItems = [
   { labelKey: "sidebar.dashboard", href: ADMIN.DASHBOARD, icon: <DashboardIcon /> },
@@ -31,16 +29,13 @@ const menuItems = [
   { labelKey: "sidebar.genres", href: ADMIN.GENRES, icon: <SellIcon /> },
 ] as const;
 
-export default function Sidebar() {
+function SidebarContent({ collapsed }: { collapsed: boolean }) {
   const t = useTranslations("admin");
   const pathname = usePathname();
   const activeIndex = menuItems.findIndex((item) => pathname.startsWith(item.href));
   const listRef = useRef<HTMLUListElement>(null);
   const itemRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const indicator = useActiveIndicator(activeIndex, listRef, itemRefs, INDICATOR_HEIGHT);
-
-  const { collapsed, toggle } = useSidebar();
-  const width = collapsed ? "clamp(56px, 6vw, 64px)" : "clamp(200px, 18vw, 240px)";
 
   const itemRefCallbacks = useMemo(
     () =>
@@ -51,27 +46,7 @@ export default function Sidebar() {
   );
 
   return (
-    <Drawer
-      variant="permanent"
-      sx={{
-        width,
-        flexShrink: 0,
-        transition: "width 0.3s ease",
-        "& .MuiDrawer-paper": {
-          width,
-          boxSizing: "border-box",
-          backgroundColor: tokens.surface.default,
-          color: "text.primary",
-          border: "none",
-          transition: "width 0.3s ease",
-          overflow: "visible",
-        },
-      }}
-    >
-      <Box sx={{ position: "absolute", top: 0, right: 0, bottom: 0, width: "1px", background: BORDER_GRADIENT, zIndex: 1 }} />
-
-      <CollapseButton collapsed={collapsed} onToggle={toggle} />
-
+    <>
       <Box
         sx={{
           pt: 4,
@@ -167,6 +142,10 @@ export default function Sidebar() {
           itemRef={() => {}}
         />
       </List>
-    </Drawer>
+    </>
   );
+}
+
+export default function Sidebar() {
+  return <SidebarFrame Content={SidebarContent} />;
 }

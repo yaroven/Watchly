@@ -19,7 +19,7 @@ export default function IdentityFields({ form, columns }: IdentityFieldsProps) {
   } = form;
 
   return (
-    <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: `repeat(${columns}, minmax(0, 1fr))` }, gap: "18px" }}>
+    <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: `repeat(${columns}, minmax(0, 1fr))` }, gap: "18px" }}>
       <Box sx={{ gridColumn: "1 / -1" }}>
         <FormField label={t("name")} placeholder={t("namePlaceholder")} name="name" register={register} error={errors.name} />
       </Box>

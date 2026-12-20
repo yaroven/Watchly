@@ -25,8 +25,8 @@ const iconSx = { fontSize: "40px", color: "text.secondary" } as const;
 const gridSx = {
   display: "grid",
   gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))",
-  gap: "24px",
-  justifyItems: "start",
+  gap: { xs: "16px", md: "24px" },
+  justifyItems: { xs: "center", md: "start" },
 } as const;
 
 export default function WatchlistScreen() {

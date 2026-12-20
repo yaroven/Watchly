@@ -50,6 +50,7 @@ export default function SliderArrows({
 
 const arrowButtonSx = (dir: -1 | 1, size: number, shape: "circle" | "square") => ({
   backgroundColor: "primary.main",
+  "&::after": { content: '""', position: "absolute", inset: "-12px -4px" },
   display: "flex",
   justifyContent: "center",
   alignItems: "center",

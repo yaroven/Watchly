@@ -42,21 +42,28 @@ export default function TitleOverview({ title }: TitleOverviewProps) {
       ? format.dateTime(new Date(title.createdAt), { year: "numeric" })
       : undefined;
   return (
-    <Box sx={{ display: "flex", gap: "0px" }}>
+    <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" } }}>
       <InvertedCornerBox
         corners={["top left", "top right", "bottom left", "bottom right"]}
         omitBorderSide="right"
         sx={{
           borderRadius: "36px",
           border: `2px solid ${tokens.border.faint}`,
-          width: "clamp(260px, 28vw, 418px)",
-          aspectRatio: "418 / 611",
+          width: { xs: "100%", sm: "clamp(260px, 28vw, 418px)" },
+          aspectRatio: { xs: "10 / 11", sm: "418 / 611" },
           flexShrink: 0,
           position: "relative",
           overflow: "hidden",
         }}
       >
-        <Image src={posterSrc} alt={title.name} fill sizes="(max-width: 900px) 260px, 28vw" style={{ objectFit: "cover" }} priority />
+        <Image
+          src={posterSrc}
+          alt={title.name}
+          fill
+          sizes="(max-width: 600px) 100vw, (max-width: 900px) 260px, 28vw"
+          style={{ objectFit: "cover" }}
+          priority
+        />
       </InvertedCornerBox>
 
       <InvertedCornerBox
@@ -65,8 +72,8 @@ export default function TitleOverview({ title }: TitleOverviewProps) {
         sx={{
           position: "relative",
           overflow: "hidden",
-          paddingX: "32px",
-          paddingY: "108px",
+          paddingX: { xs: "24px", sm: "32px" },
+          paddingY: { xs: "44px", sm: "60px", md: "108px" },
           borderRadius: "36px",
           border: `2px solid ${tokens.border.faint}`,
           backgroundColor: "transparent",
@@ -74,11 +81,22 @@ export default function TitleOverview({ title }: TitleOverviewProps) {
           minWidth: 0,
         }}
       >
-        <Box sx={{ position: "absolute", top: 0, bottom: 0, left: 0, borderLeft: "2px dashed #B2B2B2", zIndex: 2 }} />
+        <Box
+          sx={{
+            position: "absolute",
+            top: 0,
+            left: { xs: "36px", sm: 0 },
+            right: { xs: "36px", sm: "auto" },
+            bottom: { xs: "auto", sm: 0 },
+            borderLeft: { xs: 0, sm: "2px dashed #B2B2B2" },
+            borderTop: { xs: "2px dashed #B2B2B2", sm: 0 },
+            zIndex: 2,
+          }}
+        />
 
         <Box sx={{ height: "100%", display: "flex", flexDirection: "column", gap: "32px" }}>
           <Box sx={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-            <Box sx={{ display: "flex", alignItems: "baseline", gap: "12px" }}>
+            <Box sx={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", columnGap: "12px" }}>
               <Typography component="h1" variant="h2" sx={{ color: tokens.text.primary }}>
                 {title.name}
               </Typography>
@@ -104,7 +122,7 @@ export default function TitleOverview({ title }: TitleOverviewProps) {
               </Typography>
             </Box>
           </Box>
-          <Box sx={{ display: "flex", gap: "0px", flex: "1" }}>
+          <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, gap: { xs: "24px", sm: 0 }, flex: "1" }}>
             <Box sx={{ display: "flex", flexDirection: "column", gap: "20px", flex: 1, minWidth: 0 }}>
               <Box sx={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
                 {title.genres.map((genre) => (
@@ -117,7 +135,15 @@ export default function TitleOverview({ title }: TitleOverviewProps) {
               </Typography>
             </Box>
 
-            <Box sx={{ display: "flex", flexDirection: "column", gap: "14px", flexShrink: 0 }}>
+            <Box
+              sx={{
+                display: "flex",
+                flexDirection: { xs: "row", sm: "column" },
+                flexWrap: "wrap",
+                gap: { xs: "12px 20px", sm: "14px" },
+                flexShrink: 0,
+              }}
+            >
               {SCORE_ROWS.map(({ key, icon, source }) => {
                 const isPercent = source === ExternalRatingSource.ROTTEN_TOMATOES || source === ExternalRatingSource.METACRITIC;
                 const value = source ? ratingBySource.get(source) : (ratingSummary?.averageScore ?? undefined);
@@ -145,13 +171,15 @@ export default function TitleOverview({ title }: TitleOverviewProps) {
               })}
             </Box>
           </Box>
-          <Box sx={{ display: "flex", gap: "12px" }}>
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: "12px", "& > *": { flex: { xs: "1 1 auto", sm: "0 1 auto" } } }}>
             <Button variant="contained" onClick={handlePlay}>
               {isSeries ? t("overview.playLastEpisode") : t("overview.play")}
             </Button>
-            <Button variant="outlined" href={title.trailerUrl} target="_blank" rel="noopener noreferrer">
-              {t("overview.watchTrailer")}
-            </Button>
+            {title.trailerUrl && (
+              <Button variant="outlined" href={title.trailerUrl} target="_blank" rel="noopener noreferrer">
+                {t("overview.watchTrailer")}
+              </Button>
+            )}
           </Box>
         </Box>
       </InvertedCornerBox>

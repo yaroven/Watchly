@@ -5,6 +5,7 @@ import { Box, Tab } from "@mui/material";
 import Tabs from "@mui/material/Tabs";
 import { Link, usePathname, useRouter } from "@shared/i18n/navigation";
 import Avatar from "@shared/ui/Avatar";
+import MenuButton from "@shared/ui/Sidebar/components/MenuButton";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -35,12 +36,24 @@ export default function Header() {
       ?.href ?? false;
 
   return (
-    <Box sx={{ pl: "32px", pr: "24px", pt: "32px", pb: "24px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-      <Tabs value={activeTab}>
+    <Box
+      sx={{
+        pl: { xs: "16px", md: "32px" },
+        pr: { xs: "16px", md: "24px" },
+        pt: { xs: "12px", md: "32px" },
+        pb: { xs: "16px", md: "24px" },
+        display: "flex",
+        flexDirection: { xs: "column-reverse", lg: "row" },
+        justifyContent: "space-between",
+        alignItems: { xs: "stretch", lg: "center" },
+        gap: { xs: "8px", md: "16px" },
+      }}
+    >
+      <Tabs value={activeTab} variant="scrollable" scrollButtons={false}>
         {navItems.map((item) => (
           <Tab
             key={item.href}
-            sx={{ px: "11px", py: "9px", fontSize: "20px", minWidth: "auto", width: "fit-content" }}
+            sx={{ px: "11px", py: "9px", fontSize: { xs: "16px", md: "20px" }, minWidth: "auto", width: "fit-content" }}
             label={item.label}
             value={item.href}
             href={item.href}
@@ -48,7 +61,8 @@ export default function Header() {
           />
         ))}
       </Tabs>
-      <Box sx={{ display: "flex", flexDirection: "row", alignItems: "center", gap: "20px" }}>
+      <Box sx={{ display: "flex", flexDirection: "row", alignItems: "center", gap: { xs: "12px", md: "20px" } }}>
+        <MenuButton />
         <SearchBar
           key={isSearchPage ? searchParams.toString() : "idle"}
           value={query}

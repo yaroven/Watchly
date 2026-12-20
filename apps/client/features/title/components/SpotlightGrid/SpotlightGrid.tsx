@@ -15,7 +15,7 @@ export default function SpotlightGrid({ feature, secondary, tall }: SpotlightGri
       sx={{
         display: "grid",
         gap: "16px",
-        gridTemplateColumns: { xs: "1fr", md: "2fr 1fr" },
+        gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "2fr 1fr" },
         gridTemplateAreas: { xs: `"feature" "secondary" "tall"`, md: `"feature tall" "secondary tall"` },
       }}
     >

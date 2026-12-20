@@ -47,6 +47,11 @@ barrel there would make a load-order cycle.
 
 - Server state is TanStack Query; client-only state is zustand. Fetched data does not go
   in zustand.
+- Every screen has to fit a 320px phone with no sideways scroll. Below `md` (900px) both
+  sidebars become a drawer opened by `MenuButton` (`SidebarFrame` owns both forms), so never
+  reserve room for them there. Size with `xs`/`sm`/`md` in `sx`, not `useMediaQuery`, so the
+  server renders the right layout. A grid column that holds text is `minmax(0, 1fr)`, since a
+  bare `1fr` grows with its content and stretches the page.
 - MUI: use theme tokens from `shared/mui/theme` (`tokens`, `inputVariants`) rather than
   raw hex. There is a sass dependency but it is not the styling path.
 - New remote image hosts go in `next.config.ts` **and** `.env.example`.

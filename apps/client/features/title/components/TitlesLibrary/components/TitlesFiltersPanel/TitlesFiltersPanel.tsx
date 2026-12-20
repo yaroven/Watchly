@@ -110,7 +110,11 @@ export default function TitlesFiltersPanel({
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: { xs: "1fr", md: "repeat(2, minmax(0, 1fr))", lg: "minmax(0, 2.1fr) repeat(3, minmax(160px, 1fr))" },
+          gridTemplateColumns: {
+            xs: "minmax(0, 1fr)",
+            md: "repeat(2, minmax(0, 1fr))",
+            lg: "minmax(0, 2.1fr) repeat(3, minmax(160px, 1fr))",
+          },
           columnGap: "18px",
           rowGap: "20px",
           alignItems: "start",

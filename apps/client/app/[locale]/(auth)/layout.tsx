@@ -16,7 +16,8 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         sx={{
           position: "relative",
           height: "100vh",
-          flexShrink: 0,
+          flex: "0 1 auto",
+          minWidth: 0,
           display: { xs: "none", md: "block" },
           overflow: "hidden",
         }}
@@ -27,7 +28,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           width={832}
           height={1024}
           priority
-          style={{ height: "100%", width: "auto", display: "block", objectFit: "contain" }}
+          style={{ height: "100%", width: "auto", display: "block", objectFit: "contain", maxWidth: "none" }}
         />
 
         <Box
@@ -60,17 +61,21 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
       <Box
         sx={{
           position: "relative",
-          flex: "1 1 45%",
-          minWidth: 0,
+          flex: { xs: "1 1 auto", md: "1 0 45%" },
+          minWidth: { xs: 0, md: "480px" },
           display: "flex",
+          flexDirection: { xs: "column", md: "row" },
           alignItems: "center",
           justifyContent: "center",
-          p: "32px",
+          gap: { xs: "24px", md: 0 },
+          p: { xs: "24px 16px", md: "32px" },
         }}
       >
-        <Link href="/apps/client/public" style={{ position: "absolute", top: 32, right: 48 }}>
-          <Image src="/logo.png" alt="Watchly" width={140} height={31} />
-        </Link>
+        <Box sx={{ position: { md: "absolute" }, top: 32, right: 48 }}>
+          <Link href="/apps/client/public" style={{ display: "flex" }}>
+            <Image src="/logo.png" alt="Watchly" width={140} height={31} />
+          </Link>
+        </Box>
         {children}
       </Box>
     </Box>

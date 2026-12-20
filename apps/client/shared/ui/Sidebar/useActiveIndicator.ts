@@ -21,9 +21,16 @@ export function useActiveIndicator(
       return;
     }
 
-    const offsetFromContainerTop = activeItem.getBoundingClientRect().top - container.getBoundingClientRect().top;
-    const verticalCenteringOffset = (activeItem.offsetHeight - indicatorHeight) / 2;
-    setIndicator({ top: offsetFromContainerTop + verticalCenteringOffset, opacity: 1 });
+    const measure = () => {
+      const offsetFromContainerTop = activeItem.getBoundingClientRect().top - container.getBoundingClientRect().top;
+      const verticalCenteringOffset = (activeItem.offsetHeight - indicatorHeight) / 2;
+      setIndicator({ top: offsetFromContainerTop + verticalCenteringOffset, opacity: 1 });
+    };
+    measure();
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(container);
+    return () => observer.disconnect();
   }, [activeIndex, listRef, itemRefs, indicatorHeight]);
 
   return indicator;

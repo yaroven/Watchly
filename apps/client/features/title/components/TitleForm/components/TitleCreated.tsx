@@ -37,7 +37,7 @@ export default function TitleCreated({ title, onCreateAnother }: TitleCreatedPro
     <Box
       sx={{
         display: "grid",
-        gridTemplateColumns: { xs: "1fr", md: "300px minmax(0, 1fr)" },
+        gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "300px minmax(0, 1fr)" },
         gap: "32px",
         alignItems: "start",
         p: "28px",

@@ -244,7 +244,7 @@ export default function TitleForm({ initialData, formId, onEditStatusChange }: T
     <Box
       component="form"
       onSubmit={handleSubmit(onSubmit)}
-      sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "minmax(0, 1fr) 360px" }, gap: "28px", alignItems: "start" }}
+      sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "minmax(0, 1fr) 360px" }, gap: "28px", alignItems: "start" }}
     >
       <Box sx={{ display: "flex", flexDirection: "column", gap: "20px" }}>
         <ValidationSummary errors={errors} />
