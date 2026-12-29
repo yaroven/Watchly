@@ -2767,6 +2767,72 @@
         "summary": "Withdraw your vote",
         "tags": ["reactions"]
       }
+    },
+    "/emails": {
+      "get": {
+        "description": "`filter` (repeatable): `property:rule:value`. Filterable: status, type, userId. `sort`: `property:direction`. Sortable: createdAt.",
+        "operationId": "EmailsController_findAll",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": { "minimum": 1, "default": 1, "type": "number" }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": { "minimum": 1, "maximum": 100, "default": 10, "type": "number" }
+          },
+          {
+            "name": "filter",
+            "required": false,
+            "in": "query",
+            "description": "See the route's @FilteringParams for valid values",
+            "schema": { "type": "array", "items": { "type": "string" } }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "See the route's @SortingParams for valid values",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PaginatedEmailResponseDto" }
+              }
+            }
+          }
+        },
+        "summary": "List outgoing emails with filter, sort, and pagination",
+        "tags": ["emails"]
+      }
+    },
+    "/emails/{id}/retry": {
+      "post": {
+        "operationId": "EmailsController_retry",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "202": { "description": "" },
+          "404": { "description": "Email not found" },
+          "409": { "description": "The email has not failed" }
+        },
+        "summary": "Queue a failed email again",
+        "tags": ["emails"]
+      }
     }
   },
   "info": {
@@ -3719,6 +3785,53 @@
           }
         },
         "required": ["likes", "dislikes", "commentCount", "myReaction"]
+      },
+      "EmailResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "userId": { "type": "string", "format": "uuid" },
+          "type": { "type": "string", "enum": ["EMAIL_VERIFICATION", "PASSWORD_RESET"] },
+          "locale": { "type": "string" },
+          "status": { "type": "string", "enum": ["PENDING", "SENT", "FAILED", "EXPIRED"] },
+          "attempts": { "type": "number" },
+          "lastError": { "type": "string", "nullable": true },
+          "createdAt": { "format": "date-time", "type": "string" },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Past this moment an unsent email is dropped as EXPIRED"
+          },
+          "sentAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When the provider accepted it, which is not proof of delivery"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "type",
+          "locale",
+          "status",
+          "attempts",
+          "lastError",
+          "createdAt",
+          "expiresAt",
+          "sentAt"
+        ]
+      },
+      "PaginatedEmailResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/EmailResponseDto" }
+          },
+          "totalCount": { "type": "number" }
+        },
+        "required": ["items", "totalCount"]
       }
     }
   }

@@ -9,4 +9,8 @@ export const DEV_DEFAULTS = {
   JWT_EXPIRES_IN: "1h",
   JWT_REFRESH_SECRET: "LOCAL_DEVELOPMENT_REFRESH",
   JWT_REFRESH_EXPIRES_IN: "30d",
+  CLIENT_URL: "http://localhost:4000",
+  SMTP_HOST: "localhost",
+  SMTP_PORT: "1025",
+  EMAIL_FROM: "Watchly <no-reply@watchly.local>",
 } as const;

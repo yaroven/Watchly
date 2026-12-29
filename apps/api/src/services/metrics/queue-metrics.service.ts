@@ -5,7 +5,7 @@ import { Gauge } from "prom-client";
 
 export const METRICS_QUEUES = Symbol("METRICS_QUEUES");
 
-const STATES = ["waiting", "active", "delayed", "failed", "completed"] as const;
+const STATES = ["waiting", "prioritized", "active", "delayed", "failed", "completed"] as const;
 
 let sampler: (() => Promise<void>) | undefined;
 

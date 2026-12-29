@@ -7,6 +7,7 @@ resources:
   - api.yaml
   - client.yaml
   - transcoder-worker.yaml
+  - email-worker.yaml
   - loki.yaml
   - prometheus.yaml
   - grafana.yaml
@@ -30,6 +31,10 @@ configMapGenerator:
       - LOG_LEVEL=info
       - LOKI_URL=http://loki:3100
       - FF_REACTIONS=true
+      - SMTP_HOST=smtp.gmail.com
+      - SMTP_PORT=465
+      - SMTP_SECURE=true
+      - EMAIL_DAILY_LIMIT=450
 
   - name: watchly-client-config
     literals:
@@ -43,3 +48,4 @@ configMapGenerator:
     files:
       - grafana/provisioning/dashboards/logs.yml
       - grafana/provisioning/dashboards/application-logs.json
+      - grafana/provisioning/dashboards/email.json

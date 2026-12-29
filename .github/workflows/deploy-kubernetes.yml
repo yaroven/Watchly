@@ -207,7 +207,7 @@ jobs:
       - name: Wait for the rollout
         run: |
           set -euo pipefail
-          for deploy in api client transcoder-worker; do
+          for deploy in api client transcoder-worker email-worker; do
             kubectl -n "$NAMESPACE" rollout status "deploy/$deploy" --timeout=5m
           done
 
