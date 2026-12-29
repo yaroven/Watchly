@@ -78,7 +78,7 @@ Worth knowing before trusting a green build:
 - There is no e2e or integration suite; don't claim any.
 - **The api's module graph is checked, but nothing starts the app.** After building, the
   "Build API" job runs `pnpm --filter api check:graph` (`apps/api/scripts/check-module-graph.cjs`),
-  which builds `AppModule` and `WorkerModule` in Nest's `preview` mode: every provider must
+  which builds `AppModule`, `WorkerModule` and `EmailWorkerModule` in Nest's `preview` mode: every provider must
   resolve, and no connection is attempted, so it needs no infrastructure. Run it locally with
   `pnpm --filter api build && pnpm --filter api check:graph`; jest cannot do it, because
   `@nestjs/schedule` ships ESM. Before it existed, an endpoint module providing an existence pipe

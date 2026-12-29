@@ -63,6 +63,15 @@ them; the API falls back to the email local part — never the address itself, w
 expiry; the URL is derived on read instead. One avatar per user is a consequence of the key shape,
 `avatars/<userId>/<uploadId>.webp`: attaching a new one deletes the superseded object in the same step.
 
+## Emails
+
+An `EmailOutbox` row is an email that has to reach a user: its type, its locale and where it stands
+(PENDING / SENT / FAILED / EXPIRED). It holds no address and no content — both are read or built when it is sent.
+`SENT` means the provider accepted it. `FAILED` means the address was refused, `EXPIRED` that it was not sent in time.
+Sent rows are kept 30 days, the others 90. See ADR-0023.
+
+A `UserToken` is a single-use link sent by email. Only its SHA-256 is stored.
+
 ## Transcoding
 
 `TranscodingStatus` (PENDING / PROCESSING / COMPLETED / FAILED) lives on both `Title` and

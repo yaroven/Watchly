@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: email-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: email-worker
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: email-worker
+    spec:
+      terminationGracePeriodSeconds: 60
+      imagePullSecrets:
+      - name: ghcr-pull
+      containers:
+      - name: email-worker
+        image: ghcr.io/yaroven/watchly-api
+        command: ["node", "dist/src/worker/email-worker-main"]
+        envFrom:
+        - configMapRef:
+            name: watchly-config
+        - secretRef:
+            name: watchly-secrets
+        env:
+        - name: EMAIL_SEND_CONCURRENCY
+          value: "5"
+        - name: EMAIL_RATE_PER_SECOND
+          value: "5"
+        resources:
+          requests:
+            cpu: 50m
+            memory: 192Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi

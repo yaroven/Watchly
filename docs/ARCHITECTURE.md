@@ -10,13 +10,15 @@ Defined in `config/dev/docker-compose.yml`, started with `pnpm dev:up`.
 | `client`            | Next.js 16 App Router                              | behind nginx              |
 | `api`               | NestJS HTTP API — `src/main.ts`                    | 3000                      |
 | `transcoder-worker` | Same image, `src/worker/worker-main.ts` entrypoint | —                         |
+| `email-worker`      | Same image, `src/worker/email-worker-main.ts`      | —                         |
+| `mailpit`           | Catches every email sent in development            | 8025                      |
 | `db`                | Postgres                                           | 5433→5432                 |
 | `redis`             | BullMQ backend                                     | 6379                      |
 | `localstack`        | S3 stand-in                                        | 4566                      |
 | `grafana`           | Log UI                                             | 3001→3000                 |
 | `loki`              | Log store                                          | 3100                      |
 
-The api and the worker are the same build with different entrypoints and different
+The api and the workers are the same build with different entrypoints and different
 Dockerfile targets (`runner`, `worker-runner`, plus `migrator` for schema jobs).
 `deploy-kubernetes` pushes them, with the client, to GitHub Container Registry as
 `ghcr.io/yaroven/watchly-{api,transcoder-worker,migrator,client}`. The packages are private:
@@ -51,6 +53,13 @@ same way, which also keeps them cacheable.
 Ingest is confirmed by the client rather than by a bucket event, and the worker is a
 separate process, so a long transcode cannot occupy an API request thread. See ADR-0004 and
 ADR-0018.
+
+## Email
+
+An email is a row in `EmailOutbox`, written in the transaction that causes it, and sent over SMTP by the
+**email worker**. A job queued after the commit sends it at once; a relay that reads due rows every five
+seconds covers whatever Redis missed. A circuit breaker and a daily limit, shared through Redis, pause every
+replica together. Nothing is sent outside in development: Mailpit shows the emails on port 8025. See ADR-0023.
 
 ## Auth
 

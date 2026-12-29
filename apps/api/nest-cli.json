@@ -8,6 +8,7 @@
       "type": "swc",
       "options": {
         "outDir": "dist",
+        "extensions": [".js", ".ts", ".tsx"],
         "ignore": ["**/*.spec.ts", "**/__tests__/**", "**/testing/**"]
       }
     },

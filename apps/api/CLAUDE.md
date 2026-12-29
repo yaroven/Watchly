@@ -1,8 +1,8 @@
 # apps/api
 
-NestJS 11, Prisma + Postgres, BullMQ on Redis, AWS SDK v3 for S3 (Cloudflare R2 in prod). Two entrypoints from one
-codebase and one Dockerfile: `src/main.ts` (HTTP, port 3000) and
-`src/worker/worker-main.ts` (background worker). `README.md` here is `nest new` boilerplate — ignore it.
+NestJS 11, Prisma + Postgres, BullMQ on Redis, AWS SDK v3 for S3 (Cloudflare R2 in prod). Three entrypoints from one
+codebase and one Dockerfile: `src/main.ts` (HTTP, port 3000),
+`src/worker/worker-main.ts` (background worker) and `src/worker/email-worker-main.ts` (sends email). `README.md` here is `nest new` boilerplate — ignore it.
 
 ## Layout
 
@@ -210,6 +210,21 @@ prefix, never an owner id: the row is gone by the time it runs, so there is noth
 request is one job. Deleting a missing key is not an error, so a retry is always safe. When Redis is unreachable the
 scheduler deletes on the spot instead (`RedisUnavailableError`, the same fallback as the inline recount), so a request
 never leaves files behind for want of a queue; any other failure to queue surfaces.
+
+**Emails go through an outbox** (ADR-0023). A feature that sends one writes the row with
+`EmailOutboxRepository.create(input, tx)` inside the transaction of the change behind it, and calls
+`EmailScheduler.schedule(email)` after the commit. `EmailModule` exports that repository for the same reason
+`EngagementModule` exports its own: another repository writes through it on its transaction.
+
+- A new kind of email is an `EmailType`, an `EMAIL_POLICIES` entry (priority, deadline, link) and its copy in both locales.
+- `EmailProcessor`, `EmailRelay`, `EmailComposer` and `SmtpModule` are wired in `EmailWorkerModule` only; the api never
+  opens an SMTP connection.
+- Retries are `nextAttemptAt` on the row. The queue keeps `attempts: 1` and removes failed jobs, because a job left
+  behind under the email's id would stop the relay from queueing it again.
+- `EmailComposer.compose` carries no `@Logged()`: its result holds a working token.
+- Templates are `.tsx`, rendered with `react-dom/server`. `render` from `@react-email/render` imports it dynamically,
+  which jest cannot run. `.swcrc` turns the TSX parser on for every file, so a generic arrow function in a `.ts` file
+  has to be written `<T,>() =>`.
 
 **Each side is split the same four ways**, and the names line up on purpose:
 

@@ -1193,6 +1193,43 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/emails": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List outgoing emails with filter, sort, and pagination
+     * @description `filter` (repeatable): `property:rule:value`. Filterable: status, type, userId. `sort`: `property:direction`. Sortable: createdAt.
+     */
+    get: operations["EmailsController_findAll"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/emails/{id}/retry": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Queue a failed email again */
+    post: operations["EmailsController_retry"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1708,6 +1745,35 @@ export interface components {
        * @enum {string|null}
        */
       myReaction: "LIKE" | "DISLIKE" | null;
+    };
+    EmailResponseDto: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      userId: string;
+      /** @enum {string} */
+      type: "EMAIL_VERIFICATION" | "PASSWORD_RESET";
+      locale: string;
+      /** @enum {string} */
+      status: "PENDING" | "SENT" | "FAILED" | "EXPIRED";
+      attempts: number;
+      lastError: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /**
+       * Format: date-time
+       * @description Past this moment an unsent email is dropped as EXPIRED
+       */
+      expiresAt: string;
+      /**
+       * Format: date-time
+       * @description When the provider accepted it, which is not proof of delivery
+       */
+      sentAt: string | null;
+    };
+    PaginatedEmailResponseDto: {
+      items: components["schemas"]["EmailResponseDto"][];
+      totalCount: number;
     };
   };
   responses: never;
@@ -4761,6 +4827,65 @@ export interface operations {
       };
       /** @description Subject not found */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EmailsController_findAll: {
+    parameters: {
+      query?: {
+        page?: number;
+        limit?: number;
+        /** @description See the route's @FilteringParams for valid values */
+        filter?: string[];
+        /** @description See the route's @SortingParams for valid values */
+        sort?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaginatedEmailResponseDto"];
+        };
+      };
+    };
+  };
+  EmailsController_retry: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Email not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The email has not failed */
+      409: {
         headers: {
           [name: string]: unknown;
         };

@@ -29,6 +29,14 @@ async function build(queues: FakeQueue[]): Promise<void> {
 describe("QueueMetricsService", () => {
   beforeEach(() => register.resetMetrics());
 
+  it("should report jobs waiting with a priority, which BullMQ does not count as waiting", async () => {
+    await build([queue("email", { waiting: 0, prioritized: 5 })]);
+
+    expect(await register.metrics()).toContain(
+      'bullmq_queue_jobs{queue="email",state="prioritized"} 5',
+    );
+  });
+
   it("samples every queue it was given, labelled by queue and state", async () => {
     await build([
       queue("video-transcode", { waiting: 4, active: 2, delayed: 0, failed: 1 }),

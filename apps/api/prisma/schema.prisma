@@ -50,6 +50,58 @@ model User {
   reactions Reaction[]
   reports   Report[]
   watchlist WatchlistItem[]
+  emails    EmailOutbox[]
+  tokens    UserToken[]
+}
+
+enum EmailType {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+enum EmailStatus {
+  PENDING
+  SENT
+  FAILED
+  EXPIRED
+}
+
+model EmailOutbox {
+  id            String      @id @default(uuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type          EmailType
+  locale        String
+  status        EmailStatus @default(PENDING)
+  attempts      Int         @default(0)
+  lastError     String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  nextAttemptAt DateTime
+  expiresAt     DateTime
+  sentAt        DateTime?
+
+  @@index([status, nextAttemptAt])
+  @@index([userId])
+}
+
+enum UserTokenPurpose {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+model UserToken {
+  id        String           @id @default(uuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose   UserTokenPurpose
+  tokenHash String           @unique
+  createdAt DateTime         @default(now())
+  expiresAt DateTime
+  usedAt    DateTime?
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 model Title {

@@ -4,6 +4,7 @@ const { NestFactory } = require("@nestjs/core");
 const ROOTS = [
   ["dist/src/app/app.module.js", "AppModule"],
   ["dist/src/worker/worker.module.js", "WorkerModule"],
+  ["dist/src/worker/email-worker.module.js", "EmailWorkerModule"],
 ];
 
 async function check([file, name]) {
